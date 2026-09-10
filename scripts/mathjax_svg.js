@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/* 표준 입력의 TeX 배열을 외부 자산이 필요 없는 SVG 배열로 변환한다.
+ * 입력: [{"tex":"x^2", "display":true}, ...]
+ * 출력: ["<mjx-container ...>...</mjx-container>", ...]
+ */
+const fs = require("fs");
+const path = require("path");
+
+const nodeMajor = Number.parseInt(process.versions.node.split(".")[0], 10);
+if (!Number.isInteger(nodeMajor) || nodeMajor < 20 || nodeMajor === 21) {
+  process.stderr.write(
+    "MathJax render failed: strict LaTeX rendering requires Node.js 20 or Node.js 22+\n",
+  );
+  process.exit(1);
+}
+
+const runtimePackage = require("./mathjax-runtime/package.json");
+const mathJaxVersion = runtimePackage.dependencies["@mathjax/src"];
+// 홈 캐시나 전역 설치로 대체하지 않는다. Rust 진입점이 프로젝트 경로를 지정한다.
+const mathRoot = process.env.KAMI_RUNTIME_ROOT;
+if (!mathRoot || !path.isAbsolute(mathRoot)) {
+  throw new Error("KAMI_RUNTIME_ROOT가 없습니다. kami-ko 진입점을 사용하세요.");
+}
+const modulesRoot = fs.realpathSync(path.join(mathRoot, "node_modules"));
+const load = (id) => {
+  const resolved = fs.realpathSync(require.resolve(id, { paths: [mathRoot] }));
+  const relative = path.relative(modulesRoot, resolved);
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
+    throw new Error("패키지 외부 MathJax 의존성: " + resolved);
+  }
+  return require(resolved);
+};
+
+const packageModules = [
+  "ams/AmsConfiguration.js",
+  "boldsymbol/BoldsymbolConfiguration.js",
+  "braket/BraketConfiguration.js",
+  "cancel/CancelConfiguration.js",
+  "cases/CasesConfiguration.js",
+  "centernot/CenternotConfiguration.js",
+  "empheq/EmpheqConfiguration.js",
+  "enclose/EncloseConfiguration.js",
+  "extpfeil/ExtpfeilConfiguration.js",
+  "gensymb/GensymbConfiguration.js",
+  "mathtools/MathtoolsConfiguration.js",
+  "mhchem/MhchemConfiguration.js",
+  "newcommand/NewcommandConfiguration.js",
+  "physics/PhysicsConfiguration.js",
+  "tagformat/TagFormatConfiguration.js",
+  "textcomp/TextcompConfiguration.js",
+  "textmacros/TextMacrosConfiguration.js",
+  "unicode/UnicodeConfiguration.js",
+  "units/UnitsConfiguration.js",
+  "upgreek/UpgreekConfiguration.js",
+];
+const packages = [
+  "base", "ams", "boldsymbol", "braket", "cancel", "cases", "centernot",
+  "empheq", "enclose", "extpfeil", "gensymb", "mathtools",
+  "mhchem", "newcommand", "physics", "tagformat", "textcomp", "textmacros",
+  "unicode", "units", "upgreek",
+];
+
+// 추가 글리프 로더와 Promise API가 모두 필요하다. 단순한 x만으로 검사하지 않는다.
+async function main() {
+  const installed = load("@mathjax/src/package.json");
+  if (installed.version !== mathJaxVersion) {
+    throw new Error(`expected @mathjax/src ${mathJaxVersion}, found ${installed.version}`);
+  }
+  const { mathjax } = load("@mathjax/src/js/mathjax.js");
+  load("@mathjax/src/js/util/asyncLoad/node.js");
+  const { TeX } = load("@mathjax/src/js/input/tex.js");
+  const { SVG } = load("@mathjax/src/js/output/svg.js");
+  const { liteAdaptor } = load("@mathjax/src/js/adaptors/liteAdaptor.js");
+  const { RegisterHTMLHandler } = load("@mathjax/src/js/handlers/html.js");
+  const { SafeHandler } = load("@mathjax/src/js/ui/safe/SafeHandler.js");
+  for (const moduleName of packageModules) {
+    load(`@mathjax/src/js/input/tex/${moduleName}`);
+  }
+
+  const adaptor = liteAdaptor();
+  const handler = RegisterHTMLHandler(adaptor);
+  SafeHandler(handler);
+  const tex = new TeX({
+    packages,
+    maxBuffer: 10 * 1024,
+    formatError(_jax, err) {
+      throw err;
+    },
+  });
+  // 수식 간 ID 참조를 없애 각 SVG를 독립적으로 Office에 넣을 수 있게 한다.
+  const svg = new SVG({ fontCache: "none" });
+  const doc = mathjax.document("", {
+    InputJax: tex,
+    OutputJax: svg,
+    compileError(_document, _math, err) {
+      throw err;
+    },
+    safeOptions: {
+      allow: { URLs: "none", classes: "none", cssIDs: "none", styles: "none" },
+    },
+  });
+  if (process.argv.includes("--probe")) {
+    const probeNode = await doc.convertPromise("\\mathbb{R} + \\mathcal{L} + \\text{검증}", { display: false });
+    const probeOutput = adaptor.outerHTML(probeNode);
+    if (!probeOutput.startsWith("<mjx-container") || !probeOutput.includes("<svg")) {
+      throw new Error("locked MathJax runtime failed its SVG smoke render");
+    }
+    process.stdout.write(JSON.stringify({ version: installed.version, root: mathRoot }));
+    process.exit(0);
+  }
+
+  const formulas = JSON.parse(fs.readFileSync(0, "utf8"));
+  if (!Array.isArray(formulas)) {
+    throw new Error("input must be a JSON array");
+  }
+  const rendered = [];
+  for (const [index, { tex: source, display }] of formulas.entries()) {
+    if (typeof source !== "string" || typeof display !== "boolean") {
+      throw new Error(`formula ${index + 1} must contain string tex and boolean display`);
+    }
+    const node = await doc.convertPromise(source, { display });
+    // 수학 기호 path는 유지하고 SVG의 한·영 텍스트 fallback은 Pretendard로 지정한다.
+    const output = adaptor.outerHTML(node).replace(/font-family="[^"]*"/g, 'font-family="Pretendard, sans-serif"');
+    if (output.includes("data-mjx-error") || output.includes("<merror")) {
+      throw new Error(`formula ${index + 1} produced a MathJax error node`);
+    }
+    rendered.push(output);
+  }
+  process.stdout.write(JSON.stringify(rendered));
+}
+main().catch((err) => {
+  process.stderr.write(`MathJax render failed: ${err.stack || err.message}\n`);
+  process.exit(1);
+});

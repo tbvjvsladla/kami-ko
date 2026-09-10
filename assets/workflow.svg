@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="380" viewBox="0 0 1080 380" role="img" aria-labelledby="title desc">
+  <title id="title">자료에서 최종 파일까지</title>
+  <desc id="desc">사용자 자료를 Codex, Claude Code 또는 Hermes가 구성하고 두 문서 모드로 조판한 뒤 렌더·검수를 거쳐 HTML, PDF와 Office 파일로 전달한다.</desc>
+  <rect width="1080" height="380" rx="20" fill="#f5f4ed"/>
+  <g font-family="Pretendard, sans-serif" fill="#141413">
+    <text x="40" y="48" font-size="16" fill="#6b6a64">KAMI-KO · FROM NOTES TO DOCUMENTS</text>
+    <text x="40" y="87" font-size="28" font-weight="600">내용은 에이전트가 구성하고, 파일은 로컬에서 만듭니다.</text>
+    <g fill="#faf9f5" stroke="#d8d6cd"><rect x="40" y="143" width="165" height="134" rx="10"/><rect x="255" y="143" width="220" height="134" rx="10"/><rect x="525" y="124" width="230" height="76" rx="10"/><rect x="525" y="221" width="230" height="76" rx="10"/><rect x="805" y="143" width="235" height="134" rx="10"/></g>
+    <g stroke="#1b365d" stroke-width="2" fill="none"><path d="M205 210h40m-8-6 8 6-8 6M475 210h25v-48h15m-8-6 8 6-8 6M500 210v49h15m-8-6 8 6-8 6M755 162h22v48h18m-8-6 8 6-8 6M755 259h22v-49"/></g>
+    <text x="62" y="184" font-size="21" fill="#1b365d">사용자 자료</text><text x="62" y="217" font-size="16">원고 · 표 · 그림</text><text x="62" y="244" font-size="16">메모 · 미완성 PPTX</text>
+    <text x="276" y="184" font-size="21" fill="#1b365d">에이전트의 작성</text><text x="276" y="217" font-size="16">Codex · Claude Code</text><text x="276" y="244" font-size="16">Hermes</text>
+    <text x="545" y="153" font-size="19" fill="#1b365d">장문 보고서</text><text x="545" y="181" font-size="15">HTML · PDF · DOCX</text>
+    <text x="545" y="250" font-size="19" fill="#1b365d">16:9 발표자료 + 노트</text><text x="545" y="278" font-size="15">HTML · PDF · PPTX</text>
+    <text x="826" y="184" font-size="21" fill="#1b365d">렌더 → 검수 → 전달</text><text x="826" y="217" font-size="16">실제 파일과 화면 확인</text><text x="826" y="244" font-size="16">미검증 범위 함께 설명</text>
+    <text x="40" y="343" font-size="15" fill="#6b6a64">Pretendard · 로컬 폰트/그림 · 원고 보존 · 변환 성공과 내용 검증은 별개</text>
+  </g>
+</svg>

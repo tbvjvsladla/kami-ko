@@ -1,0 +1,34 @@
+{
+  "version": "1.15.0-ko.2",
+  "based_on": "1.15.0-ko.1",
+  "upstream": {
+    "name": "Kami",
+    "author": "Tw93",
+    "url": "https://github.com/tw93/Kami",
+    "version": "1.15.0",
+    "commit": "6dda23fa598a6af4381bb85d95686dd9dd2630c0",
+    "source_subtree": "skills/kami"
+  },
+  "entrypoint": "rust/kami-ko",
+  "runtime": "runtime",
+  "modes": [
+    "long-doc",
+    "slides"
+  ],
+  "languages": [
+    "ko",
+    "en"
+  ],
+  "licenses": {
+    "code": "LICENSE",
+    "fonts": "assets/fonts/LICENSE"
+  },
+  "changes": [
+    "two-mode Pretendard adaptation inherited from kami-ko",
+    "self-contained workspace and runtime",
+    "Windows/Linux/WSL source setup",
+    "Codex/Claude Code/Hermes instructions",
+    "Puppeteer 25.10.0 security dependency update"
+  ],
+  "original_source_modified": false
+}

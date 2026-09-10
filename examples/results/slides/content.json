@@ -1,0 +1,57 @@
+{
+  "brief": {
+    "acceptance_checks": [
+      "본편 페이지 수",
+      "발표자 노트 보존",
+      "Pretendard와 16:9",
+      "페이지 넘침 및 가독성 확인"
+    ],
+    "audience": "프로젝트 이해관계자 및 기술 검토자",
+    "formats": [
+      "html",
+      "pdf",
+      "pptx"
+    ],
+    "job": "원고를 발표 화면과 노트로 구성",
+    "page_target": 6,
+    "template": "slides-weasy-ko"
+  },
+  "content": {
+    "audience": "프로젝트 이해관계자 및 기술 검토자",
+    "slides": [
+      {
+        "cap": "",
+        "layout": "cover",
+        "title": "같은 사실, 다른 전달 방식"
+      },
+      {
+        "cap": "같은 분모 100에서 비교한 가상 실험",
+        "layout": "content",
+        "title": "Candidate는 84%를 기록했다"
+      },
+      {
+        "cap": "내용 판단은 에이전트가, 변환은 로컬 실행기가 담당한다",
+        "layout": "content",
+        "title": "원고 작성과 파일 변환을 구분한다"
+      },
+      {
+        "cap": "보고서와 같은 원고의 수식을 이미지로 연결한다",
+        "layout": "content",
+        "title": "수식은 분모와 단위를 드러낸다"
+      },
+      {
+        "cap": "",
+        "layout": "content",
+        "title": "여러 축의 비교는 레이더로 읽는다"
+      },
+      {
+        "cap": "",
+        "layout": "content",
+        "title": "범위와 변동은 캔들로 읽는다"
+      }
+    ],
+    "title": "같은 사실, 다른 전달 방식"
+  },
+  "lang": "ko",
+  "type": "slides"
+}

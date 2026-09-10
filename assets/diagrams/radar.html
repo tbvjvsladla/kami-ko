@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!-- ==================================================================
+     DIAGRAM · Radar Chart (kami palette)
+     Benchmark comparison: original model vs quantized / fine-tuned model
+     Two series across 6 evaluation axes. Scores: 0–100.
+     DATA START / DATA END marks the region Claude replaces when filling.
+
+     Geometry (fixed scaffold):
+       viewBox: 0 0 680 440
+       Radar center: cx=310 cy=205  R=140
+       6 axes · 60° step · clockwise from top (−90°):
+         i=0  −90°  top          cos= 0      sin=−1     endpoint (310, 65)
+         i=1  −30°  upper-right  cos=+0.866  sin=−0.5   endpoint (431.2, 135)
+         i=2   30°  lower-right  cos=+0.866  sin=+0.5   endpoint (431.2, 275)
+         i=3   90°  bottom       cos= 0      sin=+1     endpoint (310, 345)
+         i=4  150°  lower-left   cos=−0.866  sin=+0.5   endpoint (188.8, 275)
+         i=5  210°  upper-left   cos=−0.866  sin=−0.5   endpoint (188.8, 135)
+
+     Polygon point formula:
+       x = 310 + cos(angle) × (score / 100) × 140
+       y = 205 + sin(angle) × (score / 100) × 140
+
+     Demo data (replace between DATA START / DATA END):
+       Axis order:  Accuracy · F1 Score · Inference Speed · Memory Efficiency
+                    · Robustness · Coherence
+       Original  (ink-blue, solid):   82  79  54  48  75  83
+       Quant/FT  (olive, dashed):     76  74  91  88  70  77
+
+     Pre-computed polygon points:
+       Series 1 (Original):
+         i=0 Acc  82 → (310,   90.2)
+         i=1 F1   79 → (405.8, 149.7)
+         i=2 Spd  54 → (375.5, 242.8)
+         i=3 Mem  48 → (310,   272.2)
+         i=4 Rob  75 → (219.1, 257.5)
+         i=5 Coh  83 → (209.4, 146.9)
+       Series 2 (Quant/FT):
+         i=0 Acc  76 → (310,   98.6)
+         i=1 F1   74 → (399.7, 153.2)
+         i=2 Spd  91 → (420.3, 268.7)
+         i=3 Mem  88 → (310,   328.2)
+         i=4 Rob  70 → (225.1, 254.0)
+         i=5 Coh  77 → (216.6, 151.1)
+     ================================================================== -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Radar Chart · kami diagram</title>
+<style>
+/* 프로젝트에 포함된 Pretendard만 사용한다. */
+@font-face{font-family:Pretendard;src:url("../fonts/Pretendard-Regular.ttf") format("truetype");font-weight:400;font-style:normal;}
+@font-face{font-family:Pretendard;src:url("../fonts/Pretendard-Medium.ttf") format("truetype");font-weight:500;font-style:normal;}
+@font-face{font-family:Pretendard;src:url("../fonts/Pretendard-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;}
+@font-face{font-family:Pretendard;src:url("../fonts/Pretendard-Bold.ttf") format("truetype");font-weight:700;font-style:normal;}
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment:    #f5f4ed;
+    --ivory:        #faf9f5;
+    --near-black:   #141413;
+    --olive:        #504e49;
+    --stone:        #6b6a64;
+    --brand:        #1B365D;
+    --brand-tint:   #EEF2F7;
+    --border:       #e8e6dc;
+
+    --serif: Pretendard, sans-serif;
+    --sans: Pretendard, sans-serif;
+    --mono: Pretendard, sans-serif;
+  }
+
+  body {
+    font-family: Pretendard, sans-serif;
+    background: var(--parchment);
+    color: var(--near-black);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+  }
+
+  .frame { max-width: 920px; width: 100%; }
+
+  .eyebrow {
+    font-family: Pretendard, sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: Pretendard, sans-serif;
+    font-size: 1.9rem;
+    font-weight: 500;
+    letter-spacing: -0.3pt;
+    line-height: 1.15;
+    margin-bottom: 0.45rem;
+  }
+
+  .subtitle {
+    font-family: Pretendard, sans-serif;
+    font-size: 1rem;
+    color: var(--stone);
+    margin-bottom: 1.5rem;
+  }
+
+  svg { width: 100%; display: block; }
+  @media screen { svg { min-width: 640px; } }
+
+  .caption {
+    font-family: Pretendard, sans-serif;
+    font-size: 0.95rem;
+    color: var(--olive);
+    margin-top: 1rem;
+    max-width: 52ch;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Radar Chart · kami diagram</p>
+    <h1>{{Chart Title}}</h1>
+    <p class="subtitle">{{Subtitle — evaluation axes and model pair being compared}}</p>
+
+    <!-- ============================================================
+         DATA START
+         viewBox: 0 0 680 440  ·  center cx=310 cy=205  ·  R=140
+         6 evaluation axes · 60° step · clockwise from top
+
+         Axis names (structural — edit with axis labels below):
+           i=0 Accuracy · i=1 F1 Score · i=2 Inference Speed
+           i=3 Memory Efficiency · i=4 Robustness · i=5 Coherence
+
+         Demo scores:
+           Original  82 79 54 48 75 83
+           Quant/FT  76 74 91 88 70 77
+         ============================================================ -->
+    <svg viewBox="0 0 680 440" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- Canvas -->
+      <rect width="100%" height="100%" fill="#f5f4ed"/>
+
+      <!-- ===== GRID · 5 concentric rings ===== -->
+
+      <!-- 20% ring  r=28 -->
+      <polygon points="310,177 334.2,191 334.2,219 310,233 285.8,219 285.8,191"
+               fill="none" stroke="#e8e7e1" stroke-width="0.7"/>
+
+      <!-- 40% ring  r=56 -->
+      <polygon points="310,149 358.5,177 358.5,233 310,261 261.5,233 261.5,177"
+               fill="none" stroke="#e8e7e1" stroke-width="0.7"/>
+
+      <!-- 60% ring  r=84 -->
+      <polygon points="310,121 382.7,163 382.7,247 310,289 237.3,247 237.3,163"
+               fill="none" stroke="#e8e7e1" stroke-width="0.7"/>
+
+      <!-- 80% ring  r=112 -->
+      <polygon points="310,93 407.0,149 407.0,261 310,317 213.0,261 213.0,149"
+               fill="none" stroke="#e8e7e1" stroke-width="0.7"/>
+
+      <!-- 100% ring (outer boundary)  r=140 -->
+      <polygon points="310,65 431.2,135 431.2,275 310,345 188.8,275 188.8,135"
+               fill="none" stroke="#d4d3cd" stroke-width="1"/>
+
+      <!-- ===== AXES · 6 spokes from center ===== -->
+      <line x1="310" y1="205" x2="310"   y2="65"  stroke="#e8e7e1" stroke-width="0.8"/>
+      <line x1="310" y1="205" x2="431.2" y2="135" stroke="#e8e7e1" stroke-width="0.8"/>
+      <line x1="310" y1="205" x2="431.2" y2="275" stroke="#e8e7e1" stroke-width="0.8"/>
+      <line x1="310" y1="205" x2="310"   y2="345" stroke="#e8e7e1" stroke-width="0.8"/>
+      <line x1="310" y1="205" x2="188.8" y2="275" stroke="#e8e7e1" stroke-width="0.8"/>
+      <line x1="310" y1="205" x2="188.8" y2="135" stroke="#e8e7e1" stroke-width="0.8"/>
+
+      <!-- ===== RING SCALE LABELS (along top axis) ===== -->
+      <text x="316" y="178" fill="#c0bfb8" font-size="7.5" font-family="Pretendard, sans-serif">20</text>
+      <text x="316" y="150" fill="#c0bfb8" font-size="7.5" font-family="Pretendard, sans-serif">40</text>
+      <text x="316" y="122" fill="#c0bfb8" font-size="7.5" font-family="Pretendard, sans-serif">60</text>
+      <text x="316" y="94"  fill="#c0bfb8" font-size="7.5" font-family="Pretendard, sans-serif">80</text>
+
+      <!-- ==================================================
+           DATA START · replace polygon points and dot positions
+           when substituting real benchmark scores.
+           ================================================== -->
+
+      <!-- Series 2 · Quantized / Fine-tuned (olive, dashed — drawn first, behind) -->
+      <polygon points="310,98.6 399.7,153.2 420.3,268.7 310,328.2 225.1,254.0 216.6,151.1"
+               fill="#504e49" fill-opacity="0.09"
+               stroke="#504e49" stroke-width="1.5" stroke-dasharray="5 3" stroke-linejoin="round"/>
+
+      <!-- Series 1 · Original model (ink-blue, solid — drawn on top) -->
+      <polygon points="310,90.2 405.8,149.7 375.5,242.8 310,272.2 219.1,257.5 209.4,146.9"
+               fill="#1B365D" fill-opacity="0.12"
+               stroke="#1B365D" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- Center origin dot -->
+      <circle cx="310" cy="205" r="2.5" fill="#6b6a64"/>
+
+      <!-- Dots · Series 1 (Original, solid filled) -->
+      <circle cx="310"   cy="90.2"  r="4" fill="#1B365D" stroke="#f5f4ed" stroke-width="1.5"/>
+      <circle cx="405.8" cy="149.7" r="4" fill="#1B365D" stroke="#f5f4ed" stroke-width="1.5"/>
+      <circle cx="375.5" cy="242.8" r="4" fill="#1B365D" stroke="#f5f4ed" stroke-width="1.5"/>
+      <circle cx="310"   cy="272.2" r="4" fill="#1B365D" stroke="#f5f4ed" stroke-width="1.5"/>
+      <circle cx="219.1" cy="257.5" r="4" fill="#1B365D" stroke="#f5f4ed" stroke-width="1.5"/>
+      <circle cx="209.4" cy="146.9" r="4" fill="#1B365D" stroke="#f5f4ed" stroke-width="1.5"/>
+
+      <!-- Dots · Series 2 (Quant/FT, open) -->
+      <circle cx="310"   cy="98.6"  r="3.5" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+      <circle cx="399.7" cy="153.2" r="3.5" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+      <circle cx="420.3" cy="268.7" r="3.5" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+      <circle cx="310"   cy="328.2" r="3.5" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+      <circle cx="225.1" cy="254.0" r="3.5" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+      <circle cx="216.6" cy="151.1" r="3.5" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+
+      <!-- ================================================== DATA END -->
+
+      <!-- ===== AXIS LABELS (edit names to match evaluation axes) ===== -->
+
+      <!-- i=0 · top axis -->
+      <text x="310" y="50" fill="#141413" font-size="11" font-family="Pretendard, sans-serif"
+            font-weight="500" text-anchor="middle">Accuracy</text>
+
+      <!-- i=1 · upper-right axis -->
+      <text x="443" y="122" fill="#141413" font-size="11" font-family="Pretendard, sans-serif"
+            text-anchor="start">F1 Score</text>
+
+      <!-- i=2 · lower-right axis (two lines) -->
+      <text x="443" y="282" fill="#141413" font-size="11" font-family="Pretendard, sans-serif"
+            text-anchor="start">Inference
+        <tspan x="443" dy="14">Speed</tspan>
+      </text>
+
+      <!-- i=3 · bottom axis (two lines) -->
+      <text x="310" y="362" fill="#141413" font-size="11" font-family="Pretendard, sans-serif"
+            text-anchor="middle">Memory
+        <tspan x="310" dy="14">Efficiency</tspan>
+      </text>
+
+      <!-- i=4 · lower-left axis -->
+      <text x="177" y="282" fill="#141413" font-size="11" font-family="Pretendard, sans-serif"
+            text-anchor="end">Robustness</text>
+
+      <!-- i=5 · upper-left axis -->
+      <text x="177" y="122" fill="#141413" font-size="11" font-family="Pretendard, sans-serif"
+            text-anchor="end">Coherence</text>
+
+      <!-- ===== LEGEND ===== -->
+      <line x1="60" y1="392" x2="620" y2="392" stroke="#e8e7e1" stroke-width="0.8"/>
+
+      <!-- Series 1 swatch -->
+      <line x1="110" y1="408" x2="134" y2="408" stroke="#1B365D" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="122" cy="408" r="3.5" fill="#1B365D"/>
+      <text x="142" y="412" fill="#504e49" font-size="10" font-family="Pretendard, sans-serif">{{Original model label}}</text>
+
+      <!-- Series 2 swatch -->
+      <line x1="300" y1="408" x2="324" y2="408" stroke="#504e49" stroke-width="1.5"
+            stroke-dasharray="5 3" stroke-linecap="round"/>
+      <circle cx="312" cy="408" r="3" fill="#f5f4ed" stroke="#504e49" stroke-width="1.5"/>
+      <text x="332" y="412" fill="#504e49" font-size="10" font-family="Pretendard, sans-serif">{{Quantized / fine-tuned label}}</text>
+
+      <!-- Bottom rule + source -->
+      <line x1="60" y1="425" x2="620" y2="425" stroke="#e8e7e1" stroke-width="0.8"/>
+      <text x="60" y="435" fill="#6b6a64" font-size="9"
+            font-family="Pretendard, sans-serif" letter-spacing="0.15em">SCORES 0–100 · 6 EVALUATION AXES</text>
+      <text x="460" y="435" fill="#6b6a64" font-size="9" font-family="Pretendard, sans-serif">{{Source / evaluation period}}</text>
+
+    </svg>
+
+    <p class="caption">{{Caption text. The ink-blue polygon is the original model; the dashed olive polygon is the quantized / fine-tuned variant. Focus the caption on the trade-off the overlap area reveals — where efficiency was gained and where fidelity was conceded.}}</p>
+  </div>
+</body>
+</html>

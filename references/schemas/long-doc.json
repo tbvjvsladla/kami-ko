@@ -1,0 +1,63 @@
+{
+  "$comment": "장문 작성용 내용 계약. 장마다 주장과 근거를 연결한다. 완성 원고의 분량은 사용자 요청을 따르며 6~15쪽 예시 목표를 강제하지 않는다. 숫자를 채우기 위해 근거를 만들지 않는다.",
+  "type": "object",
+  "required": ["title", "author", "date", "summary", "chapters"],
+  "properties": {
+    "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "subtitle": { "type": "string", "maxLength": 120 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "date": { "type": "string", "minLength": 4, "maxLength": 30 },
+    "summary": {
+      "$comment": "요약은 한 페이지와 핵심 판단 3~5개를 기본으로 작성한다.",
+      "type": "object",
+      "required": ["claim", "takeaways"],
+      "properties": {
+        "claim": { "type": "string", "minLength": 60 },
+        "takeaways": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 10, "maxLength": 220 }
+        }
+      }
+    },
+    "chapters": {
+      "$comment": "장은 주장·근거·결론으로 구성한다. 내용이 적은 장은 인접 장과 통합할 수 있는지 검토한다.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["title", "claim", "paragraphs"],
+        "properties": {
+          "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "claim": {
+            "$comment": "장의 논지를 요약하는 2~3문장.",
+            "type": "string",
+            "minLength": 40
+          },
+          "paragraphs": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "minLength": 60 }
+          },
+          "figure": {
+            "$comment": "본문 페이지의 주요 그림과 그 의미를 설명하는 캡션.",
+            "type": "object",
+            "required": ["kind", "caption"],
+            "properties": {
+              "kind": { "type": "string", "minLength": 2, "maxLength": 40 },
+              "caption": { "type": "string", "minLength": 6, "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "references": {
+      "$comment": "독자가 사실·판단·추론을 구분할 수 있는 출처 단서.",
+      "type": "array",
+      "maxItems": 30,
+      "items": { "type": "string", "minLength": 4, "maxLength": 240 }
+    }
+  }
+}

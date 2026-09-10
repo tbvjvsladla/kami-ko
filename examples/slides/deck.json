@@ -1,0 +1,14 @@
+{
+  "name": "slides",
+  "deck_label": "KAMI-KO · SYNTHETIC EXAMPLE",
+  "source": "source.md",
+  "lang": "ko",
+  "slides": [
+    {"layout":"cover","subtitle":"한국어·영어 자료에서 HTML · PDF · Office까지"},
+    {"layout":"table","lead":"같은 분모 100에서 비교한 가상 실험","rows":[["조건 Condition","성공 Success","전체 Total","비율 Rate"],["Baseline","72","100","72%"],["Candidate","84","100","84%"]],"conclusion":"차이: 12 percentage points · 실제 성과가 아닌 합성 수치"},
+    {"layout":"diagram","lead":"내용 판단은 에이전트가, 변환은 로컬 실행기가 담당한다","mermaid":"flowchart LR\nA[\"자료 Input\"] --> B[\"원고 Draft\"] --> C[\"변환 Export\"] --> D[\"검수 Review\"]","caption":"설명용 흐름도 · 자동 변환은 사실 검증을 대신하지 않는다","conclusion":"본문·표·그림·노트를 실제 최종 파일에서 대조한다"},
+    {"layout":"figure","lead":"보고서와 같은 원고의 수식을 이미지로 연결한다","image":"math.png","caption":"MathJax로 렌더한 한·영 혼합 수식","conclusion":"성공 건수 84 · 전체 100 · 성공률 84%"},
+    {"layout":"figure","image":"radar.png","caption":"Synthetic demo · 실제 모델 측정값 아님","conclusion":"축·범례·값의 관계를 함께 확인한다"},
+    {"layout":"figure","image":"candlestick.png","caption":"Synthetic OHLC demo · 실제 금융 데이터 아님","conclusion":"사용한 차트의 의미와 자료의 한계를 명시한다"}
+  ]
+}

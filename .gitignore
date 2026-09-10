@@ -1,0 +1,12 @@
+/target/
+/runtime/.venv/
+/runtime/node/
+/runtime/node_modules/
+/runtime/browser-cache/
+/runtime/cache/
+/runtime/uv-cache/
+/runtime/npm-cache/
+/runtime/downloads/
+/runtime/python/
+__pycache__/
+*.pyc

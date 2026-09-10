@@ -1,0 +1,4 @@
+interface:
+  display_name: "kami-ko"
+  short_description: "한영 장문보고서와 발표자 노트가 있는 16:9 슬라이드 작성·변환"
+  default_prompt: "$kami-ko로 제공한 자료를 정리하고 장문보고서 또는 발표슬라이드의 세 가지 최종 파일을 만들어 주세요."

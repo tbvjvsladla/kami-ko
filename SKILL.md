@@ -1,0 +1,62 @@
+---
+name: kami-ko
+description: 한국어·영어 자료를 Pretendard 기반 장문보고서(HTML·PDF·DOCX) 또는 16:9 발표슬라이드와 발표자 노트(HTML·PDF·PPTX)로 작성·변환한다. Markdown 원고, 메모·표·그림, 미완성 PPTX를 정리하여 배포 가능한 문서를 만들 때 사용한다.
+---
+
+# kami-ko
+
+Tw93의 Kami 1.15.0을 fork하여 두 모드로 집중한 Codex·Claude Code·Hermes용 스킬이다. 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
+
+## 모드와 산출물
+
+| 요청 | 모드 | 최종 파일 |
+|---|---|---|
+| 논지·근거·표를 충분히 설명하는 보고서 | `long-doc` | HTML, PDF, DOCX |
+| 발표 흐름과 장별 설명이 필요한 자료 | `slides` | 16:9 HTML, PDF, PPTX |
+
+슬라이드 HTML은 장별 노트를 펼쳐 읽고, PDF는 발표 화면을 담는다. PPTX에는 발표자 노트를 넣는다. 본문·표는 Office에서 편집할 수 있으며 그림·수식은 시각자료로 포함한다. 개별 수학 기호나 그림 노드를 Office 객체로 편집하는 기능은 제공하지 않는다.
+
+원고의 언어를 따라 한국어·영어를 사용한다. 본문·표·차트·도표 설명과 노트에는 번들 Pretendard를 적용한다. 수식은 MathJax의 벡터 글리프를 사용한다. SVG 텍스트로 남는 한국어·영어에는 Pretendard를 지정하며, MathJax가 경로로 만든 라틴 문자에는 수학용 글리프가 남을 수 있다.
+
+## 실행 환경 확인
+
+이 SKILL.md가 있는 패키지 root를 확인한다. 아래는 Linux/WSL 명령이며 Windows는 `target/release/kami-ko.exe`를 PowerShell의 `&`로 호출한다. 설치와 Windows DLL 환경변수는 [설치 안내](references/installation.md)를 읽는다. 미설치 환경은 누락을 보고하고 설치 권한을 확인한다.
+
+```bash
+./target/release/kami-ko doctor
+```
+
+실행기는 `runtime/.venv`, 패키지 Node·npm 라이브러리·브라우저를 사용한다. 누락·버전·경로 문제는 [실행·검수 지침](references/production.md)을 따른다. 캐시나 패키지를 구 프로젝트에서 임시로 빌려와 성공으로 표시하지 않는다.
+
+## 자료에서 문서까지
+
+1. **의도 추출:** 독자, 독자가 내려야 할 판단, 모드, 분량·형식, 꼭 남길 사실·자산을 원고와 요청에서 먼저 찾는다. 결과를 실질적으로 바꾸는 정보만 질문한다. 확정된 원고와 자료 초안을 구별한다.
+2. **자료 확인:** 최신 [작성 지침](references/writing.md)에 따라 주장·근거·출처·실제 자산을 정리한다. 미완성 PPTX는 아래 추출 명령으로 텍스트·표·노트·그림을 읽고 자료로 활용한다. 외부 사실을 추가할 때는 출처를 확인한다. 단순 조판을 위해 원고의 논지나 수치를 임의로 새로 쓰지 않는다.
+3. **구조화:** 장문은 표지·목차·요약·장별 논지/근거/결론을, 슬라이드는 제목만 읽어도 논지가 이어지는 구성을 만든다. 최신 `references/schemas/long-doc.json` 또는 `slides.json`의 내용 계약을 참고하고 `content.json`에 핵심 구조·보존할 사실을 기록한다. 긴 완성 원고는 그 목차와 본문 구조를 존중한다. 내용 계약을 별도 사용자 제출물로 요구하지 않는다.
+4. **조판:** [디자인 지침](references/design.md)과 선택 모드 지침을 적용한다. 장문은 [long-doc](references/long-doc.md), 슬라이드는 [slides](references/slides.md)를 읽는다. 표 처리·콘텐츠 작성은 최신 Kami를 기준으로 한다.
+5. **시각자료:** Mermaid 원문이나 LaTeX가 있으면 [수식·다이어그램](references/diagrams.md)을 읽고 실제 그림으로 변환한다. 데이터에는 적합한 차트를 사용한다. Radar와 candlestick을 지원한다. 미지원 문법·잘못된 수식·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
+6. **렌더·검수:** 모드별 세 형식을 같은 확정 내용에서 만든다. [실행·검수 지침](references/production.md)에 따라 구조 검사와 실제 화면을 함께 확인한다. 실패를 수정한 뒤 영향받는 결과를 재검증한다.
+
+## 자주 쓰는 명령
+
+```bash
+# 장문: 확정한 Markdown에서 HTML·PDF·DOCX를 함께 생성
+./target/release/kami-ko report 원고.md /사용자/출력/새보고서
+
+# IR의 장·노트를 읽은 다음, 호스트 에이전트가 deck.json을 편성한 덱 폴더를 렌더
+./target/release/kami-ko extract-slides 원고.md /사용자/출력/새덱/source-slides.json
+./target/release/kami-ko slides /사용자/출력/새덱
+
+# PPTX를 새로운 문서 작성의 입력 자료로 추출
+./target/release/kami-ko import-pptx 초안.pptx /사용자/출력/입력검토
+
+# 실제 파일을 파싱하고 전 페이지 검수 이미지를 생성
+./target/release/kami-ko inspect /사용자/출력/새보고서
+./target/release/kami-ko check-content /사용자/출력/새덱/content.json /사용자/출력/새덱/문서.html
+```
+
+`report`는 확정 Markdown의 내용을 변환한다. 내용의 선택·구성·작성은 그 전에 호스트 에이전트가 수행한다. 자동 조판 명령 자체를 사실 검증이나 집필 품질 판정으로 설명하지 않는다. 자유 형식 자료도 호스트 에이전트가 같은 두 모드의 원고·덱으로 구성하여 처리할 수 있다.
+
+최종 파일은 사용자가 지정한 작업공간의 새 폴더에 둔다. 위의 `/사용자/출력/`은 교체할 예시 경로다. 패키지 예제·원고를 덮어쓰지 않는다. 호스트에 이미지 열기 도구가 없으면 검사 이미지 경로와 미검증 범위를 보고하며 화면을 봤다고 주장하지 않는다. HTML의 자산이 외부 네트워크 없이 열리는지 확인하고 세 파일 링크를 제공한다. Word/PowerPoint 실화면을 확인하지 못했다면 그 한계를 함께 밝힌다.
+
+기준 버전·선별 이식 경계와 업데이트 방법은 [유지관리](references/maintenance.md)에 있다. 사용자 자료를 업데이트 확인 명목으로 외부에 전송하지 않는다.
