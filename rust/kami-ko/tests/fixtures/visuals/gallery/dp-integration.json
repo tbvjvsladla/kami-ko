@@ -1,0 +1,23 @@
+{
+  "caption": "dp-integration · 외부 요청과 내부 검토·저장 경계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 dp-integration 예제",
+      "statement": "dp-integration · 외부 요청과 내부 검토·저장 경계"
+    }
+  ],
+  "kind": "dp-integration",
+  "labels": [
+    "내부 서비스 경계",
+    "요청자",
+    "검토 API",
+    "저장소",
+    "요청",
+    "저장",
+    "OIDC 인증 · 플랫폼 통합"
+  ],
+  "landscape": true,
+  "reason": "플랫폼 내부 서비스와 외부 시스템의 통합 계약을 설명한다.",
+  "svg": "dp-integration.svg"
+}

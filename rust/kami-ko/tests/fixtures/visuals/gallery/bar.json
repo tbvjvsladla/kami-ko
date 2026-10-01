@@ -1,0 +1,21 @@
+{
+  "caption": "건수 비교: A 40건, B 70건 · 0 기준",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 bar 예제",
+      "statement": "건수 비교: A 40건, B 70건 · 0 기준"
+    }
+  ],
+  "kind": "bar",
+  "labels": [
+    "검증 A",
+    "검증 B",
+    "40",
+    "70",
+    "0                  공통 척도 · 건"
+  ],
+  "landscape": true,
+  "reason": "범주별 값 또는 전후 차이를 비교한다.",
+  "svg": "bar.svg"
+}

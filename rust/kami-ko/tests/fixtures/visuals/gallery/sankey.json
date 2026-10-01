@@ -1,0 +1,21 @@
+{
+  "caption": "100건이 40건과 60건으로 분기한 뒤 100건으로 합류",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 sankey 예제",
+      "statement": "100건이 40건과 60건으로 분기한 뒤 100건으로 합류"
+    }
+  ],
+  "kind": "sankey",
+  "labels": [
+    "입력 100",
+    "A 40",
+    "B 60",
+    "합계 100",
+    "공통 두께 척도 · 1건 = 2 단위"
+  ],
+  "landscape": true,
+  "reason": "수량이 갈라지고 합쳐지는 비중을 설명한다.",
+  "svg": "sankey.svg"
+}

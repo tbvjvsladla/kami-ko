@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M200 70L400 220",
+    "id": "cause-a"
+  },
+  {
+    "attribute": "d",
+    "expected": "M200 370L400 220",
+    "id": "cause-b"
+  }
+]

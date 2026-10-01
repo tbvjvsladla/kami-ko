@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "points",
+    "expected": "450,30 650,30 750,140 350,140",
+    "id": "layer-0"
+  },
+  {
+    "attribute": "points",
+    "expected": "340,155 760,155 860,265 240,265",
+    "id": "layer-1"
+  },
+  {
+    "attribute": "points",
+    "expected": "230,280 870,280 970,390 130,390",
+    "id": "layer-2"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "caption": "er · 검토와 요청의 관계 문법",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 er 예제",
+      "statement": "er · 검토와 요청의 관계 문법"
+    }
+  ],
+  "kind": "er",
+  "labels": [
+    "요청",
+    "검토",
+    "# 요청 ID",
+    "# 검토 ID",
+    "1",
+    "0..N",
+    "→ 요청 ID"
+  ],
+  "landscape": true,
+  "reason": "개념·논리 개체와 관계의 cardinality를 설명한다.",
+  "svg": "er.svg"
+}

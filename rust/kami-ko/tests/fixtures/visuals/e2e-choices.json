@@ -1,0 +1,37 @@
+{
+"research":[
+{"kind":"loop","title":"Absolute Zero의 환경 검증 순환","layout":"loop","labels":["buffer 시드","과제 제안","환경 검증·정답","Solver 답안","검증·학습 보상","공동 훈련"],"reason":"flowchart 문법보다 제안·해결·검증이 다시 시드로 돌아오는 순환이 핵심이다."},
+{"kind":"swimlane","title":"Proposer와 Solver의 공동 훈련","layout":"parallel","labels":["Proposer: 과제 제안","환경 검증·learnability","Solver: 답안 생성","정답·포맷 보상","Joint 훈련 → 다음 제안"],"reason":"두 역할의 보상 경로와 합류를 구별한다."},
+{"kind":"process","title":"AZR의 제안·해결·갱신 단계","layout":"steps","labels":["초기 buffer 구성","induction / deduction / abduction","환경 검증과 buffer 추가","task별 Solver·보상","TRR++ 갱신·반복"],"reason":"과제 종류별 세부 절차는 아래 대응표에 두고 학습 단계의 순서를 보여 준다."},
+{"kind":"process","title":"GASP: Lemma → Lift → Solver","layout":"steps","labels":["Hard goalpost","Lemma: 0.3≤p≤0.7","Lift: 0.1≤p≤0.5","B₀ ∪ B₁ 구성","Student 업데이트"],"reason":"상이한 수락 구간과 세 단계의 역할을 먼저 읽히게 한다. 거부·조건은 상세 관계표에 보존한다."},
+{"kind":"process","title":"GASP의 버퍼 축적과 모델 갱신","layout":"steps","labels":["B₀: M건까지 Lemma 축적","Teacher 갱신·Gℓ₀","B₁: M건까지 Lift 축적","Teacher 갱신·Gℓ₁","B₀∪B₁ → Solver 학습"],"reason":"두 내부 반복을 단계별로 묶고 valid 조건·보상 식은 대응표에 남긴다."},
+{"kind":"loop","title":"실행 보상과 데이터 게이트의 분리","layout":"loop","labels":["seed_forks","NL2SQL SQL 생성","DB 실행·검증 보상","positive / negative gate","난이도 promote / demote"],"reason":"다음 fork 생성으로 돌아가는 제어 순환과 검증/게이트의 차이를 표시한다."},
+{"kind":"swimlane","title":"SAGE의 질문·계획 생성과 검증","layout":"parallel","labels":["Challenger → 질문","Critic: 품질·포맷","Planner → 계획","Critic: 품질·포맷","Question–Plan Dataset → Solver"],"reason":"질문과 계획의 병렬 역할을 두 행으로 분리하며 TRR++ 제어는 상세표에 보존한다."},
+{"kind":"process","title":"SAGE의 단계별 검토 예시","layout":"steps","labels":["질문: 의사 11·간호사 18","질문 Critic: 7점","Planner: 감소 후 합산","계획 Critic: 8점","Solver: 6 + 16 = 22"],"reason":"수량과 평가 점수를 섞지 않고 질문·계획·해결의 순서를 표시한다."},
+{"kind":"loop","title":"Query Augmentation의 누적·판정 순환","layout":"loop","labels":["seed / fork","sample / budget","generate queries","run_round·누적","loop_state: continue"],"reason":"반복 본체를 순환으로 재구성한다. Phase 0과 done/partial 뒤 Post-Loop는 상세표에 보존한다."},
+{"kind":"data-flow","title":"다섯 fork 유형의 계획 합류","layout":"fan","labels":["slot","feature","distractor","compositional","paraphrase"],"reason":"catalog+exemplar에서 나온 다섯 후보 유형이 fork-plan으로 합쳐지는 관계다."},
+{"kind":"process","title":"run_round의 검증·누적·증거 흐름","layout":"steps","labels":["격리 dir·설정 overlay","01 SQL → 02 DB 실행","Phase 2·provenance join","gate·cosine > 0.90 dedup","append·copy·라운드 보고"],"reason":"12개 단계를 다섯 작업군으로 요약하고 상태·조건·복사 의미는 상세표에 보존한다."},
+{"kind":"flowchart","title":"완료·미달·계속의 판정","layout":"decision","labels":["positive ≥ N → done","미달 + 안전판 초과 → partial","그 외 → continue"],"reason":"성공과 안전판 종료를 다른 출구로 표시하며 done으로 위장하지 않는다."},
+{"kind":"flowchart","title":"난이도와 보조 다양성의 제어","layout":"decision","labels":["p > .70 → promote","p < .30 → demote",".30≤p≤.70 → hold","분모 0 → 판정 불가"],"reason":"통과율의 네 경우를 나누고 보조 다양성·충돌 정책·다음 라운드의 매개변수는 상세표에서 보존한다."},
+{"kind":"data-flow","title":"Positive·Negative 훈련 파일 분리","layout":"parallel","labels":["positive_dataset.jsonl","train_dataset/positive","negative_dataset.jsonl","train_dataset/negative"],"reason":"두 독립 데이터 경로를 같은 행 안의 입력→출력으로 표현한다. 파일명 규칙은 상세표에 보존한다."}
+],
+"patent":[
+{"kind":"data-flow","title":"학습 데이터 생성 시스템의 주요 데이터 흐름","layout":"steps","labels":["카탈로그 → 질의 제안","질의 실현 → SQL","DB 검증 → 데이터 게이트","Positive / Negative 산출"],"reason":"데이터 생성의 주경로를 표시한다. 제어부를 산출 데이터의 경유 단계로 만들지 않으며 난이도·예산·폐루프 제어는 상세표에서 보존한다."},
+{"kind":"loop","title":"한 라운드의 생성·검증·제어 순환","layout":"loop","labels":["fork 계획","sample·budget","질의·SQL 생성","DB 검증·gate","pass-rate·난이도","누적·continue 판정"],"reason":"continue의 되먹임과 done/partial 종료를 구분하며 상세 조건은 대응표로 연결한다."},
+{"kind":"layers","title":"Fork 유형과 매개변수 난이도","layout":"layers","labels":["5종: slot·feature·compositional·distractor·paraphrase","Level 0: depth 2 · distractor 0","Level 1: depth 2 · distractor 1","Level 2: depth 3 · distractor 1","Level 14: depth 9 · distractor 7"],"reason":"난이도 단계의 실제 매개변수를 직접 표시한다. 중간 생략 단계와 fork 연결은 상세표에 보존한다."},
+{"kind":"flowchart","title":"실행 상태와 품질 조건의 게이트","layout":"decision","labels":["HIT_ROWS / HIT_EMPTY + 조건 충족 → positive","redflag / parse 오류 → negative","FAIL / NO_SQL → negative"],"reason":"상태만으로 품질 게이트를 생략하지 않도록 조건을 출구에 적는다."},
+{"kind":"flowchart","title":"통과율 구간과 판정 보류","layout":"decision","labels":["분모 0 → None·hold","p > .70 → 레벨 +1","p < .30 → 레벨 -1",".30≤p≤.70 → 유지"],"reason":"분모 0을 0%와 구별하고 clamp·영속·다음 라운드는 상세 관계표에 보존한다."},
+{"kind":"flowchart","title":"생성 공간의 달성 가능성","layout":"decision","labels":["S_req ≤ S_max → feasible","S_req > S_max → 공간 부족","부족 시 promote → C 확장"],"reason":"가능 여부와 공간 확장 처방이 핵심이다. C·S_max·S_req의 원래 계산식은 상세표에 유지한다."},
+{"kind":"state","title":"루프 제어의 종료 상태","layout":"state","labels":["INIT","ROUND","positive ≥ N → DONE","미달·안전판 초과 → PARTIAL"],"reason":"ROUND의 자기 반복과 서로 다른 종료 상태를 실제 전이선으로 표시한다. 미달 보고를 완료로 위장하지 않는다."}
+],
+"kyungrinara":[
+{"kind":"process","title":"논문에서 관계형 시험장 설계로","layout":"steps","labels":["원본 데이터 없는 제약","관계·판별력·재현성 기준","PluRel·IRG·CoC 역할별 참고","경리나라식 재해석","2-YAML → Validate → Freeze"],"reason":"동시에 검토한 세 논문을 한 단계로 묶어 논문 간 선후 관계를 만들지 않는다. 채택·참고 범위와 원본 복제가 아님을 노트에 보존한다."},
+{"kind":"swimlane","title":"두 Skill의 생성 책임과 산출물","layout":"parallel","labels":["profile-author: 요청·인터뷰","generation_profile.yaml","pseudo-db: 구조·값·대비","schema.sql·data.sql·manifest","2-YAML 계약 → 동결 package"],"reason":"두 스킬의 책임과 handoff가 핵심이므로 역할별 두 행으로 표현한다."},
+{"kind":"architecture","title":"두 의미 원천이 실행 후보를 제약한다","layout":"architecture","labels":["semantic JSON 9개 → catalog whitelist","파생 JSON 10개 · 182 rules → guard·freeze","후보 → LLM intent","coverage 판단","covered → SQL·검증","4-tag·safe exit"],"reason":"서로 다른 의미 원천과 실행 단계를 분리한다. 원천의 추가 참조, safe exit의 우회 관계는 원문 노트에 보존한다."},
+{"kind":"deployment","title":"고정 PostgreSQL 시험장과 읽기 전용 실행","layout":"runtime","labels":["동결 package","02 infra gates","PostgreSQL 16 · 9 tables · 27,430 rows","01 응답 → 02 parse","read-only SQL 실행","20열 raw → 22열 분석"],"reason":"환경 준비와 질의 실행을 별도 행으로 두고 DB와 executor의 왕복을 보인다. 2026-06-10 고정 시계·권한·production 차이는 원고 노트에 명시한다."},
+{"kind":"process","title":"응답 수집 후 명시적으로 후속평가를 실행한다","layout":"steps","labels":["Phase 1: workers ≤ 8","chunk 100 · in-flight ≤ 20","Phase 1 done·Phase 2 pending","명시적 run_enrich","8 metrics · 22열 분석","Phase 2 done"],"reason":"Phase 1과 Phase 2를 동시에 실행하는 것처럼 그리지 않고 명시적 전환을 보인다. DB teardown은 자동이 아님을 노트에 보존한다."},
+{"kind":"loop","title":"런타임 근거로 다음 생성 조건 갱신","layout":"loop","labels":["prepare-round","LMulator query","01 Workflow·SQL","고정 DB 1회 실행","enrich·gate·누적","난이도·다양성 판단"],"reason":"실제 검증 결과가 다음 생성으로 환류하는 순환을 표시한다. done/partial·정리 조건은 원고 노트에 유지한다."},
+{"kind":"data-flow","title":"정상 기준에서 두 실패 후보군으로","layout":"steps","labels":["완전한 모델 coverage","정상 중심 c·실패 벡터 v","d = 1 − cosine(c, v)","오름차순 Similarity·내림차순 Ambiguity","독립 top-k → Judge 설명"],"reason":"같은 거리 계산에서 두 독립 순위를 얻는 흐름이며 Judge는 재정렬하지 않는다. 성공 집합과 실패 집합의 분기·합류는 노트에 보존한다."},
+{"kind":"swimlane","title":"Slack 한 요청을 세 Worker의 결과로","layout":"fan","labels":["01 BUILD·SERVE","02 EVALUATE·VERIFY","03 ANALYZE·REPORT"],"reason":"Hermes의 제어면과 세 Worker의 산출 책임을 구분한다. 승인·중단·진행·결과 환류는 노트에 보존한다."}
+]
+}

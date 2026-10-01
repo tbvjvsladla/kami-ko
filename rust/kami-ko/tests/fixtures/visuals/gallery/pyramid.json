@@ -1,0 +1,19 @@
+{
+  "caption": "pyramid · 단계의 의미와 순서를 유지",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 pyramid 예제",
+      "statement": "pyramid · 단계의 의미와 순서를 유지"
+    }
+  ],
+  "kind": "pyramid",
+  "labels": [
+    "핵심",
+    "지원",
+    "기반"
+  ],
+  "landscape": true,
+  "reason": "계층의 희소성 또는 단계별 전환 수량을 설명한다.",
+  "svg": "pyramid.svg"
+}

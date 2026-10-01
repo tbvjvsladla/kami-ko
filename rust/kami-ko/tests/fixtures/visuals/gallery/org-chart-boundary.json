@@ -1,0 +1,20 @@
+{
+  "caption": "org-chart · 상위 구조와 역할별 관계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 org-chart 예제",
+      "statement": "org-chart · 상위 구조와 역할별 관계"
+    }
+  ],
+  "kind": "org-chart",
+  "labels": [
+    "총괄",
+    "분석",
+    "검토",
+    "자문 · 점선"
+  ],
+  "landscape": true,
+  "reason": "직위·조직의 보고 관계와 책임 구분을 설명한다.",
+  "svg": "org-chart-boundary.svg"
+}

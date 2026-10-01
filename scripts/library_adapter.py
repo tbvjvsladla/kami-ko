@@ -78,6 +78,57 @@ elif mode == "image-size":
 elif mode == "normalize":
     from mermaid_normalize import normalize
     sys.stdout.write(normalize(sys.stdin.read(), font_stack="Pretendard, sans-serif"))
+elif mode == "visual-check":
+    # XML 해석과 SVG 문서 구조 확인은 기존 lxml 전문 라이브러리 경계에 둔다.
+    from lxml import etree
+    import math
+    import re
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    tree = etree.parse(sys.argv[3], parser)
+    root = tree.getroot()
+    ns = "{http://www.w3.org/2000/svg}"
+    if root.tag != ns + "svg" or tree.docinfo.doctype:
+        raise ValueError("독립 SVG 문서가 필요합니다")
+    dims = [float(v) for v in root.get("viewBox", "").split()]
+    if len(dims) != 4 or not all(math.isfinite(v) for v in dims) or dims[2] <= 0 or dims[3] <= 0:
+        raise ValueError("유한한 양수 SVG viewBox가 필요합니다")
+    if root.find(ns + "title") is None or root.find(ns + "desc") is None:
+        raise ValueError("SVG title과 desc가 필요합니다")
+    ids = [el.get("id") for el in root.iter() if el.get("id")]
+    if len(ids) != len(set(ids)):
+        raise ValueError("SVG ID 중복")
+    labelled = root.get("aria-labelledby", "").split()
+    if root.get("role") != "img" or not labelled or any(item not in ids for item in labelled):
+        raise ValueError("SVG 접근성 이름 참조가 필요합니다")
+    for el in root.iter():
+        if not isinstance(el.tag, str):
+            continue
+        if etree.QName(el).localname in ("script", "foreignObject", "image", "style"):
+            raise ValueError("SVG는 외부 자산·스크립트·CSS 없이 presentation 속성으로 작성하세요")
+        for key, value in el.attrib.items():
+            if key == "style" or etree.QName(key).localname.startswith("on") or ("href" in key and not value.startswith("#")):
+                raise ValueError("외부 참조 또는 이벤트 속성")
+            for reference in re.findall(r'url\(#([^)]*)\)', value):
+                if reference not in ids:
+                    raise ValueError("SVG 내부 참조 누락: " + reference)
+            if "url(" in value and not re.fullmatch(r'url\(#[^)]*\)', value):
+                raise ValueError("SVG 외부 또는 복합 URL 참조")
+            if key in ("width", "height", "r", "rx", "ry", "stroke-width", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy"):
+                numeric = float(value)
+                if not math.isfinite(numeric) or (key in ("width", "height", "r", "rx", "ry", "stroke-width") and numeric < 0):
+                    raise ValueError("SVG 기하 수치가 유효하지 않습니다: " + key)
+    text_nodes = root.findall(".//" + ns + "text")
+    visible = ["".join(el.itertext()) for el in text_nodes]
+    labels = json.load(sys.stdin)
+    for label in labels:
+        if not any(label in text for text in visible):
+            raise ValueError("SVG 표시 라벨 누락: " + label)
+    for el in text_nodes:
+        family = next((p.get("font-family") for p in [el, *el.iterancestors()] if p.get("font-family")), "")
+        size = next((p.get("font-size") for p in [el, *el.iterancestors()] if p.get("font-size")), "0")
+        if "Pretendard" not in family or not math.isfinite(float(size)) or float(size) < 16:
+            raise ValueError("SVG 텍스트는 Pretendard 및 16 이상 좌표 단위로 작성하고 실제 지면에서 재검수하세요")
+    print(json.dumps({"width": dims[2], "height": dims[3], "labels": len(labels)}))
 elif mode == "render-pdf":
     from render import render_pdf
     print(json.dumps({"pages": render_pdf(Path(sys.argv[3]), Path(sys.argv[4]))}))
@@ -99,8 +150,74 @@ elif mode == "docx-format":
     target = Path(sys.argv[3])
     document_lang = "en-US" if len(sys.argv)>4 and sys.argv[4]=="en" else "ko-KR"
     doc = Document(target)
+    from copy import deepcopy
+    from docx.enum.section import WD_ORIENT
+    landscape = False
+    base_section = deepcopy(doc.sections[-1]._sectPr)
+    # 연속 가로 블록은 한 구역 안의 페이지 나눔으로 연결한다.
+    # 빈 세로 구역을 만들면 Word가 도식마다 공백 페이지를 삽입한다.
+    from docx.enum.text import WD_BREAK
+    for paragraph in list(doc.paragraphs):
+        if paragraph.text.strip() != "KAMI_SECTION_LANDSCAPE_END":
+            continue
+        following = paragraph._p.getnext()
+        if following is not None and following.tag == qn("w:p") and ''.join(following.xpath('.//w:t/text()')).strip() == "KAMI_SECTION_LANDSCAPE_BEGIN":
+            paragraph.clear()
+            paragraph.add_run().add_break(WD_BREAK.PAGE)
+            following.getparent().remove(following)
+    for paragraph in doc.paragraphs:
+        marker = paragraph.text.strip()
+        if marker in ("KAMI_SECTION_LANDSCAPE_BEGIN", "KAMI_SECTION_LANDSCAPE_END"):
+            begin = marker.endswith("BEGIN")
+            if begin == landscape:
+                raise ValueError("가로 section 경계의 중첩 또는 불일치")
+            if not begin and paragraph._p.getnext() is doc.element.body.sectPr:
+                # 뒤에 본문이 없으면 빈 세로 마지막 페이지는 만들지 않는다.
+                final_page = doc.element.body.sectPr.find(qn("w:pgSz"))
+                if final_page is None:
+                    final_page = OxmlElement("w:pgSz")
+                    doc.element.body.sectPr.append(final_page)
+                final_page.set(qn("w:orient"), "landscape")
+                paragraph._p.getparent().remove(paragraph._p)
+                landscape = False
+                continue
+            paragraph.clear()
+            section_xml = deepcopy(base_section)
+            page = section_xml.find(qn("w:pgSz"))
+            if page is None:
+                page = OxmlElement("w:pgSz")
+                section_xml.append(page)
+            page.set(qn("w:w"), "16838" if landscape else "11906")
+            page.set(qn("w:h"), "11906" if landscape else "16838")
+            page.set(qn("w:orient"), "landscape" if landscape else "portrait")
+            section_type = section_xml.find(qn("w:type"))
+            if section_type is None:
+                section_type = OxmlElement("w:type")
+                section_xml.insert(0, section_type)
+            section_type.set(qn("w:val"), "nextPage")
+            paragraph._p.get_or_add_pPr().append(section_xml)
+            paragraph.paragraph_format.space_before = Pt(0)
+            paragraph.paragraph_format.space_after = Pt(0)
+            paragraph.paragraph_format.line_spacing = Pt(1)
+            landscape = begin
+        elif landscape:
+            # Pandoc가 기본 세로 용지폭으로 제한한 넓은 그림의 실물 크기를 복원한다.
+            for drawing in paragraph._p.xpath(".//wp:inline"):
+                extent = drawing.find(qn("wp:extent"))
+                cx, cy = int(extent.get("cx")), int(extent.get("cy"))
+                ratio = cy / cx
+                width = min(int(Mm(253)), int(Mm(140) / ratio))
+                height = int(width * ratio)
+                extent.set("cx", str(width))
+                extent.set("cy", str(height))
+                for item in drawing.xpath(".//a:xfrm/a:ext"):
+                    item.set("cx", str(width))
+                    item.set("cy", str(height))
+    if landscape:
+        raise ValueError("가로 section 끝 경계 없음")
     for section in doc.sections:
-        section.page_width, section.page_height = Mm(210), Mm(297)
+        is_landscape = section.orientation == WD_ORIENT.LANDSCAPE
+        section.page_width, section.page_height = (Mm(297), Mm(210)) if is_landscape else (Mm(210), Mm(297))
         section.top_margin, section.bottom_margin = Mm(20), Mm(22)
         section.left_margin = section.right_margin = Mm(22)
     for style in doc.styles:
@@ -112,6 +229,13 @@ elif mode == "docx-format":
     normal.font.color.rgb = RGBColor.from_string("141413")
     normal.paragraph_format.line_spacing = 1.45
     normal.paragraph_format.space_after = Pt(7)
+    for element in doc.styles.element.xpath(".//w:rPr"):
+        font_xml(element)
+    # Word의 직접 서식과 기본 run 속성도 테마 폰트로 되돌아가지 않게 한다.
+    for run in doc.element.xpath(".//w:r"):
+        font_xml(run.get_or_add_rPr())
+    if "Image Caption" in doc.styles:
+        doc.styles["Image Caption"].font.italic = False
     for name, size in [("Title", 28), ("Heading 1", 21), ("Heading 2", 16), ("Heading 3", 12)]:
         style = doc.styles[name]
         style.font.size = Pt(size)
@@ -264,7 +388,6 @@ elif mode == "inspect":
         (review / (file.stem + '.pdf-text.txt')).write_text('\n'.join(page.get_text() for page in pdf))
         pages = []
         sheets = {}
-        row_height = min(500, round(400 * pdf[0].rect.height / pdf[0].rect.width)) + 24
         for index, page in enumerate(pdf):
             spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b for line in b["lines"] for s in line["spans"] if s["text"].strip()]
             outside = [s["text"] for s in spans if not page.rect.contains(fitz.Rect(s["bbox"]))]
@@ -272,16 +395,14 @@ elif mode == "inspect":
             dest = review / f"{file.stem}-{index+1:03}.png"
             pix.save(dest)
             im = Image.open(dest).convert("RGB")
-            im.thumbnail((400,row_height-24))
+            im.thumbnail((400,500))
             group, slot = divmod(index, 12)
-            sheet = sheets.setdefault(group, Image.new("RGB", (1600,3*row_height), "#d8d6cd"))
-            x, y = (slot % 4)*400, (slot // 4)*row_height
+            sheet = sheets.setdefault(group, Image.new("RGB", (1600,1560), "#d8d6cd"))
+            x, y = (slot % 4)*400, (slot // 4)*520
             sheet.paste(im, (x,y+20))
             ImageDraw.Draw(sheet).text((x+5,y+3), str(index+1), fill="black")
-            pages.append({"page":index+1,"size":list(page.rect),"outside":outside,"min_text_pt":min((s["size"] for s in spans),default=None)})
+            pages.append({"page":index+1,"size":list(page.rect),"outside":outside,"min_text_pt":min((s["size"] for s in spans),default=None),"text":page.get_text(),"image":dest.name,"fallback_spans":[{"text":s["text"],"font":s["font"]} for s in spans if "Pretendard" not in s["font"]]})
         for group, sheet in sheets.items():
-            count = min(12, len(pdf) - group * 12)
-            sheet = sheet.crop((0, 0, 1600, ((count + 3) // 4) * row_height))
             sheet.save(review / f"{file.stem}-contact-{group+1:02}.png")
         result["pdf"].append({"file":file.name,"pages":pages,"fonts":sorted({str(font[3]) for page in pdf for font in page.get_fonts()})})
     for file in sorted(base.glob("*.docx")):
@@ -301,5 +422,21 @@ elif mode == "inspect":
         result.setdefault("html", []).append({"file":file.name,"tables":[[[" ".join(cell.itertext()).strip() for cell in row.xpath("./th|./td")] for row in table.xpath(".//tr")] for table in tree.xpath("//table")],"headings":[" ".join(h.itertext()) for h in tree.xpath("//h1|//h2|//h3")],"images":len(tree.xpath("//img|//*[local-name()='svg']"))})
     (review / "inspection.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
     print(json.dumps({"inspection":str(review/'inspection.json'),"pdf_pages":sum(len(p['pages']) for p in result['pdf']),"outside":sum(len(p['outside']) for pdf in result['pdf'] for p in pdf['pages'])},ensure_ascii=False))
+elif mode == "contact-images":
+    # Pillow의 래스터 합성 경계. 파일 선택·검증 단위 편성은 호출하는 Rust가 맡는다.
+    from PIL import Image, ImageDraw
+    items = json.load(sys.stdin)
+    target = Path(sys.argv[3])
+    sheet = Image.new("RGB", (1560, 1240), "#d8d6cd")
+    for index, item in enumerate(items):
+        if index >= 4:
+            raise ValueError("검수 시트는 최대 네 장")
+        im = Image.open(item["path"]).convert("RGB")
+        im.thumbnail((780, 590))
+        x, y = (index % 2) * 780, (index // 2) * 620
+        sheet.paste(im, (x, y + 26))
+        ImageDraw.Draw(sheet).text((x+8, y+6), item["label"], fill="black")
+    sheet.save(target)
+    print(json.dumps({"image":str(target),"items":len(items)}))
 else:
     raise ValueError(f"지원하지 않는 라이브러리 명령: {mode}")

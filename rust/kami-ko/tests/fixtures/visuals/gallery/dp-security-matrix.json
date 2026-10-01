@@ -1,0 +1,25 @@
+{
+  "caption": "dp-security-matrix · 항목의 열·행 소속을 보존한 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 dp-security-matrix 예제",
+      "statement": "dp-security-matrix · 항목의 열·행 소속을 보존한 예제"
+    }
+  ],
+  "kind": "dp-security-matrix",
+  "labels": [
+    "관리자",
+    "검토자",
+    "독자",
+    "원고",
+    "게시물",
+    "관리",
+    "읽기·승인",
+    "없음",
+    "읽기"
+  ],
+  "landscape": true,
+  "reason": "구성요소와 역할의 권한 교차를 설명한다.",
+  "svg": "dp-security-matrix.svg"
+}

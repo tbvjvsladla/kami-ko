@@ -1,0 +1,24 @@
+{
+  "caption": "story-map · 항목의 열·행 소속을 보존한 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 story-map 예제",
+      "statement": "story-map · 항목의 열·행 소속을 보존한 예제"
+    }
+  ],
+  "kind": "story-map",
+  "labels": [
+    "자료 찾기",
+    "검토하기",
+    "게시하기",
+    "MVP",
+    "다음",
+    "검색 결과",
+    "상세 이력",
+    "출시 경계"
+  ],
+  "landscape": true,
+  "reason": "사용자 활동의 순서와 출시별 범위 결정을 설명한다.",
+  "svg": "story-map.svg"
+}

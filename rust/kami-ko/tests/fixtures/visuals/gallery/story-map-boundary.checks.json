@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M130 220H1050",
+    "id": "release-cut"
+  },
+  {
+    "attribute": "y",
+    "expected": 270.0,
+    "id": "later"
+  }
+]

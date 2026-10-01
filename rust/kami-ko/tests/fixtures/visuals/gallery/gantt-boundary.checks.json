@@ -1,0 +1,32 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M250 350V360",
+    "id": "tick-1"
+  },
+  {
+    "attribute": "d",
+    "expected": "M450 350V360",
+    "id": "tick-2"
+  },
+  {
+    "attribute": "d",
+    "expected": "M650 350V360",
+    "id": "tick-3"
+  },
+  {
+    "attribute": "d",
+    "expected": "M850 350V360",
+    "id": "tick-4"
+  },
+  {
+    "attribute": "width",
+    "expected": 0.0,
+    "id": "task"
+  },
+  {
+    "attribute": "x",
+    "expected": 650.0,
+    "id": "next"
+  }
+]

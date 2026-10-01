@@ -1,0 +1,22 @@
+{
+  "caption": "gantt · 원래 시간·좌표·기간을 보존한 검증 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 gantt 예제",
+      "statement": "gantt · 원래 시간·좌표·기간을 보존한 검증 예제"
+    }
+  ],
+  "kind": "gantt",
+  "labels": [
+    "검토 · 1~3일",
+    "게시 · 3~4일",
+    "1일",
+    "2일",
+    "3일",
+    "4일"
+  ],
+  "landscape": true,
+  "reason": "작업 기간·진행 순서·마일스톤을 설명한다.",
+  "svg": "gantt.svg"
+}

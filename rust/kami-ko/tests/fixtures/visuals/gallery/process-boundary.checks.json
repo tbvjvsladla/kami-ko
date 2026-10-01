@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "y",
+    "expected": 90.0,
+    "id": "submit"
+  },
+  {
+    "attribute": "y",
+    "expected": 280.0,
+    "id": "review"
+  },
+  {
+    "attribute": "d",
+    "expected": "M440 124H500V314H550",
+    "id": "handoff"
+  }
+]

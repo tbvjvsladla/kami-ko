@@ -1,0 +1,22 @@
+{
+  "caption": "분석과 검토 집합의 공통·고유 영역",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 venn 예제",
+      "statement": "분석과 검토 집합의 공통·고유 영역"
+    }
+  ],
+  "kind": "venn",
+  "labels": [
+    "A · 분석",
+    "B · 검토",
+    "분석 전용",
+    "검토 전용",
+    "공통 없음",
+    "개념 집합 · 면적은 수량이 아님"
+  ],
+  "landscape": true,
+  "reason": "집합의 공통·고유 속성을 설명한다.",
+  "svg": "venn-boundary.svg"
+}

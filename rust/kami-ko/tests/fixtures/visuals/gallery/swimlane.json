@@ -1,0 +1,23 @@
+{
+  "caption": "요청자의 제출을 검토자가 승인·게시 · 단계와 책임 인계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 swimlane 예제",
+      "statement": "요청자의 제출을 검토자가 승인·게시 · 단계와 책임 인계"
+    }
+  ],
+  "kind": "swimlane",
+  "labels": [
+    "요청자",
+    "검토자",
+    "접수",
+    "심사",
+    "게시",
+    "제출",
+    "승인"
+  ],
+  "landscape": true,
+  "reason": "작업 소유자와 팀 사이 인계를 설명한다.",
+  "svg": "swimlane.svg"
+}

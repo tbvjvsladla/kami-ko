@@ -1,0 +1,19 @@
+{
+  "caption": "40 +30 = 70 · 증감과 누적 합계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 waterfall 예제",
+      "statement": "40 +30 = 70 · 증감과 누적 합계"
+    }
+  ],
+  "kind": "waterfall",
+  "labels": [
+    "시작 40",
+    "변화 +30",
+    "합계 70"
+  ],
+  "landscape": true,
+  "reason": "시작값에서 기여분을 거쳐 최종값이 되는 과정을 설명한다.",
+  "svg": "waterfall.svg"
+}

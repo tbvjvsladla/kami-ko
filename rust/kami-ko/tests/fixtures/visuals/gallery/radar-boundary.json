@@ -1,0 +1,21 @@
+{
+  "caption": "4개 지표의 동일 척도 프로필 · 검증용 점수",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 radar 예제",
+      "statement": "4개 지표의 동일 척도 프로필 · 검증용 점수"
+    }
+  ],
+  "kind": "radar",
+  "labels": [
+    "정확 0",
+    "범위 100",
+    "속도 0",
+    "안정 100",
+    "척도 0–100"
+  ],
+  "landscape": true,
+  "reason": "동일 척도의 지표별 프로필과 계열 차이를 비교한다.",
+  "svg": "radar-boundary.svg"
+}

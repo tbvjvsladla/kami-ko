@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "height",
+    "expected": 180.0,
+    "id": "change"
+  },
+  {
+    "attribute": "height",
+    "expected": 60.0,
+    "id": "total"
+  },
+  {
+    "attribute": "y",
+    "expected": 290.0,
+    "id": "total"
+  }
+]

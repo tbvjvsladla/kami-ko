@@ -1,0 +1,18 @@
+{
+  "caption": "전체 100 중 A 40, B 60 · 면적 비례",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 treemap 예제",
+      "statement": "전체 100 중 A 40, B 60 · 면적 비례"
+    }
+  ],
+  "kind": "treemap",
+  "labels": [
+    "A 40%",
+    "B 60%"
+  ],
+  "landscape": true,
+  "reason": "양수 수량의 부분·전체 비중을 설명한다.",
+  "svg": "treemap.svg"
+}

@@ -31,6 +31,7 @@ fn plain(value: &Value) -> String {
 
 struct Assets {
     diagrams: usize,
+    visuals: usize,
     math: usize,
     images: usize,
     tables: usize,
@@ -45,8 +46,69 @@ fn visit(
     assets: &mut Assets,
 ) -> Result<()> {
     match node.get("t").and_then(Value::as_str) {
+        Some("Div")
+            if node["c"][0][1]
+                .as_array()
+                .is_some_and(|classes| classes.iter().any(|s| s == "kami-landscape")) =>
+        {
+            visit(ctx, &mut node["c"][1], source_dir, output, assets)?;
+            let protocol: Value =
+                serde_json::from_str(&ctx.pandoc(&["-f", "markdown", "-t", "json"], "")?)?;
+            let document = json!({"pandoc-api-version":protocol["pandoc-api-version"],"meta":{},"blocks":node["c"][1]});
+            let content = ctx.pandoc(
+                &["-f", "json", "-t", "html5", "--mathjax", "--wrap=none"],
+                &serde_json::to_string(&document)?,
+            )?;
+            if content.contains("<!--kami-landscape-start-->") {
+                return Err("가로 페이지 블록을 중첩할 수 없습니다".into());
+            }
+            *node = json!({"t":"RawBlock","c":["html",format!("<!--kami-landscape-start--><div class=\"kami-landscape\">{content}</div><!--kami-landscape-end-->")]});
+            return Ok(());
+        }
         Some("CodeBlock") => {
             let c = node["c"].as_array().ok_or("Pandoc CodeBlock 구조 오류")?;
+            if c[0][1]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|s| s == "kami-visual"))
+            {
+                let contract =
+                    source_dir.join(c[1].as_str().ok_or("시각자료 계약 경로 없음")?.trim());
+                assets.diagrams += 1;
+                assets.visuals += 1;
+                let dest = output.join(format!("assets/visual-{:03}.svg", assets.diagrams));
+                let (visual, width, height) = crate::visual::prepare(ctx, &contract, &dest)?;
+                let uri = format!(
+                    "data:image/svg+xml;base64,{}",
+                    ctx.base64(&dest.with_extension("print.svg"))?
+                );
+                assets.docx_replacements.push((
+                    uri.clone(),
+                    dest.with_extension("png").to_string_lossy().into(),
+                ));
+                let available_width = if visual.landscape { 253.0 } else { 166.0 };
+                let available_height = if visual.landscape { 140.0 } else { 210.0 };
+                let scale = (available_width / width).min(available_height / height);
+                let figure = format!(
+                    "<figure class=\"kami-visual\" data-visual-type=\"{}\"><img alt=\"{}\" src=\"{}\" style=\"width:{}mm;height:{}mm\" width=\"{}\" height=\"{}\"><figcaption>{}</figcaption></figure>",
+                    esc(&visual.kind),
+                    esc(&visual.caption),
+                    uri,
+                    width * scale,
+                    height * scale,
+                    width * scale * 96.0 / 25.4,
+                    height * scale * 96.0 / 25.4,
+                    esc(&visual.caption)
+                );
+                let figure = if visual.landscape {
+                    format!(
+                        "<!--kami-landscape-start--><div class=\"kami-landscape\">{figure}</div><!--kami-landscape-end-->"
+                    )
+                } else {
+                    figure
+                };
+                *node = json!({"t":"RawBlock","c":["html",figure]});
+                return Ok(());
+            }
             let is_mermaid = c[0][1].as_array().is_some_and(|a| {
                 a.iter().any(|s| {
                     s.as_str()
@@ -273,7 +335,15 @@ fn office_html(
     for (from, to) in replacements {
         result = result.replace(from, &esc(to));
     }
-    Ok(result)
+    Ok(result
+        .replace(
+            "<!--kami-landscape-start-->",
+            "<p>KAMI_SECTION_LANDSCAPE_BEGIN</p>",
+        )
+        .replace(
+            "<!--kami-landscape-end-->",
+            "<p>KAMI_SECTION_LANDSCAPE_END</p>",
+        ))
 }
 
 // MathJax의 행렬·줄바꿈은 SVG 안에 다시 SVG를 만든다.
@@ -349,6 +419,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     }
     let mut assets = Assets {
         diagrams: 0,
+        visuals: 0,
         math: 0,
         images: 0,
         tables: 0,
@@ -394,6 +465,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
         .replace("{{DOC_TITLE}}", &esc(&title))
         .replace("{{Document title}}", &esc(&title));
     css.push_str(".toc-entry{font-size:9pt;line-height:1.35}.toc .toc-entry a{padding:3pt 0}");
+    css.push_str("@page kami-landscape{size:297mm 210mm;margin:20mm 22mm 22mm}.kami-landscape{page:kami-landscape;break-before:page;break-after:page}.kami-visual{margin:8mm 0;break-inside:avoid}.kami-visual img{display:block;margin:auto;max-width:100%;object-fit:contain}.kami-visual figcaption{font-size:9pt;color:#504e49;margin-top:4mm}@media screen{.kami-landscape{width:253mm;max-width:none;background:#f5f4ed;padding:10mm;margin:10mm 0}} ");
     css.push_str("table{table-layout:fixed}td code,th code{font-size:inherit;word-break:break-all;display:inline-block;max-width:100%;vertical-align:top}figure.mermaid-figure{break-inside:avoid}figure.mermaid-figure img{max-height:200mm;object-fit:contain}.cover-title{word-break:keep-all}");
     css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Pretendard,sans-serif;break-inside:auto}code{font-family:Pretendard,sans-serif}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
     let mut toc = String::new();
@@ -468,7 +540,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
             .arg(&html_path),
         None,
     )?;
-    let result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams,"math":assets.math,"source_images":assets.images,"tables":assets.tables});
+    let result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"math":assets.math,"source_images":assets.images,"tables":assets.tables});
     fs::write(
         output.join("build.json"),
         serde_json::to_string_pretty(&result)?,

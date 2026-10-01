@@ -1,0 +1,23 @@
+{
+  "caption": "요청 뒤 조건 영역 안에서 저장·반환 · 위에서 아래로 시간 진행",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 sequence 예제",
+      "statement": "요청 뒤 조건 영역 안에서 저장·반환 · 위에서 아래로 시간 진행"
+    }
+  ],
+  "kind": "sequence",
+  "labels": [
+    "요청자",
+    "검토 API",
+    "저장소",
+    "제출",
+    "loop [미저장 · 재시도]",
+    "게시 저장",
+    "완료 반환"
+  ],
+  "landscape": true,
+  "reason": "참여자 간 호출 순서·동기성·조건 영역을 설명한다.",
+  "svg": "sequence.svg"
+}

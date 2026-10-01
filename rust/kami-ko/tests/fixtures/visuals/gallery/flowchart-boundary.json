@@ -1,0 +1,21 @@
+{
+  "caption": "검증 통과는 게시, 실패는 조건 미확정 · 검토 재요청",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 flowchart 예제",
+      "statement": "검증 통과는 게시, 실패는 조건 미확정 · 검토 재요청"
+    }
+  ],
+  "kind": "flowchart",
+  "labels": [
+    "요청",
+    "검증?",
+    "통과",
+    "게시",
+    "조건 미확정 · 검토 재요청"
+  ],
+  "landscape": true,
+  "reason": "조건에 따른 작업·결정·합류를 설명한다.",
+  "svg": "flowchart-boundary.svg"
+}

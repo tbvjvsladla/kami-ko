@@ -1,17 +1,17 @@
 {
-  "file_count": 114,
+  "file_count": 460,
   "files": [
     {
-      "bytes": 198,
+      "bytes": 216,
       "mode": 436,
       "path": ".gitignore",
-      "sha256": "d584f3a24c1b62304d6911b35761bea3cfb3b61de189526c4ec26c7fec8f446b"
+      "sha256": "0844b30758a5323a106c14a3f6dd10a6d721e51a0c7a6e8170c3a45f3f1ff6e8"
     },
     {
-      "bytes": 5086,
+      "bytes": 13940,
       "mode": 436,
       "path": "Cargo.lock",
-      "sha256": "5c5ba89b179ce874dbd5e160385fb04973b23459cac28ce2191987bc906149c8"
+      "sha256": "2fad3bc969a0f66bb56f792c5fa0af9a5fafa3ad5af3fd54ad43cea0df54b22b"
     },
     {
       "bytes": 321,
@@ -26,22 +26,28 @@
       "sha256": "83ef2e3caa22ff257740df8684627ef8c4e21102986cf943e3fdd31ca7b430d5"
     },
     {
-      "bytes": 15537,
-      "mode": 436,
-      "path": "README.md",
-      "sha256": "b47109de1130648ba1275a957283555854302690fa3018fd55849444783c8b07"
+      "bytes": 1071,
+      "mode": 420,
+      "path": "LICENSE.diagram-design",
+      "sha256": "bb7e12e91fecef43024111123ff784cec6c485585561d8b552557c0173b3ed29"
     },
     {
-      "bytes": 6285,
+      "bytes": 17388,
+      "mode": 436,
+      "path": "README.md",
+      "sha256": "94e39590e3f9cf184dd6f7bb37749d24c2b241adc782b20f626e4de90f537cd9"
+    },
+    {
+      "bytes": 7408,
       "mode": 420,
       "path": "SKILL.md",
-      "sha256": "7f158100d1e46913d90b53a9cc1441ac6edce7b40d93577472a86d6c349b0204"
+      "sha256": "9db4987c2d53ae116c021a8e021dc22c67d5ce4d6ce9784d31315b55395909b8"
     },
     {
       "bytes": 12,
       "mode": 420,
       "path": "VERSION",
-      "sha256": "1445935c3d780ccec9190236061202428fe52db506b654d4000f52c2da8200d5"
+      "sha256": "5f3e15f7256699abdf1b5dec7cd2b1d3c5a6fd7733288439975820f988735a5d"
     },
     {
       "bytes": 305,
@@ -278,10 +284,256 @@
       "sha256": "522125ae6eb3f71361bf2fe395132d97e36b3e58426cf5d22f58c1605658a906"
     },
     {
+      "bytes": 1763,
+      "mode": 420,
+      "path": "assets/visuals/architecture.svg",
+      "sha256": "f4bab42688b9aa9800f5639f005ef7496d9a1dc1dd77221c8032747343cdbb75"
+    },
+    {
+      "bytes": 1268,
+      "mode": 420,
+      "path": "assets/visuals/bar.svg",
+      "sha256": "dd6bfe350b26def2f14d74105ecb3c8204b6f93ab84fbf1a3b7ad6fb89ad5311"
+    },
+    {
+      "bytes": 1745,
+      "mode": 420,
+      "path": "assets/visuals/data-flow.svg",
+      "sha256": "66620773b9cd1c719acab0e66d0ce03d4763bbfc80c49e6d4fb91d23f592f247"
+    },
+    {
+      "bytes": 1553,
+      "mode": 420,
+      "path": "assets/visuals/db-schema.svg",
+      "sha256": "f8b3040fbde31479e60679357d08489bd86bde06360c72d8e25e6c283769a003"
+    },
+    {
+      "bytes": 1838,
+      "mode": 420,
+      "path": "assets/visuals/dependency.svg",
+      "sha256": "a6fddb47cb9edb633862780f886d6794bd7de4524cbf50294b39e67c2609dc0e"
+    },
+    {
+      "bytes": 1866,
+      "mode": 420,
+      "path": "assets/visuals/deployment.svg",
+      "sha256": "be517067a991137e3246433c7ad8353b27139afd3b7d1dae1af1a23d89df7b18"
+    },
+    {
+      "bytes": 1850,
+      "mode": 420,
+      "path": "assets/visuals/dp-integration.svg",
+      "sha256": "223d7880e6ce1da374b2c9d0156e2616892b3140edafdd50ef97155eb3853ee1"
+    },
+    {
+      "bytes": 1608,
+      "mode": 420,
+      "path": "assets/visuals/dp-security-matrix.svg",
+      "sha256": "e5abc876b85fc6457470f2cb0ff5f4355c0dd50253e790c9fc77bf43a9f9e288"
+    },
+    {
+      "bytes": 1520,
+      "mode": 420,
+      "path": "assets/visuals/er.svg",
+      "sha256": "ebb731896bcbf85142bfbe9fa1f2ca61978a4a78b2cb8a03c3f38f72996d02ba"
+    },
+    {
+      "bytes": 1483,
+      "mode": 420,
+      "path": "assets/visuals/fishbone.svg",
+      "sha256": "6a72e5fd08523be7b967e495f3b7a524951975f048caaf266aeee77487e66cf2"
+    },
+    {
+      "bytes": 1661,
+      "mode": 420,
+      "path": "assets/visuals/flowchart.svg",
+      "sha256": "c721ea738c49e4b5de9148118b1380cbb1f9ee54394a2c0b7bfac96a90ed82c9"
+    },
+    {
+      "bytes": 1689,
+      "mode": 420,
+      "path": "assets/visuals/gantt.svg",
+      "sha256": "4c2f12aeba9627380700656b8922d9bd87ba4808bdc57ee8107114b6e7da0d2c"
+    },
+    {
+      "bytes": 1832,
+      "mode": 420,
+      "path": "assets/visuals/high-level.svg",
+      "sha256": "dd3f1ece35876162a5a882a11f483bbb96e068ed2cc192dbc41bc195864cd0f1"
+    },
+    {
+      "bytes": 1820,
+      "mode": 420,
+      "path": "assets/visuals/it-state.svg",
+      "sha256": "d4634ebd684ed58e8916f2c45a8143218c50ff2681ae10c0f1d2646491cbaf6f"
+    },
+    {
+      "bytes": 1575,
+      "mode": 420,
+      "path": "assets/visuals/journey.svg",
+      "sha256": "ed2a6091b39107535c38c1167935ea8bcbbe9e5131b36026d9508b9e174ea490"
+    },
+    {
+      "bytes": 1676,
+      "mode": 420,
+      "path": "assets/visuals/kanban.svg",
+      "sha256": "9ed31df22d41ad4107bb436b1fc22c655e604e9f4f3c55576312ce102fa621d0"
+    },
+    {
+      "bytes": 1230,
+      "mode": 420,
+      "path": "assets/visuals/layers.svg",
+      "sha256": "5ac826d5d8907ddc021fa55780bea23f54dd06946c52a98f3687b037c9bc3f06"
+    },
+    {
+      "bytes": 1332,
+      "mode": 420,
+      "path": "assets/visuals/line.svg",
+      "sha256": "03ff3cca561d00af0f2be9e0704e9650e12895ad53cecf72b6875113aca33c8e"
+    },
+    {
+      "bytes": 1533,
+      "mode": 420,
+      "path": "assets/visuals/loop.svg",
+      "sha256": "851392fefb7324edbae68a1a5e02e88030f83a13377564b28b328014029ea507"
+    },
+    {
+      "bytes": 1249,
+      "mode": 420,
+      "path": "assets/visuals/medallion.svg",
+      "sha256": "fddd017405bcc38c1f5c4123626beef60d8893451d08b35a7d74b3436e2d0e36"
+    },
+    {
+      "bytes": 1241,
+      "mode": 420,
+      "path": "assets/visuals/nested.svg",
+      "sha256": "9fe32f9f5bce328a6fbeea42c24d5348d0a0b575a4ec12e2e671f9f870d5864f"
+    },
+    {
+      "bytes": 1425,
+      "mode": 420,
+      "path": "assets/visuals/org-chart.svg",
+      "sha256": "bb8528bf3188f3618534e0d3c7b848aaa1fe2abce32a5afcd90a60f2716fcb50"
+    },
+    {
+      "bytes": 1252,
+      "mode": 420,
+      "path": "assets/visuals/polar.svg",
+      "sha256": "cf1ba429c3b0bb1c849d0cfe3d9166c934ad04a5ae7ceb0303221111261e261e"
+    },
+    {
+      "bytes": 1828,
+      "mode": 420,
+      "path": "assets/visuals/process.svg",
+      "sha256": "6f678ece7553d6746d8e1aea70967ca7ab23abd6b7a4ac48e7b4e61924de0ce2"
+    },
+    {
+      "bytes": 1200,
+      "mode": 420,
+      "path": "assets/visuals/pyramid.svg",
+      "sha256": "3e48c157a0c2c787e9938f73548738e8c69a6b73cd2bc7814796d0653789fbe4"
+    },
+    {
+      "bytes": 1183,
+      "mode": 420,
+      "path": "assets/visuals/quadrant.svg",
+      "sha256": "304a22e92a76ccccc0b19f61b1d91a615351bbcdbd60c074251f90d85841b524"
+    },
+    {
+      "bytes": 1313,
+      "mode": 420,
+      "path": "assets/visuals/radar.svg",
+      "sha256": "1220a569966132848c2586fc6bcae29a41982eeb6be59676019d315820577fef"
+    },
+    {
+      "bytes": 1952,
+      "mode": 420,
+      "path": "assets/visuals/sankey.svg",
+      "sha256": "92371dc46312182929f14f9ddf9a6fa965741f5b1d56d507991a205c39ec245d"
+    },
+    {
+      "bytes": 1273,
+      "mode": 420,
+      "path": "assets/visuals/scatter.svg",
+      "sha256": "b88e90ab6350ce33d68d4c796cdff2e45f8559d434a6159a88716c39d5c54cc7"
+    },
+    {
+      "bytes": 2215,
+      "mode": 420,
+      "path": "assets/visuals/sequence.svg",
+      "sha256": "3d9ddb4dfc6954ae51165911dc3d74fca64ce79d779e339f3e95404ff6e27f28"
+    },
+    {
+      "bytes": 1395,
+      "mode": 420,
+      "path": "assets/visuals/state.svg",
+      "sha256": "5325d8c5564e11d9bfc5dfa1f1a5f0016bf2b091a4e47036dd273489d653efb5"
+    },
+    {
+      "bytes": 1740,
+      "mode": 420,
+      "path": "assets/visuals/story-map.svg",
+      "sha256": "f9d19e31dde37dc20912658731f24b95f03d7afb233a222afafe7513bc03b111"
+    },
+    {
+      "bytes": 1832,
+      "mode": 420,
+      "path": "assets/visuals/swimlane.svg",
+      "sha256": "587b4f835daf7ed699bec12fba60ce511d5f371cccf94c7872ceeeb4f0ed89af"
+    },
+    {
+      "bytes": 1366,
+      "mode": 420,
+      "path": "assets/visuals/timeline.svg",
+      "sha256": "f172bbf7825b3034cfdde50358f7c391ee875bd280aaa9e998ddfefaa0c73f5b"
+    },
+    {
+      "bytes": 1405,
+      "mode": 420,
+      "path": "assets/visuals/tree.svg",
+      "sha256": "8bb489783f797a2fe02abff1c133e530d9346c16a52eabda74dfdedb9d801fbe"
+    },
+    {
+      "bytes": 1021,
+      "mode": 420,
+      "path": "assets/visuals/treemap.svg",
+      "sha256": "f90bece44fef76f794acf1abe453adae4b100e66df480b8bfe80f076d36ed835"
+    },
+    {
+      "bytes": 1633,
+      "mode": 420,
+      "path": "assets/visuals/uml-class.svg",
+      "sha256": "985fc9e1ba97a49af3db8e1e85aa12c3e92699ed951b9f04f3a95bac550c3362"
+    },
+    {
+      "bytes": 1284,
+      "mode": 420,
+      "path": "assets/visuals/venn.svg",
+      "sha256": "c7239fb2e32008ab430fd6239334780500a742067bd44cea2a60dca77674c44b"
+    },
+    {
+      "bytes": 1472,
+      "mode": 420,
+      "path": "assets/visuals/wardley.svg",
+      "sha256": "452d316723f8e739eb365d978620f17bb43a0bd4cfa8e2aad48f7f4b953084d5"
+    },
+    {
+      "bytes": 1369,
+      "mode": 420,
+      "path": "assets/visuals/waterfall.svg",
+      "sha256": "e6d8bbeee4d1c402afbe4ba6d3de518b0bfa82199497551d734f3082cbb7484b"
+    },
+    {
       "bytes": 2381,
       "mode": 436,
       "path": "assets/workflow.svg",
       "sha256": "e7b12ca0c4f302d7316a7d7883f92416ccf9796b5a184f9fae325066dc7421e2"
+    },
+    {
+      "bytes": 444,
+      "mode": 420,
+      "path": "config/package-naming.yaml",
+      "sha256": "6d50b9aa72d488104ccbbaa815beef0fa2c734ae67c3a747925dfad94766b395"
     },
     {
       "bytes": 7534,
@@ -368,6 +620,66 @@
       "sha256": "8785c2b71700b25aab01d9cacbbb78c7efae86a39f7669b6edf68cbed802f38f"
     },
     {
+      "bytes": 121335,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/gallery-contact-01.png",
+      "sha256": "6da5355bcce734fdc7bb3bb56100913107ac393f4dd2e78947448f6f2313a549"
+    },
+    {
+      "bytes": 109653,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/gallery-contact-02.png",
+      "sha256": "21e0166e846b86974e90d543ac7227868512394364087d55e9da8fe69ea95721"
+    },
+    {
+      "bytes": 122250,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/gallery-contact-03.png",
+      "sha256": "bd0ea4332b59bf00177eda69f5686b984b5cc696c15e5803f0bf83eb4576037c"
+    },
+    {
+      "bytes": 53916,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/gallery-contact-04.png",
+      "sha256": "60a62de211b701856addfab32b342b930623f29b37f9bd0dc551384359d9a48a"
+    },
+    {
+      "bytes": 43052,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/landscape-table-contact.png",
+      "sha256": "9a3f5346551472716bdaf64cbfa07f0244e006fd457451f3cfe4db2146039383"
+    },
+    {
+      "bytes": 2204,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/render-checks.json",
+      "sha256": "1f4a55e637009c723b3880ce54790b0ac737ecbce8c3e2257803934b90107b79"
+    },
+    {
+      "bytes": 106947,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/report-contact-01.png",
+      "sha256": "3c43eb589987f48387212f1d5cc9ee6efdfa9c3967e6bf2eeee6ae635cf94949"
+    },
+    {
+      "bytes": 106032,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/report-contact-02.png",
+      "sha256": "2fa0dda0cfcc79d8a0daa5d6a405fe6a266729e7d1e6acca1d29fdddfb87b6bb"
+    },
+    {
+      "bytes": 108100,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/report-contact-03.png",
+      "sha256": "fc451e9ce82dd8bbb1e2d68e3c60d628d5941b3c37bcc724fbd4ba50e90a4fbd"
+    },
+    {
+      "bytes": 74844,
+      "mode": 436,
+      "path": "examples/results/visuals-261001/report-contact-04.png",
+      "sha256": "6a2d750551b863dd6420bc46e36d08bf65d6c173aad637eb935b836048bef6a8"
+    },
+    {
       "bytes": 44751,
       "mode": 436,
       "path": "examples/slides/candlestick.png",
@@ -416,10 +728,10 @@
       "sha256": "90272ad75f8c6309ffa0863ac767bbf5e9fe002cd7dae0c70bd7e6c214f89417"
     },
     {
-      "bytes": 3160,
+      "bytes": 3423,
       "mode": 420,
       "path": "references/diagrams.md",
-      "sha256": "84b9881f5668df0cbde9d659264d53d2b3ca79e5f177d2ded7fb6e4394581346"
+      "sha256": "d69e48c7523f708adee5dfd8fc4288f4d5f3c121fb8a22fb87495a67e5c7b9ff"
     },
     {
       "bytes": 7488,
@@ -428,22 +740,22 @@
       "sha256": "81e3bec53047d206c9f3353b0b180e15cc3cc339e5f66a6e8b9e0695375bac8f"
     },
     {
-      "bytes": 1935,
+      "bytes": 3132,
       "mode": 420,
       "path": "references/long-doc.md",
-      "sha256": "f2b1e37fef36628fac65803bdce2e0d9324e58cb081c19136e0370db4fca6db5"
+      "sha256": "f594b92a1220970d09a53ddde722fb765ac6549db800239be3e349e90de89872"
     },
     {
-      "bytes": 3574,
+      "bytes": 5256,
       "mode": 420,
       "path": "references/maintenance.md",
-      "sha256": "d72058b046caba828930d0666c002e6c1215aeeca098d9854e754768ce79e5ad"
+      "sha256": "3dc643bc217ebf8b2254695b758b541bd09c2ec14613f5952ad9bda09c2d208b"
     },
     {
-      "bytes": 5270,
+      "bytes": 5970,
       "mode": 420,
       "path": "references/production.md",
-      "sha256": "f7080d59972b6faff1a0c09bf5c221219742bf89e6b627d8cc9cf0075dc39fb7"
+      "sha256": "6e7b0ef6cd01167df0400bff67b684c88edbf797c2194cb3c4b3501ff3f31eef"
     },
     {
       "bytes": 2495,
@@ -458,10 +770,10 @@
       "sha256": "7d73f168920b15239013279d166c354a1c5c65ae273fc6032122d67be5e0409b"
     },
     {
-      "bytes": 3420,
+      "bytes": 3855,
       "mode": 420,
       "path": "references/slides.md",
-      "sha256": "37224e5b90e87f494098abd62a06795dc1844fb287182b8d965af082a1931cb5"
+      "sha256": "d3763ad8ff30f653db24f181df2e849c6569d63a14be4f39a00370c06c96d576"
     },
     {
       "bytes": 543,
@@ -476,16 +788,280 @@
       "sha256": "39be75ae7a5a2991a68f563aa62b6fb205c319fd193b6e3a7d5b34dd49df1890"
     },
     {
+      "bytes": 6083,
+      "mode": 420,
+      "path": "references/visuals.md",
+      "sha256": "5e37e208b272501ce988d874eac83e69f9f47f9acb1e4dc234639523259b66db"
+    },
+    {
+      "bytes": 22742,
+      "mode": 420,
+      "path": "references/visuals/catalog.json",
+      "sha256": "27224d6888627cd1d26ff856e3479e8fb0cff6c0b840f9a6e1914ed5105db31a"
+    },
+    {
+      "bytes": 5143,
+      "mode": 420,
+      "path": "references/visuals/index.md",
+      "sha256": "f212db3a6b644113d89cb7d654b6ade59b79346f8aebeaff6afd1ef8ac9ed626"
+    },
+    {
+      "bytes": 1367,
+      "mode": 420,
+      "path": "references/visuals/type-architecture.md",
+      "sha256": "f55f3642f3b52b7d9224dd6df0f08e00c32f4d0613475b57732d914abfd46ce6"
+    },
+    {
+      "bytes": 1274,
+      "mode": 420,
+      "path": "references/visuals/type-bar.md",
+      "sha256": "f5c7f6e5cbcddf265895d68d3493ecec578027f02f41706792d430f5a1cf36d9"
+    },
+    {
+      "bytes": 1251,
+      "mode": 420,
+      "path": "references/visuals/type-data-flow.md",
+      "sha256": "d6b44a2783f54d3145216d82bba98af55593916456c455bc4b1bbf917357cadf"
+    },
+    {
+      "bytes": 1352,
+      "mode": 420,
+      "path": "references/visuals/type-db-schema.md",
+      "sha256": "055a85aba2d049e37a610d108faa5078f4a33c29f797a7af6649f024cc9ec318"
+    },
+    {
+      "bytes": 1291,
+      "mode": 420,
+      "path": "references/visuals/type-dependency.md",
+      "sha256": "895754e5f00c61359fcafc50992ab1f79d5d2423b6a48ba3635968d0ce073637"
+    },
+    {
+      "bytes": 1307,
+      "mode": 420,
+      "path": "references/visuals/type-deployment.md",
+      "sha256": "faa5b7f826d88bb78385d66d29a22760c27141c658a548ec351199d1cfaa59d0"
+    },
+    {
+      "bytes": 1300,
+      "mode": 420,
+      "path": "references/visuals/type-dp-integration.md",
+      "sha256": "5485c75d53df1ddf650b88b2912d2cfd91bda9574260bd75bafadff43cea06f9"
+    },
+    {
+      "bytes": 1316,
+      "mode": 420,
+      "path": "references/visuals/type-dp-security-matrix.md",
+      "sha256": "ad50be1f346544c28b5a6aaac7013f7be67ece5dbcf5e4e15d30f8ae8dfaf1d8"
+    },
+    {
+      "bytes": 1212,
+      "mode": 420,
+      "path": "references/visuals/type-er.md",
+      "sha256": "11cfb26236365fa1fbf6bd04b068f9e1c2dc100b64548bc8181ebc0dc8e73057"
+    },
+    {
+      "bytes": 1200,
+      "mode": 420,
+      "path": "references/visuals/type-fishbone.md",
+      "sha256": "f8d33d97231abd4fde37cbfba3e18f902802dc74be5236546130eb57f33f789a"
+    },
+    {
+      "bytes": 1278,
+      "mode": 420,
+      "path": "references/visuals/type-flowchart.md",
+      "sha256": "7d230ad71255de610da2d163e43fc6f2194d73f4356423e6b1e0339b4498a667"
+    },
+    {
+      "bytes": 1214,
+      "mode": 420,
+      "path": "references/visuals/type-gantt.md",
+      "sha256": "f2355640ebcdfd3e7a608bdcde7f756b546dae871295764ea5c274d45b3449aa"
+    },
+    {
+      "bytes": 1323,
+      "mode": 420,
+      "path": "references/visuals/type-high-level.md",
+      "sha256": "03b713d5639ab30e368200281635788b950708b1f91a5e248f89148575093057"
+    },
+    {
+      "bytes": 1381,
+      "mode": 420,
+      "path": "references/visuals/type-it-state.md",
+      "sha256": "9efbedc647edda22d08af2ae6984501416e9c0b1bf2095218f476b7fe5d49a90"
+    },
+    {
+      "bytes": 1258,
+      "mode": 420,
+      "path": "references/visuals/type-journey.md",
+      "sha256": "f0a628dd1e3a6d92b1f24523a91fef4eec25f312b4d5552ca370fe308e06cdd2"
+    },
+    {
+      "bytes": 1257,
+      "mode": 420,
+      "path": "references/visuals/type-kanban.md",
+      "sha256": "e8e0a6e0999a9ea93792614f8f179f1095c20dbcb5b7717f33cb77d9fd7b9d53"
+    },
+    {
+      "bytes": 1154,
+      "mode": 420,
+      "path": "references/visuals/type-layers.md",
+      "sha256": "b1b22555bc81818d702bb94184d98dc9ef955e1fffaddbf25d5dab9fc684af01"
+    },
+    {
+      "bytes": 1207,
+      "mode": 420,
+      "path": "references/visuals/type-line.md",
+      "sha256": "9f4fd014df69664f377ae9a856101b4f8144b484d19572a3f0645c6df2825984"
+    },
+    {
+      "bytes": 1317,
+      "mode": 420,
+      "path": "references/visuals/type-loop.md",
+      "sha256": "945e502969c01f14b4287c7d7543d311985ae850dd9527d328ebf928af12cab5"
+    },
+    {
+      "bytes": 1269,
+      "mode": 420,
+      "path": "references/visuals/type-medallion.md",
+      "sha256": "d6cff4cda5a2359e04eee8b7269ebbf5b864c9baf9ed2393f4c2c4ce744898cd"
+    },
+    {
+      "bytes": 1194,
+      "mode": 420,
+      "path": "references/visuals/type-nested.md",
+      "sha256": "cc0c5886e9dced152cc14aec9e00b587a2dbb28472eaadfbcd450018dbf35b2f"
+    },
+    {
+      "bytes": 1232,
+      "mode": 420,
+      "path": "references/visuals/type-org-chart.md",
+      "sha256": "73f37e9805f392d65267f94133a41ac41166cab7c4b351a0d84c1ae4d027bb27"
+    },
+    {
+      "bytes": 1251,
+      "mode": 420,
+      "path": "references/visuals/type-polar.md",
+      "sha256": "757e30f6e39efb5ec2d524033191ce1b15175fca3ccda683ef313901f0dccdff"
+    },
+    {
+      "bytes": 1341,
+      "mode": 420,
+      "path": "references/visuals/type-process.md",
+      "sha256": "d806cd58525951bde7412ae81d5ad1f42c17bc27168fd6fdd812634bf68e53c7"
+    },
+    {
+      "bytes": 1238,
+      "mode": 420,
+      "path": "references/visuals/type-pyramid.md",
+      "sha256": "ccbb88a57e8b3f9bd46f7f2f3be9fc535ee0071c888b757784142b3122eb6f10"
+    },
+    {
+      "bytes": 1202,
+      "mode": 420,
+      "path": "references/visuals/type-quadrant.md",
+      "sha256": "e64816b8233e075a3a6aa65565cbb485edfbd2998da4782bbd027817fc252471"
+    },
+    {
+      "bytes": 1307,
+      "mode": 420,
+      "path": "references/visuals/type-radar.md",
+      "sha256": "fd0024c2b1ffed4d78b71d54fe3978c7f9e36279273b53575212c6599d43be3c"
+    },
+    {
+      "bytes": 1410,
+      "mode": 420,
+      "path": "references/visuals/type-sankey.md",
+      "sha256": "b1bde36f1511991c4978a00cbe636d984ddb5a6a4fed821ce8f1910242fc1309"
+    },
+    {
+      "bytes": 1279,
+      "mode": 420,
+      "path": "references/visuals/type-scatter.md",
+      "sha256": "5fbec7e98cf6f9eac564e8ed552184c27b3bd033f49e158c002a2fbf4056c1d4"
+    },
+    {
+      "bytes": 1468,
+      "mode": 420,
+      "path": "references/visuals/type-sequence.md",
+      "sha256": "5cae0d31c156291582a7842d0d0c55173b6b4bd296f8a02c762953f3ff844d70"
+    },
+    {
+      "bytes": 1233,
+      "mode": 420,
+      "path": "references/visuals/type-state.md",
+      "sha256": "2671838252006dd5deb8e6c75b5f6dd62a6bb08847200c4b6d8bee859369724b"
+    },
+    {
+      "bytes": 1292,
+      "mode": 420,
+      "path": "references/visuals/type-story-map.md",
+      "sha256": "a439c7fc45d82d98d83578ffc36d2b62de01d514689662c550722055e7b49a40"
+    },
+    {
+      "bytes": 1232,
+      "mode": 420,
+      "path": "references/visuals/type-swimlane.md",
+      "sha256": "88a4bfe52d2895e8fabdc454cf289cf7780b814986c604e9d126e795607a7d51"
+    },
+    {
+      "bytes": 1266,
+      "mode": 420,
+      "path": "references/visuals/type-timeline.md",
+      "sha256": "372644b26b71f70a55c3c492b89b67e7de2fb3641a32fa280dc8f49da3153bdf"
+    },
+    {
+      "bytes": 1195,
+      "mode": 420,
+      "path": "references/visuals/type-tree.md",
+      "sha256": "d37dc581061bdc782ba159c4d8e33946a5685a9d3a65c42bf8b9adb0c1cf87f5"
+    },
+    {
+      "bytes": 1272,
+      "mode": 420,
+      "path": "references/visuals/type-treemap.md",
+      "sha256": "8693c40272dd987caa8d2be56e574090395c825cfe0dc543aab424a31a415c90"
+    },
+    {
+      "bytes": 1338,
+      "mode": 420,
+      "path": "references/visuals/type-uml-class.md",
+      "sha256": "754e4e89d7425d2690b0f86278859d11fb881a95ec5bfb71dd10b1680aa6949f"
+    },
+    {
+      "bytes": 1215,
+      "mode": 420,
+      "path": "references/visuals/type-venn.md",
+      "sha256": "cf38f2046aa97c2ab498c7c3dfda402730a7edc2fea6d7441ed9904215e17ce0"
+    },
+    {
+      "bytes": 1296,
+      "mode": 420,
+      "path": "references/visuals/type-wardley.md",
+      "sha256": "dc7ad856f633ebc566f4c5830f1045a3610193585ca5ad337bd3d58dd187569d"
+    },
+    {
+      "bytes": 1272,
+      "mode": 420,
+      "path": "references/visuals/type-waterfall.md",
+      "sha256": "f2a7b17182644e28b9cc0f0b56a14d58eeaf1063a35d60cac3f5b00152b08269"
+    },
+    {
       "bytes": 4852,
       "mode": 420,
       "path": "references/writing.md",
       "sha256": "71bf84171fc3fa442d6e006a10f11279e1e7b7ead95c14d7d680aa9d1e37cbed"
     },
     {
-      "bytes": 21035,
+      "bytes": 7021,
+      "mode": 436,
+      "path": "references/검증_26100115_배포업데이트.md",
+      "sha256": "b2de3151422a8dbf39c5a37580cca73a4970add2f6d8fc766fb08b67a2e8775c"
+    },
+    {
+      "bytes": 21037,
       "mode": 420,
       "path": "runtime/package-lock.json",
-      "sha256": "7f960eb4daca82fb733636dbea3e1e922d8f8ffa8678c2a2720ff262b26144bc"
+      "sha256": "8b27885c5fe431c6d4f6d8d4057c3e8d25f0ddab137cf7708bfa5ae21981e478"
     },
     {
       "bytes": 318,
@@ -512,22 +1088,34 @@
       "sha256": "887f9be066a15585a2c583578e84b0fcb541126d81546276bad3d2ff00d61167"
     },
     {
-      "bytes": 264,
+      "bytes": 486,
       "mode": 420,
       "path": "rust/kami-ko/Cargo.toml",
-      "sha256": "024b3ac157da65b6ed1971f5c7c9e8d3cfc8cd03b2c95539a2634f3ad2aba1b1"
+      "sha256": "1eb249fcfe7897e575e78b081b4fd1cca80d54eb8ebb690884dfe2fcdf09f039"
     },
     {
-      "bytes": 10123,
+      "bytes": 4879,
+      "mode": 420,
+      "path": "rust/kami-ko/examples/office_render.rs",
+      "sha256": "b6f17768a7484a656b830df802fc1d1b4e2dc304d129789e8e33eba2598e5066"
+    },
+    {
+      "bytes": 5829,
+      "mode": 436,
+      "path": "rust/kami-ko/src/inventory.rs",
+      "sha256": "80c020e26e4cbe1416e2e0a043642d8adc13ea8e4e044d4cd69ec8a0b88bdcb0"
+    },
+    {
+      "bytes": 11671,
       "mode": 420,
       "path": "rust/kami-ko/src/main.rs",
-      "sha256": "ea91c7f819105cf76aa71dc2ba7a70d85373145f2bcb33bcaaa46d522b3b82ee"
+      "sha256": "fe0c151f9b57eaafae1c507f711e11e714ff3d893124e814c615e6af71989dc0"
     },
     {
-      "bytes": 5582,
+      "bytes": 3688,
       "mode": 436,
       "path": "rust/kami-ko/src/package.rs",
-      "sha256": "a91dff6c44cfa9130c66fa1d3081da68f22fab223a93ae0ce848620a913b4921"
+      "sha256": "0e99d2e71b4214d496ea50870f72a98177a5e0eac37dfc78a816c213e1c25718"
     },
     {
       "bytes": 4239,
@@ -536,16 +1124,22 @@
       "sha256": "9ee101859f10835dbd5a877ae474a1da00922c63468fe228db3435830760abfc"
     },
     {
-      "bytes": 19720,
+      "bytes": 23660,
       "mode": 420,
       "path": "rust/kami-ko/src/report.rs",
-      "sha256": "00f8dc45819a04e64d9ac6ce0b7369ddf32266c17f8c2f28e17c355b4da24450"
+      "sha256": "7571304b212929e44660673fb7cfd577344a5bcdde5c9e9075862d3fb98c9b7e"
     },
     {
-      "bytes": 23646,
+      "bytes": 25176,
       "mode": 420,
       "path": "rust/kami-ko/src/slides.rs",
-      "sha256": "478699aec5a4837fe1187b4853ff568a04d9ff19805139239d030f84c53cbcdc"
+      "sha256": "c7253152e63221188b573e4a777b6587e29c38e2d5cb757c1c21d24bc91ea37c"
+    },
+    {
+      "bytes": 4140,
+      "mode": 420,
+      "path": "rust/kami-ko/src/visual.rs",
+      "sha256": "f6ba3387646fb19bf8b397e1ae937eb44b627e744c68155ecdeb9cd470c0a5b6"
     },
     {
       "bytes": 3439,
@@ -554,16 +1148,1492 @@
       "sha256": "44d19bcf2855113de0a48cf8bdf87b80f3b1671c6def75ed3c4e152cbd294efa"
     },
     {
-      "bytes": 3011,
+      "bytes": 3291,
       "mode": 436,
       "path": "rust/kami-ko/tests/cli.rs",
-      "sha256": "8b77f262875ff387c2e8385c2c973fe26300ab810e2e69a5e1c0c4109ef291f9"
+      "sha256": "43a13edf3346aa0575422cf8b009e11d5ea8bf38058fe2c55920bbfe3db966ae"
+    },
+    {
+      "bytes": 10487,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/e2e-choices.json",
+      "sha256": "1615bd2790cac31529da1060fb5510f7a0a45247a2392ad5780185ed8cae71bc"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture-boundary.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 597,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture-boundary.json",
+      "sha256": "ff3413cbfb419e0c984c1f162d5c2aed45695d949285cb995b56f78ab4f4dec9"
+    },
+    {
+      "bytes": 1967,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture-boundary.svg",
+      "sha256": "c4a8bcecdcc4789105d2eed5a69430698fba01bbe38b6ebf77f859bc79f024a4"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 567,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture.json",
+      "sha256": "681d39ac8fbf78517af579121884b0ee73c680a1d99c3874ed8b42eaa89b7b47"
+    },
+    {
+      "bytes": 1763,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture.svg",
+      "sha256": "f4bab42688b9aa9800f5639f005ef7496d9a1dc1dd77221c8032747343cdbb75"
+    },
+    {
+      "bytes": 227,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar-boundary.checks.json",
+      "sha256": "4e5564d0792accf05aca92510015579918e28976fb5d9809fc8ede06a53bdda3"
+    },
+    {
+      "bytes": 487,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar-boundary.json",
+      "sha256": "8142d8e2354b01b386f1b375ab2ef14a3b5f6eeeba75f27905539f8b8146cfa6"
+    },
+    {
+      "bytes": 1299,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar-boundary.svg",
+      "sha256": "531b5a9bfaefed34cdf5b635aa6ec0c11373e57cf706059120eec63c96eb2c2c"
+    },
+    {
+      "bytes": 229,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar.checks.json",
+      "sha256": "70ea9ac1c9fa10f1f55b2d334bfbc1c7b992959524cb6cf3301254233cb6521e"
+    },
+    {
+      "bytes": 481,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar.json",
+      "sha256": "2519aab18570e529bbe45afba7d590a3a951aa0aabffeb6bc6047e44e46dad0d"
+    },
+    {
+      "bytes": 1268,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar.svg",
+      "sha256": "dd6bfe350b26def2f14d74105ecb3c8204b6f93ab84fbf1a3b7ad6fb89ad5311"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow-boundary.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 594,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow-boundary.json",
+      "sha256": "cbbd1bf330d9d39704c3f361d1a48caa15b5e877e8bc00b042f348aa79b50143"
+    },
+    {
+      "bytes": 1949,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow-boundary.svg",
+      "sha256": "5ce4ce367b95ad6bd760e88f94de4fb0cfb2bdb77ff693d4a665292ad9c723cc"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 564,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow.json",
+      "sha256": "982c0bfff6bd71938b75a4bc6ad201076733e0e241e9387a61ad4196c0aa5d0c"
+    },
+    {
+      "bytes": 1745,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow.svg",
+      "sha256": "66620773b9cd1c719acab0e66d0ce03d4763bbfc80c49e6d4fb91d23f592f247"
+    },
+    {
+      "bytes": 80,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema-boundary.checks.json",
+      "sha256": "3ceae02c5faf670048659b22d6d767ef777216d0bf78d0d9a1951a66c0e0213d"
+    },
+    {
+      "bytes": 560,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema-boundary.json",
+      "sha256": "160e99a307a080dca49a710f94bbbc6fde90cf6310878e347b200a6459643c1e"
+    },
+    {
+      "bytes": 1592,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema-boundary.svg",
+      "sha256": "4b0bb6fb96e437b6d0074ddfd9c9f64902199454b212fc8513163c0ba7cef931"
+    },
+    {
+      "bytes": 80,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema.checks.json",
+      "sha256": "3ceae02c5faf670048659b22d6d767ef777216d0bf78d0d9a1951a66c0e0213d"
+    },
+    {
+      "bytes": 548,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema.json",
+      "sha256": "1b6930acca30afc217651ed7ec981c5112aad51e250cc2492a9f5bbd4d3f9dac"
+    },
+    {
+      "bytes": 1553,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema.svg",
+      "sha256": "f8b3040fbde31479e60679357d08489bd86bde06360c72d8e25e6c283769a003"
+    },
+    {
+      "bytes": 353,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency-boundary.checks.json",
+      "sha256": "98d01de81c1fa1b77b36ae4b91a250719bbd922ecb0bd160776c3122ffde6ab6"
+    },
+    {
+      "bytes": 521,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency-boundary.json",
+      "sha256": "ecfb26a5cbc5e50952162afdd3fd4ba4e60a64262de5a8a32df522a8fa6efa6f"
+    },
+    {
+      "bytes": 2038,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency-boundary.svg",
+      "sha256": "af4603e023b8de531291025009236a4a9dbd81548676550db0245f5ddb49b7d0"
+    },
+    {
+      "bytes": 264,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency.checks.json",
+      "sha256": "784ce9f117b0a235d1ab88169c9167a5ebe03aa3696bd593a08f25b4a1e9cb91"
+    },
+    {
+      "bytes": 498,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency.json",
+      "sha256": "446a0cbd75818595c4f0b3e0e0e9047b3caf6e1e74b17cfaad10d2ce88017cdf"
+    },
+    {
+      "bytes": 1838,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency.svg",
+      "sha256": "a6fddb47cb9edb633862780f886d6794bd7de4524cbf50294b39e67c2609dc0e"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment-boundary.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 618,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment-boundary.json",
+      "sha256": "0f7481c41c946432b1bcb3a5f729132c52c7a923e29eb997dc52eeba417f9ffc"
+    },
+    {
+      "bytes": 1902,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment-boundary.svg",
+      "sha256": "d587323e996ef1c633e82f58005da145343307bf9857ec91517d5945a36cddfd"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 609,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment.json",
+      "sha256": "7bdd5642703d739a26ecf88175be5dc59574c1fddb2258c8c7468a4a57048c07"
+    },
+    {
+      "bytes": 1866,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment.svg",
+      "sha256": "be517067a991137e3246433c7ad8353b27139afd3b7d1dae1af1a23d89df7b18"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration-boundary.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 632,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration-boundary.json",
+      "sha256": "365a919483b595bcab2d09dc88aea910ab3676431ad9e2608eabf4b7f720cf96"
+    },
+    {
+      "bytes": 1875,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration-boundary.svg",
+      "sha256": "8093ad919870bd083fcdac32ca4d0a45d9da23a4bddc6a29a08b2e6f9dcc2557"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 634,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration.json",
+      "sha256": "534f1b8ede313a9454e2a0ee553505f20153e5742091d6d50185fedac404aa44"
+    },
+    {
+      "bytes": 1850,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration.svg",
+      "sha256": "223d7880e6ce1da374b2c9d0156e2616892b3140edafdd50ef97155eb3853ee1"
+    },
+    {
+      "bytes": 85,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix-boundary.checks.json",
+      "sha256": "8cfa50022ebc712c257cba70200b757e2cfeafacc685248d6578cb61d6a57888"
+    },
+    {
+      "bytes": 632,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix-boundary.json",
+      "sha256": "cf42fa18c84b842776b931b886cb310947c2e13eeed49b14c9b4d943ac3c8550"
+    },
+    {
+      "bytes": 1644,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix-boundary.svg",
+      "sha256": "60fa92610f748e1b68e98d58316f5828ecffcd1cde496b05fa4004492e44eca9"
+    },
+    {
+      "bytes": 85,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix.checks.json",
+      "sha256": "8cfa50022ebc712c257cba70200b757e2cfeafacc685248d6578cb61d6a57888"
+    },
+    {
+      "bytes": 623,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix.json",
+      "sha256": "808d609a3229b6bbeb4f4d687527509736ed0c5b0a83de013b510401f3f71ea3"
+    },
+    {
+      "bytes": 1608,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix.svg",
+      "sha256": "e5abc876b85fc6457470f2cb0ff5f4355c0dd50253e790c9fc77bf43a9f9e288"
+    },
+    {
+      "bytes": 86,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er-boundary.checks.json",
+      "sha256": "0a8fa58f50c94ed66651ee7ade10c9031304eddfe86ecbc22083ec3fd4b8f07e"
+    },
+    {
+      "bytes": 500,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er-boundary.json",
+      "sha256": "4cae2dcca31ffc2a7a6da5f00647da99c576cba65ce9e38d85b7bd08e4575fd4"
+    },
+    {
+      "bytes": 1556,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er-boundary.svg",
+      "sha256": "37cef52aa925cef35f679d6fcd2a6abb9b5b0972320ed0f97391b81dfbffc9c5"
+    },
+    {
+      "bytes": 86,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er.checks.json",
+      "sha256": "0a8fa58f50c94ed66651ee7ade10c9031304eddfe86ecbc22083ec3fd4b8f07e"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er.json",
+      "sha256": "f2cba733323dd7172fca06f6e41e021b40a2f0beeeed72f8c6b98f1b48784385"
+    },
+    {
+      "bytes": 1520,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er.svg",
+      "sha256": "ebb731896bcbf85142bfbe9fa1f2ca61978a4a78b2cb8a03c3f38f72996d02ba"
+    },
+    {
+      "bytes": 175,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone-boundary.checks.json",
+      "sha256": "dc7d53b7171b23c3aada8eaf22a631a37780798a8ae774e681b2e84b03d7b3d4"
+    },
+    {
+      "bytes": 558,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone-boundary.json",
+      "sha256": "7c961ba642040051a0d20eed2fdbcff7211feec0fec78dd03d94525318d2e402"
+    },
+    {
+      "bytes": 1515,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone-boundary.svg",
+      "sha256": "6e144c03b212aef8e4f83484498a052be9f2f0c0e059587602c96dbaffed9470"
+    },
+    {
+      "bytes": 175,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone.checks.json",
+      "sha256": "dc7d53b7171b23c3aada8eaf22a631a37780798a8ae774e681b2e84b03d7b3d4"
+    },
+    {
+      "bytes": 553,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone.json",
+      "sha256": "a5fd63a4b04703644fd38f766a643f86df50c62bd575e5329107607e7f7494d7"
+    },
+    {
+      "bytes": 1483,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone.svg",
+      "sha256": "6a72e5fd08523be7b967e495f3b7a524951975f048caaf266aeee77487e66cf2"
+    },
+    {
+      "bytes": 167,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart-boundary.checks.json",
+      "sha256": "fa52b4176038581675f22a9ea078686228fd575022ea35300b83eae4819179c7"
+    },
+    {
+      "bytes": 571,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart-boundary.json",
+      "sha256": "eaa552f57ba6dd9f781eaeae31e0d576241b69aff8e064c0a53f8b8b452bb915"
+    },
+    {
+      "bytes": 1745,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart-boundary.svg",
+      "sha256": "104a1ca55ef2a6d119f8cea7b026435844c7055b4f2f7078f686ae4e86c34875"
+    },
+    {
+      "bytes": 167,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart.checks.json",
+      "sha256": "fa52b4176038581675f22a9ea078686228fd575022ea35300b83eae4819179c7"
+    },
+    {
+      "bytes": 514,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart.json",
+      "sha256": "eda6cc967201d018df019b5602502ec718ec033c52de90e7deef8f7dd24fe1e8"
+    },
+    {
+      "bytes": 1661,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart.svg",
+      "sha256": "c721ea738c49e4b5de9148118b1380cbb1f9ee54394a2c0b7bfac96a90ed82c9"
+    },
+    {
+      "bytes": 474,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt-boundary.checks.json",
+      "sha256": "50d3acaf296718c78a57185ddbf2923a85e0877cb0e138726e5592ba90199332"
+    },
+    {
+      "bytes": 556,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt-boundary.json",
+      "sha256": "e295b6dfd0982cbd1d217ad6e0623bc77f7fe2ca0c5b1cbac8b9c40e7d5fcc9c"
+    },
+    {
+      "bytes": 1797,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt-boundary.svg",
+      "sha256": "c3db8ad94d12bddbcf326fba2eb796d5996e45d06d6d87c2cc58c93e80ac7542"
+    },
+    {
+      "bytes": 476,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt.checks.json",
+      "sha256": "bd0f62ff02919a35b84231de3dc1b175edb931b413e7ecfb9a52ff39c8f8e30f"
+    },
+    {
+      "bytes": 536,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt.json",
+      "sha256": "1526d8147a486283425f2c3a894ffe668ce9f2498e6e4747ce3bcb98d3ff6a84"
+    },
+    {
+      "bytes": 1689,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt.svg",
+      "sha256": "4c2f12aeba9627380700656b8922d9bd87ba4808bdc57ee8107114b6e7da0d2c"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level-boundary.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 640,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level-boundary.json",
+      "sha256": "804d0666df399b2e5f41a1901673835649007012ee99c272a8c1e8628213c5f6"
+    },
+    {
+      "bytes": 1868,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level-boundary.svg",
+      "sha256": "0b5ef1574cd9924ebff9d3edd98f9db427d70db24541435c2548736e4bf6aedc"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 631,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level.json",
+      "sha256": "31386944c24ad591f4956c0820b7ca128d27997c18daf8cf0d5dbe64dfb1e3d5"
+    },
+    {
+      "bytes": 1832,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level.svg",
+      "sha256": "dd3f1ece35876162a5a882a11f483bbb96e068ed2cc192dbc41bc195864cd0f1"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state-boundary.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 616,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state-boundary.json",
+      "sha256": "02444753b3d6d4aafae40e527555c5f2ecb583ff55fd8624df9df6a626387baf"
+    },
+    {
+      "bytes": 1856,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state-boundary.svg",
+      "sha256": "54ba4e09b3761bff5a1bab4ed67e304cc16748d38381f2618e6f57a6be1b0f24"
+    },
+    {
+      "bytes": 231,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state.checks.json",
+      "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7"
+    },
+    {
+      "bytes": 607,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state.json",
+      "sha256": "181c42176e156f38fd4dde665eb79439a36e27f64ec717b7121b05d1fc827709"
+    },
+    {
+      "bytes": 1820,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state.svg",
+      "sha256": "d4634ebd684ed58e8916f2c45a8143218c50ff2681ae10c0f1d2646491cbaf6f"
+    },
+    {
+      "bytes": 85,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey-boundary.checks.json",
+      "sha256": "4953991650ff7860f2484b326e2adf1b513175fab6a8a3680b02a1187fdcc858"
+    },
+    {
+      "bytes": 644,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey-boundary.json",
+      "sha256": "1663d6cedad2638bfd304b81ea506c849aa20529a36a77079b1495807d2a289e"
+    },
+    {
+      "bytes": 1607,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey-boundary.svg",
+      "sha256": "1d459efc12bf64e426e253743e3e7113aea4cbe7d6561463f7e6bd6717cd8c85"
+    },
+    {
+      "bytes": 85,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey.checks.json",
+      "sha256": "4953991650ff7860f2484b326e2adf1b513175fab6a8a3680b02a1187fdcc858"
+    },
+    {
+      "bytes": 639,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey.json",
+      "sha256": "29cb3e83a1a45e3b7f6b22584708909f5728fead168c9f47e53ee0ff155fdcab"
+    },
+    {
+      "bytes": 1575,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey.svg",
+      "sha256": "ed2a6091b39107535c38c1167935ea8bcbbe9e5131b36026d9508b9e174ea490"
+    },
+    {
+      "bytes": 70,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban-boundary.checks.json",
+      "sha256": "d48304bdf69f88083e26afe2e031a822c334a017c6e64da6ec24f3d9069f2b13"
+    },
+    {
+      "bytes": 569,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban-boundary.json",
+      "sha256": "a3a21fe66b31ffb34eec90cabf1c40fc60bb1009a1d192e7bb339827e732968e"
+    },
+    {
+      "bytes": 1722,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban-boundary.svg",
+      "sha256": "01c291bc878aef7e901fed83d997a4bfe18c6b3d8dc2b9a427e2c79381abef04"
+    },
+    {
+      "bytes": 70,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban.checks.json",
+      "sha256": "d48304bdf69f88083e26afe2e031a822c334a017c6e64da6ec24f3d9069f2b13"
+    },
+    {
+      "bytes": 550,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban.json",
+      "sha256": "f95c29bf419372c440238cfd1480729b94c2528ec014b6faada3f77005f63ae5"
+    },
+    {
+      "bytes": 1676,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban.svg",
+      "sha256": "9ed31df22d41ad4107bb436b1fc22c655e604e9f4f3c55576312ce102fa621d0"
+    },
+    {
+      "bytes": 223,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers-boundary.checks.json",
+      "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c"
+    },
+    {
+      "bytes": 544,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers-boundary.json",
+      "sha256": "5a3af44a1be0d98f315f55535f65eebabbb18a7e935766f02433029ba62e8178"
+    },
+    {
+      "bytes": 1356,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers-boundary.svg",
+      "sha256": "fef77b34d5f39c326df2f109ab78cbaea12a317bbbe87803ee4bd8194ab2c731"
+    },
+    {
+      "bytes": 223,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers.checks.json",
+      "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c"
+    },
+    {
+      "bytes": 480,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers.json",
+      "sha256": "a82dbebef171dbc002363f6fa6ade7e7b402dc4c245bd3b04db4cfed0b7db9a5"
+    },
+    {
+      "bytes": 1230,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers.svg",
+      "sha256": "5ac826d5d8907ddc021fa55780bea23f54dd06946c52a98f3687b037c9bc3f06"
+    },
+    {
+      "bytes": 97,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line-boundary.checks.json",
+      "sha256": "05f6edf678226c36533ceee1ed968abc1808ba7f83f884fa1eedcf5763776b89"
+    },
+    {
+      "bytes": 544,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line-boundary.json",
+      "sha256": "1467143e2b7672ecbb1374da0c27b24b580349f874a32f2e84a9e60aaeb51872"
+    },
+    {
+      "bytes": 1372,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line-boundary.svg",
+      "sha256": "3869432f005abfb1bc89f03060a7d9d430f8b0691c41c6ee43ec4195cfb68da0"
+    },
+    {
+      "bytes": 96,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line.checks.json",
+      "sha256": "2ee5d8d6661a4f13e941eedf493b622b9cd3c32687a8279d583791324af929c1"
+    },
+    {
+      "bytes": 532,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line.json",
+      "sha256": "f4f9e2810584024249e40a824535ecdf388b89592adf25bbb552b7ea50bfadab"
+    },
+    {
+      "bytes": 1332,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line.svg",
+      "sha256": "03ff3cca561d00af0f2be9e0704e9650e12895ad53cecf72b6875113aca33c8e"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop-boundary.checks.json",
+      "sha256": "1f6473e149e7dbe6ceeb373d6647082b5b454f51d91a5b03d6306baf1010b8ce"
+    },
+    {
+      "bytes": 522,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop-boundary.json",
+      "sha256": "5573242383e258b539b43b7f94b40d1411223a96b35c8710b942cb3004c2062b"
+    },
+    {
+      "bytes": 1646,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop-boundary.svg",
+      "sha256": "777e928e2d4e75460ca17d857917c9291139c21e4bab145027634ab61954e62f"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop.checks.json",
+      "sha256": "1f6473e149e7dbe6ceeb373d6647082b5b454f51d91a5b03d6306baf1010b8ce"
+    },
+    {
+      "bytes": 472,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop.json",
+      "sha256": "1ef606e687735a2289631b6faeee6c690c34a55dc0fb2453cba1ddc5feebc7eb"
+    },
+    {
+      "bytes": 1533,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop.svg",
+      "sha256": "851392fefb7324edbae68a1a5e02e88030f83a13377564b28b328014029ea507"
+    },
+    {
+      "bytes": 223,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion-boundary.checks.json",
+      "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c"
+    },
+    {
+      "bytes": 571,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion-boundary.json",
+      "sha256": "29d250abdcd6854d2d84799ed02c8e6e2441df465f43b33f591c0eb00c7597d5"
+    },
+    {
+      "bytes": 1375,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion-boundary.svg",
+      "sha256": "dfc2862496eea8004a8285b9dd85aec16322ec956531d17208f8f354ed244c79"
+    },
+    {
+      "bytes": 223,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion.checks.json",
+      "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c"
+    },
+    {
+      "bytes": 507,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion.json",
+      "sha256": "4dac1b18549ee7ffdcdf71351a11004402d4e8830f8a65c8497d4e381904a5fb"
+    },
+    {
+      "bytes": 1249,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion.svg",
+      "sha256": "fddd017405bcc38c1f5c4123626beef60d8893451d08b35a7d74b3436e2d0e36"
+    },
+    {
+      "bytes": 227,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested-boundary.checks.json",
+      "sha256": "14932725ed382813cd947cfebed593ea08ce918485c74c5b376a5a6ba310abe0"
+    },
+    {
+      "bytes": 515,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested-boundary.json",
+      "sha256": "e7ebbe6d2625a60e8b3f8171b90695c2db7693cb6a6999434ba653eb0d75371b"
+    },
+    {
+      "bytes": 1287,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested-boundary.svg",
+      "sha256": "9cd61234bcc308bec3591f9c31783d0e4d62e400b9c787756082512799815ea4"
+    },
+    {
+      "bytes": 227,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested.checks.json",
+      "sha256": "14932725ed382813cd947cfebed593ea08ce918485c74c5b376a5a6ba310abe0"
+    },
+    {
+      "bytes": 496,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested.json",
+      "sha256": "4772e7fac7370c3c2eab3ffd1fdd46e60757e2f4ac9248c2238b6f224535a33f"
+    },
+    {
+      "bytes": 1241,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested.svg",
+      "sha256": "9fe32f9f5bce328a6fbeea42c24d5348d0a0b575a4ec12e2e671f9f870d5864f"
+    },
+    {
+      "bytes": 267,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart-boundary.checks.json",
+      "sha256": "ff29c179e1a9066072286ac1adfce773dcef7c0440dcae67ec9ba41599030e84"
+    },
+    {
+      "bytes": 495,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart-boundary.json",
+      "sha256": "75c68c83faf00480fc1483535eac3d81d5860c1eef06356a084afbd9dea1c97f"
+    },
+    {
+      "bytes": 1628,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart-boundary.svg",
+      "sha256": "c65cf5bfa50f2304562bd86cfdabf13e1571b22d0dace454722d5df5c39f4228"
+    },
+    {
+      "bytes": 177,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart.checks.json",
+      "sha256": "532401f52e098a0faadedb89610b45457db20ddbc99b1fd1eb1b497c6ac507f1"
+    },
+    {
+      "bytes": 462,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart.json",
+      "sha256": "8692e9078fb2cff4e58f242a6fbf770754ccd848f8c5506b1db5c5c1dd7ac163"
+    },
+    {
+      "bytes": 1425,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart.svg",
+      "sha256": "bb8528bf3188f3618534e0d3c7b848aaa1fe2abce32a5afcd90a60f2716fcb50"
+    },
+    {
+      "bytes": 146,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar-boundary.checks.json",
+      "sha256": "6c4f67fd1c35aae47f4ad2c0038a0b29655630ddba6616c4f797a2acdbc4a0b4"
+    },
+    {
+      "bytes": 499,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar-boundary.json",
+      "sha256": "923fc52751d3023134989a20ed30f8757aa7781e1fc1e4abea727b99acf7f420"
+    },
+    {
+      "bytes": 1287,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar-boundary.svg",
+      "sha256": "ac184623f2df81de431d86d4542ac214e30155e59aa2de9e128765746fec6476"
+    },
+    {
+      "bytes": 146,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar.checks.json",
+      "sha256": "b54e1cffa19dbb5561aab5aa1771f463288b39548c0186218defbec1a4d08e16"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar.json",
+      "sha256": "4eb91781a4df7036541a41fac103c41ca7d07ecb04cdfedc98a31d3a14b94cfc"
+    },
+    {
+      "bytes": 1252,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar.svg",
+      "sha256": "cf1ba429c3b0bb1c849d0cfe3d9166c934ad04a5ae7ceb0303221111261e261e"
+    },
+    {
+      "bytes": 238,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process-boundary.checks.json",
+      "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5"
+    },
+    {
+      "bytes": 633,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process-boundary.json",
+      "sha256": "78abd836a40212004ad8a44fa09dec921575e28f07126feac8598d761ac519c3"
+    },
+    {
+      "bytes": 2056,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process-boundary.svg",
+      "sha256": "b1eb06bf481c70035aa384ba6f996fbdf1b6bb1a4cd3b43e7d79d1fc98cec0fd"
+    },
+    {
+      "bytes": 238,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process.checks.json",
+      "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5"
+    },
+    {
+      "bytes": 583,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process.json",
+      "sha256": "349a512549e0a349f4a9dd4a11f0764e3b0e9bdd0e1c41b36dc112f8f99f9414"
+    },
+    {
+      "bytes": 1828,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process.svg",
+      "sha256": "6f678ece7553d6746d8e1aea70967ca7ab23abd6b7a4ac48e7b4e61924de0ce2"
+    },
+    {
+      "bytes": 321,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid-boundary.checks.json",
+      "sha256": "a90411420c9de118cee5a46a88ab9820e6036947aab226418f0e31f06de7be3f"
+    },
+    {
+      "bytes": 524,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid-boundary.json",
+      "sha256": "e30dbf0d8b5619fb5b7279ecf1a41c70e4f38e19bea6f018ac58e4fe1913a8f2"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid-boundary.svg",
+      "sha256": "dcf6983342863666b500d65ad4c6f13389a14506db6d542ec400d5d79541054b"
+    },
+    {
+      "bytes": 321,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid.checks.json",
+      "sha256": "a90411420c9de118cee5a46a88ab9820e6036947aab226418f0e31f06de7be3f"
+    },
+    {
+      "bytes": 460,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid.json",
+      "sha256": "7f497b11b5875a8baa7d1eb10781e193ab761783679c1b0ce4866b3518639df0"
+    },
+    {
+      "bytes": 1200,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid.svg",
+      "sha256": "3e48c157a0c2c787e9938f73548738e8c69a6b73cd2bc7814796d0653789fbe4"
+    },
+    {
+      "bytes": 146,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant-boundary.checks.json",
+      "sha256": "3e1acea01476a68868ecbe5430f55c6232bf29cd65e0277ec45e2663d6bd13f6"
+    },
+    {
+      "bytes": 553,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant-boundary.json",
+      "sha256": "c29fea3389175f14b0ef7ff6c1f622e081db9012cee28a1b476a7679e0d1d6b9"
+    },
+    {
+      "bytes": 1219,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant-boundary.svg",
+      "sha256": "75861528bddcacf9d28680bab12f6713f86722f6ac936d355d44303177c605c0"
+    },
+    {
+      "bytes": 146,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant.checks.json",
+      "sha256": "c651580205bc71e604ca5cf533ff9e445ae27adba063d2551d0a8723c3394372"
+    },
+    {
+      "bytes": 544,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant.json",
+      "sha256": "8c59215e27555e99d9e6cea1c1d432c6425eb52b32a33d1a0191b7ee6d95a076"
+    },
+    {
+      "bytes": 1183,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant.svg",
+      "sha256": "304a22e92a76ccccc0b19f61b1d91a615351bbcdbd60c074251f90d85841b524"
+    },
+    {
+      "bytes": 108,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar-boundary.checks.json",
+      "sha256": "3fc18172c588910d3ffbb15865aa65b2a6357b93224ca25eb246bc67f6dfafa2"
+    },
+    {
+      "bytes": 536,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar-boundary.json",
+      "sha256": "094d31b7bba0fab736ffd3e3a13dc815b2684e8a7b13eec5e195348e0b9b6283"
+    },
+    {
+      "bytes": 1350,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar-boundary.svg",
+      "sha256": "302c1d742fd2772a71fb0bd1a7245b78f8804c7dcfdc6041efba8ebc4eb98d41"
+    },
+    {
+      "bytes": 107,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar.checks.json",
+      "sha256": "f58f2e8a3d1f1162e30aa9aa27a5c263a9ae42a68607d112e65f4ded4f667fea"
+    },
+    {
+      "bytes": 527,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar.json",
+      "sha256": "dc909043b8a9fa544d021076530ea7183c12bcadcf11086c7d2981f4d9d5a3dd"
+    },
+    {
+      "bytes": 1313,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar.svg",
+      "sha256": "1220a569966132848c2586fc6bcae29a41982eeb6be59676019d315820577fef"
+    },
+    {
+      "bytes": 224,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey-boundary.checks.json",
+      "sha256": "747a57f5550b3885e064a061ec9fa9487c931b8cf999504870aef198369f2920"
+    },
+    {
+      "bytes": 557,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey-boundary.json",
+      "sha256": "5c7e2932801ac82e30e66eb6716b9674b8257f6ebdf54b8fed67ded2a21bd94e"
+    },
+    {
+      "bytes": 1860,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey-boundary.svg",
+      "sha256": "b5e915b98c8afbdbd49fe8f22d071abd862dc19651476067d0d989a7c501524c"
+    },
+    {
+      "bytes": 225,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey.checks.json",
+      "sha256": "ac89b3f983d8e6affad0545f47daf5dc924e66a2e380e347075bc04183269092"
+    },
+    {
+      "bytes": 548,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey.json",
+      "sha256": "cd7b67ed061ea0fc7a4674684f2d1422460924c69ac5da01e65d8582e14f40c9"
+    },
+    {
+      "bytes": 1952,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey.svg",
+      "sha256": "92371dc46312182929f14f9ddf9a6fa965741f5b1d56d507991a205c39ec245d"
+    },
+    {
+      "bytes": 148,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter-boundary.checks.json",
+      "sha256": "148462b8ec594ebb915706d148e3afecdd1fde887b74e92b865ca3c9e7d8cb3f"
+    },
+    {
+      "bytes": 570,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter-boundary.json",
+      "sha256": "5bbd1bc542d3b68b698a49fa954feb3571d6587ab00d1ff92e85ebbf02c61d5c"
+    },
+    {
+      "bytes": 1308,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter-boundary.svg",
+      "sha256": "efea70827b37598433dec8b413e1e50390ea3999d04d1bd45822df17ce5d8d64"
+    },
+    {
+      "bytes": 148,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter.checks.json",
+      "sha256": "476143a1c7ef8619c8582eabfd206bd222c7aadeef39668e622cee582b1e04ee"
+    },
+    {
+      "bytes": 562,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter.json",
+      "sha256": "791432947c4a70a4a4387bbd105b19f6baa53b1a8bf9b42cdbad838b22327054"
+    },
+    {
+      "bytes": 1273,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter.svg",
+      "sha256": "b88e90ab6350ce33d68d4c796cdff2e45f8559d434a6159a88716c39d5c54cc7"
+    },
+    {
+      "bytes": 239,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence-boundary.checks.json",
+      "sha256": "1f6409452988f807b3c0e867fde9a318fb221788d5b70c7f9800f7d24b04cb47"
+    },
+    {
+      "bytes": 642,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence-boundary.json",
+      "sha256": "f24c774add8bfd1a95936fcfb6a5ee8a4e7ed200403299381911d93bb6d83d03"
+    },
+    {
+      "bytes": 2237,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence-boundary.svg",
+      "sha256": "6bd169e077419c883434421c7f78e86341e70f32b264b5394dd8de5111a2f678"
+    },
+    {
+      "bytes": 239,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence.checks.json",
+      "sha256": "1f6409452988f807b3c0e867fde9a318fb221788d5b70c7f9800f7d24b04cb47"
+    },
+    {
+      "bytes": 647,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence.json",
+      "sha256": "540a4ff274314b6a6cef999d1011da8c2a3c4f6afd36a9ba3157c1c0d3784715"
+    },
+    {
+      "bytes": 2215,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence.svg",
+      "sha256": "3d9ddb4dfc6954ae51165911dc3d74fca64ce79d779e339f3e95404ff6e27f28"
+    },
+    {
+      "bytes": 175,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state-boundary.checks.json",
+      "sha256": "57b9a1e8babc390d54ccd84d634db69a5b601f2624bad063086598dcd3f4f8b5"
+    },
+    {
+      "bytes": 532,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state-boundary.json",
+      "sha256": "f33da3140267aae31a6295073db42afc8d4be15612726edb53f9e0b78c9ae70c"
+    },
+    {
+      "bytes": 1610,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state-boundary.svg",
+      "sha256": "041d7c5c7a57e14dd0126d5f65ab1fe4450e5fac44f91a955b7a943d3fa00ffe"
+    },
+    {
+      "bytes": 88,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state.checks.json",
+      "sha256": "ced6ce687f650d44b8474d0ead494ab96aab6758c7d7b71b27c49f8c5fcf15f8"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state.json",
+      "sha256": "ce098d3753f7d9cc221abdff761b0e71f7ae7bfc8a0bfb576218b4cec1628d47"
+    },
+    {
+      "bytes": 1395,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state.svg",
+      "sha256": "5325d8c5564e11d9bfc5dfa1f1a5f0016bf2b091a4e47036dd273489d653efb5"
+    },
+    {
+      "bytes": 162,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map-boundary.checks.json",
+      "sha256": "1c449e0713881ab1287f39bc4bce55d67c615b644f7099e0b0b527f672dc05dd"
+    },
+    {
+      "bytes": 607,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map-boundary.json",
+      "sha256": "2b057e47f015d4706cd4ef26596c512f3e6e213bb15a975f50d5ebe3bd320257"
+    },
+    {
+      "bytes": 1776,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map-boundary.svg",
+      "sha256": "6011f5eac3c8d79a7a3a672eff500fc37efd46bf65cb78785c7241d6282d4d6c"
+    },
+    {
+      "bytes": 162,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map.checks.json",
+      "sha256": "1c449e0713881ab1287f39bc4bce55d67c615b644f7099e0b0b527f672dc05dd"
+    },
+    {
+      "bytes": 598,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map.json",
+      "sha256": "92f49632ee79dfbb9ef3673022dfcf0e74dbecc4fcb8368a0d29695e9edb880f"
+    },
+    {
+      "bytes": 1740,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map.svg",
+      "sha256": "f9d19e31dde37dc20912658731f24b95f03d7afb233a222afafe7513bc03b111"
+    },
+    {
+      "bytes": 238,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane-boundary.checks.json",
+      "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5"
+    },
+    {
+      "bytes": 622,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane-boundary.json",
+      "sha256": "6ccdff0527e909d07298d84129773e991590a0038d001b9bee9ed5e94bf0be35"
+    },
+    {
+      "bytes": 2060,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane-boundary.svg",
+      "sha256": "fdf6126193d370db84296b6a9c5b561ceceeaca8aac7a4e8d19a2a18cf766ae1"
+    },
+    {
+      "bytes": 238,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane.checks.json",
+      "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5"
+    },
+    {
+      "bytes": 572,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane.json",
+      "sha256": "2660208f81e3db2f462563a79429a6f18fdaba9a7b6438ab086d26e72ea8cc9c"
+    },
+    {
+      "bytes": 1832,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane.svg",
+      "sha256": "587b4f835daf7ed699bec12fba60ce511d5f371cccf94c7872ceeeb4f0ed89af"
+    },
+    {
+      "bytes": 148,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline-boundary.checks.json",
+      "sha256": "a6db4e563762ac6045d6d8621cf36bf79c98d0bccba3590939bd68ed4213a972"
+    },
+    {
+      "bytes": 588,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline-boundary.json",
+      "sha256": "e76d308b5db15e299b87ddb4fd2d74d21ea2e4ab94e74b3038d3144815a1a09f"
+    },
+    {
+      "bytes": 1402,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline-boundary.svg",
+      "sha256": "b74be68b51a173928ecee4ffcd66f9f3437e27047bb587f6b3f0a77de518d5b8"
+    },
+    {
+      "bytes": 148,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline.checks.json",
+      "sha256": "ab2a5d2697812dac59ff9f4611f6168967faa4b52e992ca9e17812f23c8714ae"
+    },
+    {
+      "bytes": 579,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline.json",
+      "sha256": "f54b0ee634f790013122f1b512fe3144899772f3d85d43ed0351ae64a4c13399"
+    },
+    {
+      "bytes": 1366,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline.svg",
+      "sha256": "f172bbf7825b3034cfdde50358f7c391ee875bd280aaa9e998ddfefaa0c73f5b"
+    },
+    {
+      "bytes": 177,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree-boundary.checks.json",
+      "sha256": "532401f52e098a0faadedb89610b45457db20ddbc99b1fd1eb1b497c6ac507f1"
+    },
+    {
+      "bytes": 507,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree-boundary.json",
+      "sha256": "aa029a666a7bba0dc8e8d0795ce3e08d3c1e274ef9bf54fc8239a71e03cad0c1"
+    },
+    {
+      "bytes": 1530,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree-boundary.svg",
+      "sha256": "e453ab2bb7dd81d4cc911749132751dfdfe9c1500155ccaebc06d9313165f2bc"
+    },
+    {
+      "bytes": 177,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree.checks.json",
+      "sha256": "532401f52e098a0faadedb89610b45457db20ddbc99b1fd1eb1b497c6ac507f1"
+    },
+    {
+      "bytes": 445,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree.json",
+      "sha256": "6e87d2351bba47bf8c0098bc461f1ca5d1ce32e7fda4555bdf4fecfd05853826"
+    },
+    {
+      "bytes": 1405,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree.svg",
+      "sha256": "8bb489783f797a2fe02abff1c133e530d9346c16a52eabda74dfdedb9d801fbe"
+    },
+    {
+      "bytes": 142,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap-boundary.checks.json",
+      "sha256": "8d42371fb5cccb92b96cfed8a907036245012e514c21cdae9298de4da1a31891"
+    },
+    {
+      "bytes": 448,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap-boundary.json",
+      "sha256": "53e28f6b7c458aa1a64c84bf548a3d5ebff008e9cda11da40ca836665e92848a"
+    },
+    {
+      "bytes": 964,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap-boundary.svg",
+      "sha256": "0886ee9b42946fc4a0c7d4a823cc30ec2333313c89c47564a4082fb9b2705665"
+    },
+    {
+      "bytes": 142,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap.checks.json",
+      "sha256": "9ae5da602e76e8fb49a8bdc6d7f2b3a8f2d679f8fd5526908f8b2e3fe972b504"
+    },
+    {
+      "bytes": 422,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap.json",
+      "sha256": "dfdb4317e0ff929cc93b98bd32643a5acd6c743ac3cf9cc0a06dd1a450e43fbe"
+    },
+    {
+      "bytes": 1021,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap.svg",
+      "sha256": "f90bece44fef76f794acf1abe453adae4b100e66df480b8bfe80f076d36ed835"
+    },
+    {
+      "bytes": 194,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class-boundary.checks.json",
+      "sha256": "d3e3026cb91cbe991eb848ed87fc3d772da9f1e9e5ea272e3edfd29b375cff4a"
+    },
+    {
+      "bytes": 572,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class-boundary.json",
+      "sha256": "9850d181b411ed205a81252029e9d1544c20b6aa72878c366e5c8dff1df18454"
+    },
+    {
+      "bytes": 1726,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class-boundary.svg",
+      "sha256": "35812b31c865189d24a18153a644810f7816d2571cbde2f3f7ba4403533f3d7f"
+    },
+    {
+      "bytes": 194,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class.checks.json",
+      "sha256": "d3e3026cb91cbe991eb848ed87fc3d772da9f1e9e5ea272e3edfd29b375cff4a"
+    },
+    {
+      "bytes": 542,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class.json",
+      "sha256": "f2c049553bc13d6643fad0d6d67a14e16db87d454807e858d4eb918f79e1843c"
+    },
+    {
+      "bytes": 1633,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class.svg",
+      "sha256": "985fc9e1ba97a49af3db8e1e85aa12c3e92699ed951b9f04f3a95bac550c3362"
+    },
+    {
+      "bytes": 139,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn-boundary.checks.json",
+      "sha256": "b8fb9c2ca47444c66e90fd7613a10479578e4c204c0c4535c403d562763dfbda"
+    },
+    {
+      "bytes": 553,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn-boundary.json",
+      "sha256": "cff690d5689aef24cfb656ce2b8545898fd35748812a96f321cee1d4ff6a9660"
+    },
+    {
+      "bytes": 1327,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn-boundary.svg",
+      "sha256": "1fee32efc9d0aa3a6a6f863d352c72bf450de013305c730a9e0e7726d427b834"
+    },
+    {
+      "bytes": 139,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn.checks.json",
+      "sha256": "b04a250dcbdc4f704a2db438b507315b7a58348366e25a9891b9bd02fafa40dc"
+    },
+    {
+      "bytes": 537,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn.json",
+      "sha256": "df29348229af444849c2431bea68bda54b08cd03a2b1df15de48059054cbeee0"
+    },
+    {
+      "bytes": 1284,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn.svg",
+      "sha256": "c7239fb2e32008ab430fd6239334780500a742067bd44cea2a60dca77674c44b"
+    },
+    {
+      "bytes": 146,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley-boundary.checks.json",
+      "sha256": "3e1acea01476a68868ecbe5430f55c6232bf29cd65e0277ec45e2663d6bd13f6"
+    },
+    {
+      "bytes": 587,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley-boundary.json",
+      "sha256": "5313afc77328f89aa2963f98baea5af2386fb0d6baeeffc8d44d1f0df45ae7a6"
+    },
+    {
+      "bytes": 1508,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley-boundary.svg",
+      "sha256": "ab3446b6a3ed894c3a44f187100af4e645bdaa3886c2bcbe459a5c2f1028225b"
+    },
+    {
+      "bytes": 146,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley.checks.json",
+      "sha256": "c651580205bc71e604ca5cf533ff9e445ae27adba063d2551d0a8723c3394372"
+    },
+    {
+      "bytes": 578,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley.json",
+      "sha256": "08f9223ce7d3d97b56f803bed968bc97b7037612fcebfbce36986c9a74b090d6"
+    },
+    {
+      "bytes": 1472,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley.svg",
+      "sha256": "452d316723f8e739eb365d978620f17bb43a0bd4cfa8e2aad48f7f4b953084d5"
+    },
+    {
+      "bytes": 228,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall-boundary.checks.json",
+      "sha256": "00c87ce2e0044f66c20700dde8a5c603ae3df0b8d350d143afa4d63647abcd41"
+    },
+    {
+      "bytes": 482,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall-boundary.json",
+      "sha256": "aa6b20be77ad579eb92afbeba7031859c86b43da45332a972bcb815fc9cbe127"
+    },
+    {
+      "bytes": 1410,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall-boundary.svg",
+      "sha256": "3e48662c06458bb9e5bc35875f7da9d7a879d0cac35bfb09e8d9a5075b70e2e3"
+    },
+    {
+      "bytes": 227,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall.checks.json",
+      "sha256": "c82249f39aa6e5dde19fb1b74382820429b88620a67597b648c34484e1dc33fc"
+    },
+    {
+      "bytes": 470,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall.json",
+      "sha256": "482f084f5b1db88e8fff095c9e56666632a1ee6cb56f3b374dbe1ce0ca687a60"
+    },
+    {
+      "bytes": 1369,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall.svg",
+      "sha256": "e6d8bbeee4d1c402afbe4ba6d3de518b0bfa82199497551d734f3082cbb7484b"
+    },
+    {
+      "bytes": 848,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/orientation-table.md",
+      "sha256": "d9295086539bdfffd9edc6f08121ab58a8a21c2038aad093d3f8a43d0542f18b"
+    },
+    {
+      "bytes": 439,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/orientation.json",
+      "sha256": "1f5d27f59f420532bab4bf173f68aabf6792f970035dbd8e8fb05ef8b9f93f75"
+    },
+    {
+      "bytes": 355,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/orientation.md",
+      "sha256": "1e4b0ca518d1ba77ac898bf67e6bfe51f99bf27b2d831b5ddc5d353b24f33648"
+    },
+    {
+      "bytes": 1389,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/fixtures/visuals/orientation.svg",
+      "sha256": "1730f842afe47feddc51ac1d375b9f4b98754f858e21f0a1f7889d92c7e29fc8"
     },
     {
       "bytes": 1400,
       "mode": 436,
       "path": "rust/kami-ko/tests/links.rs",
       "sha256": "1e44ab6634dd77254d19c16dba386ac7846039b4f3ca977fa908960c45637cc1"
+    },
+    {
+      "bytes": 2821,
+      "mode": 436,
+      "path": "rust/kami-ko/tests/packages.rs",
+      "sha256": "1285241277aeb4ac49be4c2dc741b804d546214f15810261432764bded49f7c2"
     },
     {
       "bytes": 5363,
@@ -578,10 +2648,16 @@
       "sha256": "3ab3f615cdf27c37ed4f154fe52328f6798709e10cd1cad6e2cf1064a7f57b67"
     },
     {
-      "bytes": 3362,
+      "bytes": 8866,
+      "mode": 420,
+      "path": "rust/kami-ko/tests/visual_types.rs",
+      "sha256": "8ed53449d74de9173bac65d12c788636ece7d7313c0e833498fab68c1d7cb292"
+    },
+    {
+      "bytes": 3709,
       "mode": 420,
       "path": "scripts/browser_check.mjs",
-      "sha256": "97144735218859ebdf2bb3781474ec9dd8c6f9f1a67883362932208391403c31"
+      "sha256": "4317a5d6310e37241fd21cbdefc996e8e7baa50d0710f497e9d7b1d2f0c8ed4f"
     },
     {
       "bytes": 24637,
@@ -602,10 +2678,10 @@
       "sha256": "ee987ed8ba6e1adaac3227f1d54cdbba16b8c5b1c5c7d4ab583eda39eea23b87"
     },
     {
-      "bytes": 17021,
+      "bytes": 25021,
       "mode": 420,
       "path": "scripts/library_adapter.py",
-      "sha256": "735677699f940120cfadc1a983131d290033e972fb2cb8beec0f7d0acfab3f42"
+      "sha256": "5abdc1a576d687a3514c8bc5d710f264ec663f9f0bcfb7ccf87144638af78be6"
     },
     {
       "bytes": 26032,
@@ -680,16 +2756,17 @@
       "sha256": "e5ec2e1f98b9874c3780d4f172f000304b1e66bf3b61f0a36e71b852165d3735"
     },
     {
-      "bytes": 805,
+      "bytes": 138531,
       "mode": 420,
       "path": "source-manifest.json",
-      "sha256": "37fc34895fae7d844d915b1ad58d18a3b99a1ae0b13deb39cee719ee0c58348f"
+      "sha256": "0912844e8b3eb79b554a0b87209cf3c28cf198eed9b2403c8863467f5d8380d4"
     }
   ],
   "inventory_excludes": [
     "PACKAGE_MANIFEST.json",
     ".git",
     "target",
+    "Generation_docs",
     "runtime/.venv",
     "runtime/node",
     "runtime/node_modules",
@@ -702,5 +2779,5 @@
   ],
   "manifest_version": "1.0.0",
   "package": "kami-ko",
-  "version": "1.15.0-ko.2"
+  "version": "1.15.0-ko.3"
 }

@@ -1,4 +1,5 @@
 /target/
+/Generation_docs/
 /runtime/.venv/
 /runtime/node/
 /runtime/node_modules/

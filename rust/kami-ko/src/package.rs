@@ -1,169 +1,111 @@
 use crate::Result;
-use serde::{Deserialize, Serialize};
+use chrono::{DateTime, FixedOffset, Utc};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::OnceLock,
 };
 
-static ROOT: OnceLock<PathBuf> = OnceLock::new();
-pub fn set_root(path: PathBuf) -> Result<()> {
-    ROOT.set(path)
-        .map_err(|_| "root가 이미 지정되었습니다".into())
-}
-fn valid(path: &Path) -> bool {
-    path.join("SKILL.md").is_file()
-        && path.join("runtime/pyproject.toml").is_file()
-        && path.join("rust/kami-ko/Cargo.toml").is_file()
-}
-fn canonical(path: &Path) -> Result<PathBuf> {
-    let resolved = fs::canonicalize(path)?;
-    #[cfg(windows)]
-    {
-        // Native tools and file URLs need ordinary drive/UNC paths, not \\?\ prefixes.
-        let text = resolved.to_str().ok_or("패키지 경로 인코딩 오류")?;
-        if let Some(tail) = text.strip_prefix(r"\\?\UNC\") {
-            return Ok(PathBuf::from(format!(r"\\{tail}")));
-        }
-        if let Some(tail) = text.strip_prefix(r"\\?\") {
-            return Ok(PathBuf::from(tail));
-        }
-    }
-    Ok(resolved)
-}
-pub fn root() -> Result<PathBuf> {
-    if let Some(path) = ROOT
-        .get()
-        .cloned()
-        .or_else(|| std::env::var_os("KAMI_KO_ROOT").map(PathBuf::from))
-    {
-        if !valid(&path) {
-            return Err(
-                format!("유효한 kami-ko 패키지 root가 아닙니다: {}", path.display()).into(),
-            );
-        }
-        return canonical(&path);
-    }
-    let executable = std::env::current_exe()?;
-    for ancestor in executable.ancestors().skip(1) {
-        if valid(ancestor) {
-            return canonical(ancestor);
-        }
-    }
-    Err("패키지 root를 찾지 못했습니다. --root PACKAGE 또는 KAMI_KO_ROOT를 지정하세요.".into())
+fn config(ctx: &crate::Context) -> Result<Value> {
+    Ok(serde_yaml_ng::from_str(&fs::read_to_string(
+        ctx.skill.join("config/package-naming.yaml"),
+    )?)?)
 }
 
-// Only these exact generated locations are excluded. Unknown files remain detectable.
-const EXCLUDES: &[&str] = &[
-    "PACKAGE_MANIFEST.json",
-    ".git",
-    "target",
-    "runtime/.venv",
-    "runtime/node",
-    "runtime/node_modules",
-    "runtime/browser-cache",
-    "runtime/cache",
-    "runtime/uv-cache",
-    "runtime/npm-cache",
-    "runtime/downloads",
-    "runtime/python",
-];
-fn excluded(path: &str) -> bool {
-    EXCLUDES
-        .iter()
-        .any(|x| path == *x || path.starts_with(&format!("{x}/")))
+fn subject(subject: &str) -> Result<String> {
+    let normalized: String = subject
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '_',
+            c if c.is_control() => '_',
+            c => c,
+        })
+        .collect();
+    if normalized.trim().is_empty() || normalized == "." || normalized == ".." {
+        return Err("subject는 비어 있거나 . 또는 ..일 수 없습니다".into());
+    }
+    Ok(normalized)
 }
-#[derive(Debug, Serialize, Deserialize, PartialEq)]
-struct Entry {
-    path: String,
-    bytes: u64,
-    mode: u32,
-    sha256: String,
+
+fn kst(at: Option<&str>) -> Result<DateTime<FixedOffset>> {
+    let offset = FixedOffset::east_opt(9 * 3600).ok_or("KST offset 없음")?;
+    match at {
+        Some(value) => Ok(DateTime::parse_from_rfc3339(value)?.with_timezone(&offset)),
+        None => Ok(Utc::now().with_timezone(&offset)),
+    }
 }
-fn collect(root: &Path, dir: &Path, entries: &mut Vec<Entry>) -> Result<()> {
-    for item in fs::read_dir(dir)? {
-        let item = item?;
-        let path = item.path();
-        let relative = path
-            .strip_prefix(root)?
-            .to_str()
-            .ok_or("UTF-8 경로가 아닙니다")?
-            .replace('\\', "/");
-        if excluded(&relative) {
-            continue;
-        }
-        let meta = fs::symlink_metadata(&path)?;
-        if meta.file_type().is_symlink() {
-            return Err(format!("배포 파일에 심볼릭 링크가 있습니다: {relative}").into());
-        }
-        if meta.is_dir() {
-            collect(root, &path, entries)?;
-        } else if meta.is_file() {
-            #[cfg(unix)]
-            let mode = {
-                use std::os::unix::fs::PermissionsExt;
-                meta.permissions().mode() & 0o777
-            };
-            #[cfg(windows)]
-            let mode = 0o644;
-            entries.push(Entry {
-                path: relative,
-                bytes: meta.len(),
-                mode,
-                sha256: format!("{:x}", Sha256::digest(fs::read(path)?)),
-            });
-        } else {
-            return Err("일반 파일이 아닌 배포 항목".into());
-        }
+
+pub fn resolve(ctx: &crate::Context, original: &str, at: Option<&str>) -> Result<Value> {
+    let config = config(ctx)?;
+    let skill = config["skill"].as_str().ok_or("package skill 누락")?;
+    let output_root = config["output_root"]
+        .as_str()
+        .ok_or("package output_root 누락")?;
+    let normalized = subject(original)?;
+    let timestamp = kst(at)?;
+    let hour = timestamp.format("%y%m%d%H").to_string();
+    let base_name = format!("{skill}_{hour}_{normalized}");
+    // 독립 설치 위치와 사용자의 작업공간을 구별한다.
+    let root = std::env::current_dir()?.join(output_root);
+    let base_path = root.join(&base_name);
+    let collision_expanded = base_path.exists();
+    let folder_name = if collision_expanded {
+        format!(
+            "{skill}_{}_{normalized}",
+            timestamp.format("%y%m%d%H_%M_%S")
+        )
+    } else {
+        base_name
+    };
+    let path = root.join(&folder_name);
+    if collision_expanded && path.exists() {
+        return Err("같은 초에 이미 존재하는 산출물 패키지입니다".into());
     }
-    Ok(())
+    Ok(json!({
+        "original_subject": original,
+        "normalized_subject": normalized,
+        "kst_timestamp": timestamp.to_rfc3339(),
+        "collision_expanded": collision_expanded,
+        "folder_name": folder_name,
+        "package_path": path,
+    }))
 }
-pub fn manifest(write: bool) -> Result<Value> {
-    let root = root()?;
-    let mut entries = Vec::new();
-    collect(&root, &root, &mut entries)?;
-    entries.sort_by(|a, b| a.path.cmp(&b.path));
-    let target = root.join("PACKAGE_MANIFEST.json");
-    if write {
-        let value = json!({"manifest_version":"1.0.0","package":"kami-ko","version":"1.15.0-ko.2",
-            "inventory_excludes":EXCLUDES,"file_count":entries.len(),"files":entries});
-        fs::write(target, serde_json::to_string_pretty(&value)? + "\n")?;
-        return Ok(json!({"written":true,"file_count":entries.len()}));
-    }
-    let value: Value = serde_json::from_slice(&fs::read(target)?)?;
-    let mut expected: Vec<Entry> = serde_json::from_value(value["files"].clone())?;
-    if value["manifest_version"] != "1.0.0"
-        || value["package"] != "kami-ko"
-        || value["version"] != "1.15.0-ko.2"
-        || value["file_count"].as_u64() != Some(expected.len() as u64)
-        || value["inventory_excludes"] != json!(EXCLUDES)
-    {
-        return Err("manifest 헤더 불일치".into());
-    }
-    // Windows does not preserve POSIX mode bits. Hash, bytes and full set still match.
-    if cfg!(windows) {
-        for item in &mut expected {
-            item.mode = 0o644;
-        }
-    }
-    if entries != expected {
-        return Err("배포 파일 집합·크기·mode·SHA-256 불일치".into());
-    }
-    Ok(
-        json!({"verified":true,"file_count":entries.len(),"posix_modes_checked":cfg!(unix),"signature":false}),
-    )
+
+pub fn create(ctx: &crate::Context, original: &str, at: Option<&str>) -> Result<(PathBuf, Value)> {
+    let record = resolve(ctx, original, at)?;
+    let path = PathBuf::from(record["package_path"].as_str().ok_or("package path 누락")?);
+    fs::create_dir_all(path.parent().ok_or("package parent 없음")?)?;
+    fs::create_dir(&path)?;
+    fs::write(
+        path.join("package-run.json"),
+        serde_json::to_string_pretty(&record)?,
+    )?;
+    Ok((path, record))
+}
+
+pub fn source_subject(source: &Path) -> Result<String> {
+    source
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .map(str::to_owned)
+        .ok_or_else(|| "입력 파일명에서 subject를 만들 수 없습니다".into())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::subject;
     #[test]
-    fn excludes_only_generated_subtrees() {
-        assert!(excluded("runtime/.venv/bin/python"));
-        assert!(!excluded("runtime/uv.lock"));
-        assert!(!excluded("references/cache.md"));
-        assert!(!excluded("runtime/.venv-backdoor"));
+    fn preserves_korean_and_spaces() {
+        assert_eq!(subject("원본 한글 제목").unwrap(), "원본 한글 제목");
+    }
+    #[test]
+    fn replaces_only_path_forbidden_characters() {
+        assert_eq!(subject("가/나:다").unwrap(), "가_나_다");
+    }
+    #[test]
+    fn rejects_empty_and_dot_subjects() {
+        for value in ["", "   ", ".", ".."] {
+            assert!(subject(value).is_err());
+        }
     }
 }

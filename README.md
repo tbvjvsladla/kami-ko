@@ -2,7 +2,7 @@
 
 > **한국어·영어 자료를 Pretendard 기반 보고서와 발표자료로 정리하고, HTML·PDF·Office 파일로 전달하는 문서 제작 스킬입니다.**
 >
-> 배포 버전 **1.15.0-ko.2** · Codex / Claude Code / Hermes용 전체 폴더 패키지
+> 배포 버전 **1.15.0-ko.3** · Codex / Claude Code / Hermes용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -116,6 +116,18 @@ cp -R examples/slides /사용자/출력/첫발표
 
 Windows에서는 `& .\target\release\kami-ko.exe`와 실제 Windows 경로로 같은 하위 명령을 호출합니다. 자세한 [슬라이드 입력 계약](references/slides.md)을 참고하세요.
 
+### 표와 도식, 가로 페이지, 새 패키지
+
+관계와 수량에 맞춰 40종 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)에서 선택·보존·검수 기준을 확인합니다.
+
+사용자 작업공간에서 설치된 실행기를 호출하면 `report-package`가 새 `Generation_docs/kami-ko_YYMMDDHH_원본제목` 폴더를 만듭니다. 출력 위치는 호출한 작업 디렉터리이며 설치 폴더에 고정되지 않습니다. `package-path`로 생성 없이 이름을 확인하고, `--at`으로 KST 명명을 재현할 수 있습니다.
+
+```bash
+# 사용자 작업공간에서 실제 설치 위치로 바꿔 호출
+/설치된/kami-ko/target/release/kami-ko package-path "원본 한글 제목" --at 2026-10-01T14:00:00+09:00
+/설치된/kami-ko/target/release/kami-ko report-package 원고.md
+```
+
 ### 3. 변환 성공과 읽을 수 있는 결과를 구분합니다
 
 `inspect`는 PDF 전 페이지 이미지, DOCX 표·폰트, PPTX 본문·노트·16:9 구조를 확인합니다. `browser-check`는 1400px·800px 화면에서 글꼴·이미지·표·노트를 검사합니다. 에이전트는 생성된 이미지를 직접 보고 넘침과 작은 그림도 확인해야 합니다.
@@ -124,7 +136,7 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 
 ### 직접 만든 공개 예제
 
-합성 원고와 번들 차트 데모로 이번 배포본에서 생성한 결과입니다. 실제 업무 성과나 금융 시세가 아닙니다.
+합성 원고와 번들 차트 데모로 이전 배포본 `1.15.0-ko.2`에서 생성한 공개 결과입니다. `1.15.0-ko.3`에서도 같은 원고를 새 출력 폴더에서 다시 생성하고 대조했습니다. 실제 업무 성과나 금융 시세가 아닙니다.
 
 - [보고서 원고](examples/report.md) · [보고서 PDF](examples/results/report/report.pdf) · [보고서 DOCX](examples/results/report/report.docx) · [보고서 HTML](examples/results/report/report.html)
 - [발표 원고](examples/slides/source.md) · [발표 PDF](examples/results/slides/slides.pdf) · [발표 PPTX](examples/results/slides/slides.pptx) · [발표 HTML](examples/results/slides/slides.html)
@@ -134,7 +146,7 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. 이번 패키지는 기존 kami-ko `1.15.0-ko.1`을 독립 배포 형태로 정리한 `1.15.0-ko.2`입니다.
+kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. 이번 패키지 `1.15.0-ko.3`은 최신 프로젝트 kami-ko `1.15.0-ko.2`의 40종 SVG 시각화, A4 가로 페이지와 산출물 패키지 명명을 기존 독립 배포판에 반영한 버전입니다.
 
 | 항목 | Kami에서 이어받은 것 | kami-ko에서 변경한 것 |
 |---|---|---|
@@ -151,12 +163,12 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 ## 검증과 한계 — 확인한 범위만 말합니다
 
-검사 일자와 상세 결과는 [배포 검증 기록](references/verification.md)에 있습니다. Windows·Linux·WSL용 코드와 설치 안내를 제공하는 것과 모든 조합의 실증 성공은 다릅니다.
+이번 업데이트의 검사 일자와 상세 결과는 [1.15.0-ko.3 검증 기록](references/검증_26100115_배포업데이트.md)에 있습니다. [이전 배포 검증 기록](references/verification.md)은 2026-09-10의 `1.15.0-ko.2` 결과입니다. Windows·Linux·WSL용 코드와 설치 안내를 제공하는 것과 모든 조합의 실증 성공은 다릅니다.
 
 | 구분 | 이번에 확인한 범위 |
 |---|---|
-| WSL2 / Ubuntu 24.04 x86_64 | 독립 설치·doctor·보고서/발표 세 형식 생성, 구조·브라우저 검사, 한글·공백 경로 재설치와 실행 |
-| Windows 네이티브 x64 | PowerShell 5.1 설치 스크립트 문법 검사 통과. 실제 의존성 설치·Rust 빌드·렌더는 미검증 |
+| WSL2 / Ubuntu 24.04 x86_64 | 독립 설치·doctor·회귀 61건, 40종 갤러리 양 모드 6형식, 가로/세로 페이지·표·노트·브라우저 검사, 한글·공백 경로 재설치 |
+| Windows 네이티브 x64 | 설치 스크립트는 이전 배포본과 동일. 이번 Windows 경로 접근 실패로 문법 재검사·실제 설치·렌더는 미검증 |
 | Linux 네이티브 | 설치 스크립트·공통 Linux 코드 제공. 별도 네이티브 OS 실행은 미검증 |
 | Codex / Claude Code / Hermes | 공식 검색 경로와 공통 스킬 구조 확인. 실제 사용자 프로필 설치·각 호스트 세션 호출은 미검증 |
 | Word / PowerPoint | 파일 재파싱·표·폰트·노트·슬라이드 크기 확인. 앱 실화면은 미검증 |
@@ -173,6 +185,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
 | [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
+| [의미 기반 시각화](references/visuals.md) | 40종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |
 | [유지관리](references/maintenance.md) · [출처](source-manifest.json) | 기반 버전, 선별 변경, 업데이트 경계 |
 
@@ -183,3 +196,5 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 또한 한·영 문서를 일관된 글꼴로 읽을 수 있도록 Pretendard를 공개해 주신 제작자와 기여자 여러분께 감사드립니다.
 
 Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE)과 Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르며 설치한 패키지의 고지를 유지합니다.
+
+40종 시각화 지침의 원 출처와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.

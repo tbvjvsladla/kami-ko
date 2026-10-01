@@ -1,0 +1,23 @@
+{
+  "caption": "high-level · 외부 요청과 내부 검토·저장 경계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 high-level 예제",
+      "statement": "high-level · 외부 요청과 내부 검토·저장 경계"
+    }
+  ],
+  "kind": "high-level",
+  "labels": [
+    "내부 서비스 경계",
+    "요청자",
+    "검토 API",
+    "저장소",
+    "요청",
+    "저장",
+    "공통 운영 · 작업 순서 관리"
+  ],
+  "landscape": true,
+  "reason": "수집→저장→변환→활용의 전체 단계와 공통 운영 기능을 설명한다.",
+  "svg": "high-level.svg"
+}

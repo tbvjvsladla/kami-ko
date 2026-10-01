@@ -1,0 +1,23 @@
+{
+  "caption": "kanban · 항목의 열·행 소속을 보존한 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 kanban 예제",
+      "statement": "kanban · 항목의 열·행 소속을 보존한 예제"
+    }
+  ],
+  "kind": "kanban",
+  "labels": [
+    "대기",
+    "진행",
+    "완료",
+    "A · 원고 확인",
+    "B · 검토",
+    "C · 게시",
+    "1 / WIP 2"
+  ],
+  "landscape": true,
+  "reason": "작업의 현재 상태·진행 제한·정체를 설명한다.",
+  "svg": "kanban.svg"
+}

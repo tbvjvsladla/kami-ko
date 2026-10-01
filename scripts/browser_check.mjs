@@ -42,7 +42,14 @@ try {
     await fs.mkdir(review,{recursive:true});
     await page.setViewport({width:1400,height:900});
     await page.screenshot({path:path.join(review,name+'.browser.png')});
-    result.push({file:name,views,external,errors});
+    const elements=await page.$$('.slide, figure.kami-visual');
+    const figures=[];
+    for(let index=0;index<elements.length;index++){
+      const file=name+'.item-'+String(index+1).padStart(3,'0')+'.png';
+      await elements[index].screenshot({path:path.join(review,file)});
+      figures.push({index:index+1,screenshot:file});
+    }
+    result.push({file:name,views,external,errors,figures});
     await page.close();
   }
 } finally { await browser.close(); }

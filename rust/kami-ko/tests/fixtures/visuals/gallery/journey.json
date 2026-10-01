@@ -1,0 +1,27 @@
+{
+  "caption": "journey · 항목의 열·행 소속을 보존한 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 journey 예제",
+      "statement": "journey · 항목의 열·행 소속을 보존한 예제"
+    }
+  ],
+  "kind": "journey",
+  "labels": [
+    "자료 찾기",
+    "검토하기",
+    "게시하기",
+    "행동",
+    "검색",
+    "승인 요청",
+    "공유",
+    "경험",
+    "찾기 어려움",
+    "대기 불안",
+    "완료 안도"
+  ],
+  "landscape": true,
+  "reason": "한 사용자의 단계별 행동·접점·경험을 설명한다.",
+  "svg": "journey.svg"
+}

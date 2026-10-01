@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "width",
+    "expected": 0.0,
+    "id": "a"
+  },
+  {
+    "attribute": "width",
+    "expected": 700.0,
+    "id": "b"
+  },
+  {
+    "attribute": "d",
+    "expected": "M250 60V350",
+    "id": "baseline"
+  }
+]

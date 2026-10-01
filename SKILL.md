@@ -20,13 +20,13 @@ Tw93의 Kami 1.15.0을 fork하여 두 모드로 집중한 Codex·Claude Code·He
 
 ## 실행 환경 확인
 
-이 SKILL.md가 있는 패키지 root를 확인한다. 아래는 Linux/WSL 명령이며 Windows는 `target/release/kami-ko.exe`를 PowerShell의 `&`로 호출한다. 설치와 Windows DLL 환경변수는 [설치 안내](references/installation.md)를 읽는다. 미설치 환경은 누락을 보고하고 설치 권한을 확인한다.
+이 SKILL.md가 있는 패키지 root를 확인한다. 아래는 Linux/WSL 명령이며 Windows는 `target/release/kami-ko.exe`를 PowerShell의 `&`로 호출한다. 설치와 Windows DLL 환경변수는 [설치 안내](references/installation.md)를 읽는다. 미설치 환경은 누락과 필요한 실행 권한을 보고한다. 사용자 작업공간에서 실행기의 절대경로를 호출하거나 `--root PACKAGE`를 지정할 수 있다.
 
 ```bash
 ./target/release/kami-ko doctor
 ```
 
-실행기는 `runtime/.venv`, 패키지 Node·npm 라이브러리·브라우저를 사용한다. 누락·버전·경로 문제는 [실행·검수 지침](references/production.md)을 따른다. 캐시나 패키지를 구 프로젝트에서 임시로 빌려와 성공으로 표시하지 않는다.
+실행기는 `runtime/.venv`, 패키지 Node·npm 라이브러리·브라우저를 사용한다. 누락·버전·경로 문제는 [실행·검수 지침](references/production.md)을 따른다. 다른 프로젝트의 설치 환경을 빌려 성공으로 표시하지 않는다.
 
 ## 자료에서 문서까지
 
@@ -34,29 +34,36 @@ Tw93의 Kami 1.15.0을 fork하여 두 모드로 집중한 Codex·Claude Code·He
 2. **자료 확인:** 최신 [작성 지침](references/writing.md)에 따라 주장·근거·출처·실제 자산을 정리한다. 미완성 PPTX는 아래 추출 명령으로 텍스트·표·노트·그림을 읽고 자료로 활용한다. 외부 사실을 추가할 때는 출처를 확인한다. 단순 조판을 위해 원고의 논지나 수치를 임의로 새로 쓰지 않는다.
 3. **구조화:** 장문은 표지·목차·요약·장별 논지/근거/결론을, 슬라이드는 제목만 읽어도 논지가 이어지는 구성을 만든다. 최신 `references/schemas/long-doc.json` 또는 `slides.json`의 내용 계약을 참고하고 `content.json`에 핵심 구조·보존할 사실을 기록한다. 긴 완성 원고는 그 목차와 본문 구조를 존중한다. 내용 계약을 별도 사용자 제출물로 요구하지 않는다.
 4. **조판:** [디자인 지침](references/design.md)과 선택 모드 지침을 적용한다. 장문은 [long-doc](references/long-doc.md), 슬라이드는 [slides](references/slides.md)를 읽는다. 표 처리·콘텐츠 작성은 최신 Kami를 기준으로 한다.
-5. **시각자료:** Mermaid 원문이나 LaTeX가 있으면 [수식·다이어그램](references/diagrams.md)을 읽고 실제 그림으로 변환한다. 데이터에는 적합한 차트를 사용한다. Radar와 candlestick을 지원한다. 미지원 문법·잘못된 수식·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
+5. **시각자료:** 장문·슬라이드 모두 [의미 기반 시각화](references/visuals.md)를 적용한다. **표현은 재구성하도록 허용한다.** 원문·표·Mermaid·서술의 의미에 맞춰 40종 중 적절한 유형을 자율 선택하고 Kami 스타일 SVG를 작성한다. 사실·수치·조건·관계는 문서 전체에서 보존한다. flowchart·radar·bar 등 중복 유형도 이 경로로 통합한다. LaTeX와 비중복 candlestick은 [수식·보완 차트](references/diagrams.md)를 따른다. 오류·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
 6. **렌더·검수:** 모드별 세 형식을 같은 확정 내용에서 만든다. [실행·검수 지침](references/production.md)에 따라 구조 검사와 실제 화면을 함께 확인한다. 실패를 수정한 뒤 영향받는 결과를 재검증한다.
 
 ## 자주 쓰는 명령
 
 ```bash
 # 장문: 확정한 Markdown에서 HTML·PDF·DOCX를 함께 생성
-./target/release/kami-ko report 원고.md /사용자/출력/새보고서
+./target/release/kami-ko report 원고.md Generation_docs/새보고서
+
+# 결정론 패키지: 원본 파일명(또는 명시 subject)으로 새 Generation_docs 패키지를 만들고 렌더
+./target/release/kami-ko report-package 원고.md
+# 생성 없이 같은 이름을 검사한다. --at은 재현 가능한 dry-run 시각이다.
+./target/release/kami-ko package-path "원본 한글 제목" --at 2026-09-12T14:30:45+09:00
 
 # IR의 장·노트를 읽은 다음, 호스트 에이전트가 deck.json을 편성한 덱 폴더를 렌더
-./target/release/kami-ko extract-slides 원고.md /사용자/출력/새덱/source-slides.json
-./target/release/kami-ko slides /사용자/출력/새덱
+./target/release/kami-ko extract-slides 원고.md Generation_docs/새덱/source-slides.json
+./target/release/kami-ko slides Generation_docs/새덱
 
 # PPTX를 새로운 문서 작성의 입력 자료로 추출
-./target/release/kami-ko import-pptx 초안.pptx /사용자/출력/입력검토
+./target/release/kami-ko import-pptx 초안.pptx Generation_docs/입력검토
 
 # 실제 파일을 파싱하고 전 페이지 검수 이미지를 생성
-./target/release/kami-ko inspect /사용자/출력/새보고서
-./target/release/kami-ko check-content /사용자/출력/새덱/content.json /사용자/출력/새덱/문서.html
+./target/release/kami-ko inspect Generation_docs/새보고서
+./target/release/kami-ko check-content Generation_docs/새덱/content.json Generation_docs/새덱/문서.html
 ```
 
 `report`는 확정 Markdown의 내용을 변환한다. 내용의 선택·구성·작성은 그 전에 호스트 에이전트가 수행한다. 자동 조판 명령 자체를 사실 검증이나 집필 품질 판정으로 설명하지 않는다. 자유 형식 자료도 호스트 에이전트가 같은 두 모드의 원고·덱으로 구성하여 처리할 수 있다.
 
-최종 파일은 사용자가 지정한 작업공간의 새 폴더에 둔다. 위의 `/사용자/출력/`은 교체할 예시 경로다. 패키지 예제·원고를 덮어쓰지 않는다. 호스트에 이미지 열기 도구가 없으면 검사 이미지 경로와 미검증 범위를 보고하며 화면을 봤다고 주장하지 않는다. HTML의 자산이 외부 네트워크 없이 열리는지 확인하고 세 파일 링크를 제공한다. Word/PowerPoint 실화면을 확인하지 못했다면 그 한계를 함께 밝힌다.
+최종 파일은 사용자가 지정한 작업공간의 새 폴더에 둔다. `report-package`, `package-path`, `prepare-package`는 호출한 작업 디렉터리의 `Generation_docs/`와 `config/package-naming.yaml`의 `{skill}_{YYMMDDHH}_{원본 subject}` 규칙을 사용한다. 같은 시각의 기본 이름이 있으면 `_MM_SS`를 붙이며 한글과 공백은 유지한다. `package-path`는 생성하지 않는 dry-run이고 `prepare-package`는 빈 패키지와 `package-run.json`을 만든다. 명시 출력 경로를 쓰는 `report`도 지원한다.
+
+패키지 예제·원고를 덮어쓰지 않는다. 호스트에 이미지 열기 도구가 없으면 검사 이미지 경로와 미검증 범위를 보고하며 화면을 봤다고 주장하지 않는다. HTML의 자산이 외부 네트워크 없이 열리는지 확인하고 세 파일 링크를 제공한다. Word/PowerPoint 실화면을 확인하지 못했다면 그 한계를 함께 밝힌다.
 
 기준 버전·선별 이식 경계와 업데이트 방법은 [유지관리](references/maintenance.md)에 있다. 사용자 자료를 업데이트 확인 명목으로 외부에 전송하지 않는다.

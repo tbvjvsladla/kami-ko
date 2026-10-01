@@ -1,0 +1,22 @@
+{
+  "caption": "scatter · 원래 시간·좌표·기간을 보존한 검증 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 scatter 예제",
+      "statement": "scatter · 원래 시간·좌표·기간을 보존한 검증 예제"
+    }
+  ],
+  "kind": "scatter",
+  "labels": [
+    "40",
+    "60",
+    "처리 시간 ms →",
+    "성공 건수 ↑",
+    "(0, 40)",
+    "(90, 60)"
+  ],
+  "landscape": true,
+  "reason": "관측치의 두 변수 관계·군집·이상치를 설명한다.",
+  "svg": "scatter-boundary.svg"
+}

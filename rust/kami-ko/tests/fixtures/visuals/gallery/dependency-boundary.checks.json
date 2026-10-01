@@ -1,0 +1,22 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M880 278V384H670",
+    "id": "share-b"
+  },
+  {
+    "attribute": "d",
+    "expected": "M670 395H1050V59H670",
+    "id": "cycle"
+  },
+  {
+    "attribute": "d",
+    "expected": "M550 93V145H220V210",
+    "id": "left"
+  },
+  {
+    "attribute": "d",
+    "expected": "M550 93V145H880V210",
+    "id": "right"
+  }
+]

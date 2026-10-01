@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "height",
+    "expected": 200.0,
+    "id": "source"
+  },
+  {
+    "attribute": "height",
+    "expected": 0.0,
+    "id": "a"
+  },
+  {
+    "attribute": "height",
+    "expected": 200.0,
+    "id": "b"
+  }
+]

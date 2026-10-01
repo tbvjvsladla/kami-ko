@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M220 146V60H300V146",
+    "id": "self"
+  },
+  {
+    "attribute": "d",
+    "expected": "M330 180H780",
+    "id": "transition"
+  }
+]

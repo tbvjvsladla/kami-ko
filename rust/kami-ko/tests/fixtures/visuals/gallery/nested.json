@@ -1,0 +1,19 @@
+{
+  "caption": "조직 ⊃ 팀 ⊃ 프로젝트 · 실제 포함 관계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 nested 예제",
+      "statement": "조직 ⊃ 팀 ⊃ 프로젝트 · 실제 포함 관계"
+    }
+  ],
+  "kind": "nested",
+  "labels": [
+    "조직 범위",
+    "팀 범위",
+    "프로젝트 범위"
+  ],
+  "landscape": true,
+  "reason": "범위·권한·디렉터리 등의 포함 계층을 설명한다.",
+  "svg": "nested.svg"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "width",
+    "expected": 540.0,
+    "id": "b"
+  },
+  {
+    "attribute": "x",
+    "expected": 460.0,
+    "id": "b"
+  }
+]

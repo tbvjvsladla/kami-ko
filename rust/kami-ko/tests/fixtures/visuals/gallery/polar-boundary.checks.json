@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "cy",
+    "expected": 220.0,
+    "id": "value"
+  },
+  {
+    "attribute": "cx",
+    "expected": 670.0,
+    "id": "max"
+  }
+]

@@ -72,12 +72,19 @@ fn manifest_detects_changed_bytes_and_extra_files() -> Result<()> {
             .arg(mode)
             .output()
     };
+    fs::write(
+        temp.join("VERSION"),
+        fs::read_to_string(support::root().join("VERSION"))?,
+    )?;
     assert!(invoke("manifest")?.status.success());
     assert!(invoke("verify-package")?.status.success());
     fs::write(temp.join("SKILL.md"), "tampered")?;
     assert!(!invoke("verify-package")?.status.success());
     fs::write(temp.join("SKILL.md"), "fixture")?;
     fs::write(temp.join("extra.txt"), "unlisted")?;
+    assert!(!invoke("verify-package")?.status.success());
+    fs::write(temp.join("VERSION"), "stale-version")?;
+    assert!(!invoke("manifest")?.status.success());
     assert!(!invoke("verify-package")?.status.success());
     fs::remove_dir_all(temp)?;
     Ok(())

@@ -1,0 +1,7 @@
+[
+  {
+    "attribute": "points",
+    "expected": "510,80 600,200 510,335 405,200",
+    "id": "series"
+  }
+]

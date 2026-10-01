@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "cx",
+    "expected": 550.0,
+    "id": "second"
+  },
+  {
+    "attribute": "cx",
+    "expected": 950.0,
+    "id": "last"
+  }
+]

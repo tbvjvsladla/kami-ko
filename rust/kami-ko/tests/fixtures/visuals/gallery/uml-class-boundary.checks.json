@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "marker-end",
+    "expected": "url(#inherit)",
+    "id": "relationship"
+  },
+  {
+    "attribute": "stroke-dasharray",
+    "expected": "6 4",
+    "id": "relationship"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "stroke-dasharray",
+    "expected": "6 4",
+    "id": "advisory"
+  },
+  {
+    "attribute": "d",
+    "expected": "M550 93V145H220V210",
+    "id": "left"
+  },
+  {
+    "attribute": "d",
+    "expected": "M550 93V145H880V210",
+    "id": "right"
+  }
+]

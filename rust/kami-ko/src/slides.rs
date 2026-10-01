@@ -77,6 +77,8 @@ struct Slide {
     #[serde(default)]
     mermaid: String,
     #[serde(default)]
+    visual: String,
+    #[serde(default)]
     caption: String,
     #[serde(default)]
     conclusion: String,
@@ -265,7 +267,13 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                 return Err("image 배치는 PNG/JPEG를 사용하세요".into());
             }
             let relative = format!("assets/slide-{n:02}-source.{ext}");
-            fs::copy(dir.join(&s.image), dir.join(&relative))?;
+            let image = Path::new(&s.image);
+            let image = if image.is_absolute() {
+                image.to_path_buf()
+            } else {
+                dir.join(image)
+            };
+            fs::copy(image, dir.join(&relative))?;
             block(&mut e, "image", [0., 0., 1280., 720.], "", &relative);
         } else {
             text(
@@ -300,6 +308,36 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                 "left",
             );
             match s.layout.as_str() {
+                "visual" => {
+                    let relative = format!("assets/slide-{n:02}-visual.svg");
+                    let (visual, w, h) =
+                        crate::visual::prepare(ctx, &dir.join(&s.visual), &dir.join(&relative))?;
+                    // 설명이 없는 시각자료 중심 장은 본문 영역까지 그림에 배정한다.
+                    let top = if s.lead.is_empty() { 190.0 } else { 280.0 };
+                    let available = 594.0 - top;
+                    let scale = (1160.0 / w).min(available / h);
+                    block(
+                        &mut e,
+                        "svg",
+                        [
+                            60.0 + (1160.0 - w * scale) / 2.0,
+                            top + (available - h * scale) / 2.0,
+                            w * scale,
+                            h * scale,
+                        ],
+                        "",
+                        &relative,
+                    );
+                    text(
+                        &mut e,
+                        &visual.caption,
+                        [60.0, 606.0, 1160.0, 32.0],
+                        18.0,
+                        400,
+                        "#6b6a64",
+                        "left",
+                    );
+                }
                 "table" => {
                     let cols = s.rows.first().map_or(0, Vec::len);
                     if cols == 0 || s.rows.len() < 2 || s.rows.iter().any(|r| r.len() != cols) {

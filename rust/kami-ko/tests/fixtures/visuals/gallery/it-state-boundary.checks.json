@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "x",
+    "expected": 370.0,
+    "id": "service"
+  },
+  {
+    "attribute": "x",
+    "expected": 330.0,
+    "id": "boundary"
+  },
+  {
+    "attribute": "d",
+    "expected": "M610 214H750",
+    "id": "save"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "caption": "layers · 단계의 의미와 순서를 유지",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 layers 예제",
+      "statement": "layers · 단계의 의미와 순서를 유지"
+    }
+  ],
+  "kind": "layers",
+  "labels": [
+    "L3 · 사용자",
+    "L2 · 서비스",
+    "L1 · 저장소",
+    "중간 단계는 상세 표에서 추가 설명"
+  ],
+  "landscape": true,
+  "reason": "추상화·우선순위·기술 계층의 순서를 설명한다.",
+  "svg": "layers-boundary.svg"
+}

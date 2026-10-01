@@ -1,11 +1,11 @@
-# Mermaid·LaTeX·데이터 차트
+# 수식과 보완 차트
 
 ## Mermaid
 
-최신 Kami의 `beautiful-mermaid` 1.1.3과 normalizer를 사용한다. flowchart·state·sequence·class·ER가 대상이다. fenced Mermaid 원문→SVG→색·서체 정규화→PDF용 SVG/Office용 PNG를 자동 연결한다.
+새 문서에서는 [의미 기반 시각화](visuals.md)로 Mermaid를 읽고 적합한 유형의 SVG로 재구성한다. flowchart·state·sequence·class·ER의 관계·조건·소유 의미를 보존한다. 기존 `beautiful-mermaid`와 normalizer는 원문 문법 진단·기존 결과 비교를 위한 호환 도구다.
 
 ```bash
-target/debug/kami-ko mermaid 흐름도.mmd 출력.svg
+./target/release/kami-ko mermaid 흐름도.mmd 출력.svg
 ```
 
 미지원 pie·xychart를 다른 엔진에 몰래 보내지 않는다. 원문과 오류를 남기고 데이터 차트는 아래 SVG 경로로 작성한다. raw Mermaid 코드가 보이는 결과는 변환 완료가 아니다.
@@ -24,7 +24,7 @@ HTML/PDF에는 SVG, DOCX/PPTX에는 PNG를 넣는다. 긴 식은 먼저 aligned 
 
 ## 차트
 
-`assets/diagrams`는 SVG 편집 예시다. 최신 18개와 구형의 `radar.html`을 포함하며 별도 문서 모드가 아니다. 실제 수치로 축·좌표·범례를 작성하고 근거 표를 보존한다.
+중복 차트인 radar·bar·line·waterfall 등은 [40종 지침](visuals/index.md)에서 선택·작성한다. `assets/diagrams`의 과거 예제는 비교 자료이며 새 중복 유형의 기본 경로가 아니다. 40종과 중복되지 않는 candlestick은 기존 예제를 참고해 유지한다. 실제 수치로 축·좌표·범례를 작성하고 근거 표를 보존한다.
 
 | 종류 | 용도 | 검증 |
 |---|---|---|

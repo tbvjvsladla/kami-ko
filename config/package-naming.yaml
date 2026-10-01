@@ -1,0 +1,12 @@
+# kami-ko 산출물 패키지명 계약. 스킬 배포본 안에서 완결됩니다.
+schema_version: kami_ko.package_naming.v1
+skill: kami-ko
+output_root: Generation_docs
+base_pattern: "{skill}_{YYMMDDHH}_{subject}"
+collision_pattern: "{skill}_{YYMMDDHH_MM_SS}_{subject}"
+timezone: Asia/Seoul
+subject:
+  preserve_korean: true
+  preserve_spaces: true
+  replace_characters: ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]
+  reject_dot_only: true

@@ -1,8 +1,10 @@
 //! 두 문서 모드의 프로젝트 전용 실행 진입점.
+mod inventory;
 mod package;
 mod process;
 mod report;
 mod slides;
+mod visual;
 use base64::Engine;
 pub use process::call;
 use serde_json::{Value, json};
@@ -14,6 +16,7 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
+pub const VERSION: &str = include_str!("../../../VERSION");
 
 pub struct Context {
     pub project: PathBuf,
@@ -26,7 +29,7 @@ pub struct Context {
 
 impl Context {
     fn new() -> Result<Self> {
-        let project = package::root()?;
+        let project = inventory::root()?;
         let runtime = project.join("runtime");
         let skill = project.clone();
         let python = runtime.join(if cfg!(windows) {
@@ -208,20 +211,21 @@ fn main() -> Result<()> {
     if args.first().is_some_and(|s| s == "--root") {
         // Root override is passed explicitly, never written into a global profile.
         let root = args.get(1).ok_or("--root 뒤에 패키지 경로가 필요합니다")?;
-        package::set_root(PathBuf::from(root))?;
+        inventory::set_root(PathBuf::from(root))?;
         args.drain(..2);
     }
     if args
         .first()
         .is_some_and(|s| s == "manifest" || s == "verify-package")
     {
-        let value = package::manifest(args[0] == "manifest")?;
+        let value = inventory::manifest(args[0] == "manifest")?;
         println!("{}", serde_json::to_string_pretty(&value)?);
         return Ok(());
     }
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "kami-ko 1.15.0-ko.2: [--root PACKAGE] doctor | report INPUT.md OUTPUT | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | mermaid INPUT.mmd OUTPUT.svg | verify-package"
+            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg | verify-package",
+            VERSION.trim()
         );
         return Ok(());
     }
@@ -229,6 +233,20 @@ fn main() -> Result<()> {
     let result = match args.first().map(String::as_str) {
         Some("doctor") if args.len() == 1 => ctx.doctor()?,
         Some("report") if args.len() == 3 => report::build(&ctx, Path::new(&args[1]), Path::new(&args[2]))?,
+        Some("package-path") if args.len() == 2 || args.len() == 4 && args[2] == "--at" => package::resolve(&ctx, &args[1], args.get(3).map(String::as_str))?,
+        Some("prepare-package") if args.len() == 2 || args.len() == 4 && args[2] == "--at" => { let (path, record) = package::create(&ctx, &args[1], args.get(3).map(String::as_str))?; json!({"package_path":path,"record":record}) },
+        Some("report-package") if args.len() == 2 || args.len() == 3 && args[2] != "--at" || args.len() == 4 && args[2] == "--at" || args.len() == 5 && args[2] != "--at" && args[3] == "--at" => {
+            let source = Path::new(&args[1]);
+            let subject = match args.get(2).filter(|value| *value != "--at") {
+                Some(value) => value.clone(),
+                None => package::source_subject(source)?,
+            };
+            let at_index = args.iter().position(|value| value == "--at");
+            let (path, record) = package::create(&ctx, &subject, at_index.and_then(|i| args.get(i + 1)).map(String::as_str))?;
+            let mut result = report::build(&ctx, source, &path)?;
+            result["package"] = record;
+            result
+        },
         Some("slides") if args.len() == 2 => slides::build(&ctx, Path::new(&args[1]))?,
         Some("extract-slides") if args.len() == 3 => slides::extract(Path::new(&args[1]), Path::new(&args[2]))?,
         Some("import-pptx") if args.len() == 3 => serde_json::from_str(&ctx.adapter("import-pptx", &[Path::new(&args[1]),Path::new(&args[2])], None)?)?,
@@ -237,7 +255,8 @@ fn main() -> Result<()> {
         Some("browser-check") if args.len()>=2 => {let mut reports=Vec::<Value>::new(); for dir in &args[1..]{reports.push(serde_json::from_str(&call(ctx.command(&ctx.node,300).arg(ctx.skill.join("scripts/browser_check.mjs")).arg(dir),None)?)?);}json!(reports)},
         Some("check-content") if args.len() == 3 => serde_json::from_str(&ctx.adapter("check-content", &[Path::new(&args[1]), Path::new(&args[2])], None)?)?,
         Some("mermaid") if args.len() == 3 => { ctx.mermaid(&fs::read_to_string(&args[1])?, Path::new(&args[2]))?; json!({"svg":args[2]}) },
-        _ => return Err("사용법: doctor | report 원고.md 출력폴더 | slides 덱폴더 | extract-slides 원고.md 출력.json | import-pptx 입력.pptx 출력폴더 | inspect 출력폴더 | check-content content.json 문서.html | mermaid 원문.mmd 출력.svg".into()),
+        Some("visual") if args.len() == 3 => { let (v,w,h)=visual::prepare(&ctx,Path::new(&args[1]),Path::new(&args[2]))?; json!({"kind":v.kind,"width":w,"height":h,"svg":args[2]}) },
+        _ => return Err("명령이나 인자가 잘못되었습니다. --help로 report, slides, visual, package-path, prepare-package, report-package 등의 사용법을 확인하세요.".into()),
     };
     println!("{}", serde_json::to_string_pretty(&result)?);
     Ok(())

@@ -1,0 +1,22 @@
+{
+  "caption": "line · 원래 시간·좌표·기간을 보존한 검증 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 line 예제",
+      "statement": "line · 원래 시간·좌표·기간을 보존한 검증 예제"
+    }
+  ],
+  "kind": "line",
+  "labels": [
+    "1일",
+    "3일",
+    "5일",
+    "20",
+    "60",
+    "2일 결측 · 선 연결 안 함"
+  ],
+  "landscape": true,
+  "reason": "시간·연속 변수에 따른 값의 변화를 설명한다.",
+  "svg": "line-boundary.svg"
+}

@@ -1,0 +1,1 @@
+{"kind":"swimlane","svg":"orientation.svg","caption":"요청자 제출 → 검토자 승인 → 게시","reason":"담당자 사이 인계가 핵심이고 가로 배치가 라벨을 읽기 쉽게 한다.","facts":[{"source":"검증용 원고","statement":"요청자 제출 후 검토자가 승인하고 게시한다.","represented_at":"이 그림과 본문"}],"labels":["요청자","검토자","제출","승인","게시"],"landscape":true}

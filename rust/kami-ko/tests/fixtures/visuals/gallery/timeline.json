@@ -1,0 +1,20 @@
+{
+  "caption": "timeline · 원래 시간·좌표·기간을 보존한 검증 예제",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 timeline 예제",
+      "statement": "timeline · 원래 시간·좌표·기간을 보존한 검증 예제"
+    }
+  ],
+  "kind": "timeline",
+  "labels": [
+    "1일 · 접수",
+    "3일 · 검토",
+    "5일 · 게시",
+    "날짜에 비례한 간격 · 1일당 200 단위"
+  ],
+  "landscape": true,
+  "reason": "사건·마일스톤의 실제 시간 관계를 설명한다.",
+  "svg": "timeline.svg"
+}

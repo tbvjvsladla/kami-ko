@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "y",
+    "expected": 175.0,
+    "id": "fragment"
+  },
+  {
+    "attribute": "d",
+    "expected": "M530 252H900",
+    "id": "save"
+  },
+  {
+    "attribute": "d",
+    "expected": "M900 312H530",
+    "id": "return"
+  }
+]

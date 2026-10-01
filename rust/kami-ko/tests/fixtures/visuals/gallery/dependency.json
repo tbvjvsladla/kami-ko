@@ -1,0 +1,20 @@
+{
+  "caption": "dependency · 상위 구조와 역할별 관계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 dependency 예제",
+      "statement": "dependency · 상위 구조와 역할별 관계"
+    }
+  ],
+  "kind": "dependency",
+  "labels": [
+    "보고 서비스",
+    "분석",
+    "검토",
+    "공유 · 2 in"
+  ],
+  "landscape": true,
+  "reason": "다중 부모인 공유 의존성 또는 순환을 드러낸다.",
+  "svg": "dependency.svg"
+}

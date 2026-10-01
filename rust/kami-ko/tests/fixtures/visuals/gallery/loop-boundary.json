@@ -1,0 +1,20 @@
+{
+  "caption": "관찰 → 실행 → 학습 → 관찰의 피드백 순환",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 loop 예제",
+      "statement": "관찰 → 실행 → 학습 → 관찰의 피드백 순환"
+    }
+  ],
+  "kind": "loop",
+  "labels": [
+    "관찰",
+    "실행",
+    "학습",
+    "학습 없음 · 관찰 재시도"
+  ],
+  "landscape": true,
+  "reason": "반복되는 단계와 누적·되먹임 관계를 설명한다.",
+  "svg": "loop-boundary.svg"
+}

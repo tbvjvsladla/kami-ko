@@ -1,0 +1,19 @@
+{
+  "caption": "quadrant · 두 기준에 따른 정성 위치 (측정 점수 아님)",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 quadrant 예제",
+      "statement": "quadrant · 두 기준에 따른 정성 위치 (측정 점수 아님)"
+    }
+  ],
+  "kind": "quadrant",
+  "labels": [
+    "검토 서비스",
+    "낮은 비용 → 높은 비용",
+    "효과 ↑"
+  ],
+  "landscape": true,
+  "reason": "독립적인 두 기준의 위치·전략 차이를 비교한다.",
+  "svg": "quadrant.svg"
+}

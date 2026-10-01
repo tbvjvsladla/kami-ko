@@ -1,0 +1,22 @@
+{
+  "caption": "db-schema · 검토와 요청의 관계 문법",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 db-schema 예제",
+      "statement": "db-schema · 검토와 요청의 관계 문법"
+    }
+  ],
+  "kind": "db-schema",
+  "labels": [
+    "review",
+    "request",
+    "request_id · FK",
+    "id · PK · uuid",
+    "RESTRICT",
+    "uuid · NOT NULL"
+  ],
+  "landscape": true,
+  "reason": "실제 테이블·컬럼·SQL 타입·제약·참조 동작을 설명한다.",
+  "svg": "db-schema.svg"
+}

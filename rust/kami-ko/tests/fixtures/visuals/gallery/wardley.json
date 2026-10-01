@@ -1,0 +1,20 @@
+{
+  "caption": "wardley · 두 기준에 따른 정성 위치 (측정 점수 아님)",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 wardley 예제",
+      "statement": "wardley · 두 기준에 따른 정성 위치 (측정 점수 아님)"
+    }
+  ],
+  "kind": "wardley",
+  "labels": [
+    "검토 서비스",
+    "신규 → 맞춤 → 제품 → 범용",
+    "가시성 ↑",
+    "사용자 필요"
+  ],
+  "landscape": true,
+  "reason": "사용자 가치 사슬과 구성요소의 성숙도를 설명한다.",
+  "svg": "wardley.svg"
+}

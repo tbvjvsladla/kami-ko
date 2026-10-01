@@ -1,0 +1,7 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M150 270 M550 190L950 110",
+    "id": "series"
+  }
+]

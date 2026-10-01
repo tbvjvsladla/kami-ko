@@ -1,12 +1,13 @@
 # 기준 소스와 유지관리
 
-기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 이 독립 배포 버전은 `1.15.0-ko.2`이며 기반 kami-ko는 `1.15.0-ko.1`이다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
+기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
 
 | 항목 | 선택 |
 |---|---|
 | 집필·콘텐츠·coverage·표 | 최신 Kami의 단독 문서 엔진 방향 |
 | 문서 모드 | long-doc / slides, 한·영 템플릿 |
-| Mermaid | 최신 beautiful-mermaid·normalizer + Markdown 입력 자동화 |
+| 시각화 | diagram-design 40종 의미·구성 지침을 Kami 스타일로 재작성, 두 모드 공통 SVG 계약 |
+| Mermaid | 의미 입력으로 해석·재구성, beautiful-mermaid는 호환·진단 도구로 유지 |
 | LaTeX | 최신 MathJax, Node 로더·비동기 변환 수정 |
 | DOCX | 최신 production의 HTML→PNG 자산→Pandoc 지침 자동화 |
 | PPTX | 최신 python-pptx helper와 수용된 기준선의 배치·노트 연결 |
@@ -18,16 +19,21 @@
 
 혼합 한·영 제목의 줄바꿈 coverage 오탐을 수정했다. 수치 누락·더 큰 토큰의 일부·숨긴 텍스트가 통과하지 않는 회귀 검사를 유지한다. DOCX 수식은 중첩 SVG 바깥 경계를 보존한다.
 
-업데이트 요청이 오면 기준 commit과 새 commit의 diff를 내용 지침·템플릿·렌더러·의존성·추가 모드로 나눠 검토한다. 두 모드에 필요한 변경만 선별하고 버전·잠금 파일·`source-manifest.json`을 갱신한다. 폐기한 모드·언어·관리 스킬을 복구하지 않는다. 기존 결과를 덮어쓰지 않고 공개 합성 예제와 Mermaid/LaTeX/radar/candle 사례를 새 폴더에서 검증한다.
+업데이트 요청이 오면 기준 commit과 새 commit의 diff를 내용 지침·템플릿·렌더러·의존성·추가 모드로 나눠 검토한다. 두 모드에 필요한 변경만 선별하고 버전·잠금 파일·`source-manifest.json`을 갱신한다. 폐기한 모드·언어·관리 스킬을 복구하지 않는다. 기존 결과를 덮어쓰지 않고 공개 합성 장문·슬라이드와 Mermaid/LaTeX/radar/candle 사례를 새 폴더에서 검증한다.
 
 Kami `LICENSE` 원문을 보존한다. Pretendard TTF는 수정하지 않으며 `assets/fonts/LICENSE`에 [공식 OFL 원문](https://github.com/orioncactus/pretendard/blob/main/LICENSE)을 둔다. npm·uv의 외부 라이브러리 라이선스는 해당 패키지에서 유지한다. 글꼴 이름·저작권·재배포 조건을 한국어 번역으로 대체하지 않는다.
 
-## 독립 배포판의 변경
+diagram-design 원본은 commit `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, plugin `2.6.22`다. 40종의 의미·구성 문법을 `references/visuals/`에 재작성했으며 `LICENSE.diagram-design`을 보존한다. 원본의 폰트·팔레트·dark/motion·강제 노드 수·정보 생략 기본값은 가져오지 않았다. 상류 업데이트 시 유형별 의미 문법과 Kami 스타일을 별도로 비교한다. `catalog.json`은 선택 안내이며 자동 유형 선택기가 아니다.
 
-- 패키지 root를 실행 위치 또는 `--root`/`KAMI_KO_ROOT`에서 해소한다. 개발 경로를 컴파일 상수로 쓰지 않는다.
-- Windows Python·Node·Pandoc 경로와 UTF-8, UCRT64 DLL 검색을 연결했다. base64는 Rust 라이브러리로 처리한다.
-- 유한한 프로세스 대기와 동시 pipe 소비, Linux 프로세스 그룹/Windows taskkill 트리 종료를 사용한다. Windows의 트리 종료는 실환경 미검증이며 보안 격리가 아니다.
-- Puppeteer 24.43.1 의존성의 extract-zip 보안 경고를 확인하여 배포본에서만 25.10.0으로 변경했다. 원본 잠금 파일은 변경하지 않았다.
-- Codex·Claude Code·Hermes의 전체 폴더 등록 안내와 합성 예제를 추가했다. upstream 자동 덮어쓰기 업데이트는 없다.
+실행: `cargo test --offline --locked -p kami-ko`, `cargo clippy --offline --locked -p kami-ko --all-targets -- -D warnings`. 40종 단위 계약은 `rust/kami-ko/tests/visual_types.rs`, 고정 견본은 `rust/kami-ko/tests/fixtures/visuals/gallery/`다. 견본·예상 기하 검사는 실제 에이전트 선택이나 실물 검수를 대체하지 않는다. 배포 검증에서는 갤러리 양 모드 6형식과 번들 공개 합성 원고의 보고서·슬라이드 E2E를 별도로 수행한다. 개발 프로젝트의 비공개 지정 원고 5종은 배포·검증 입력에 포함하지 않는다.
 
-소스 배포에는 의존성 바이너리·브라우저·venv를 포함하지 않는다. 자체 Rust 코드의 base64는 MIT OR Apache-2.0, sha2는 MIT OR Apache-2.0 라이선스 의존성이다. 설치된 의존성은 각 패키지 LICENSE를 유지한다. npm/uv audit은 취약성이 전혀 없음을 인증하지 않는다.
+## 독립 배포와 최신 기능의 연결
+
+- 실행기의 패키지 위치는 실행 파일의 현재 위치 또는 `--root`/`KAMI_KO_ROOT`로 해소한다. 개발 머신의 경로를 컴파일 상수로 사용하지 않는다.
+- Windows Python·Node·Pandoc과 네이티브 DLL 경로, UTF-8, 유한한 프로세스 대기·pipe 소비·트리 종료는 기존 독립 배포 구현을 유지했다.
+- 40종 SVG는 `visual`과 `kami-visual` 계약으로 장문·슬라이드에 공통 삽입한다. A4 가로 블록과 세로 복귀를 PDF·DOCX에 반영한다.
+- `package-path`/`prepare-package`/`report-package`의 산출물 root는 설치 폴더가 아니라 호출 작업 디렉터리의 `Generation_docs`다.
+- 배포판의 Puppeteer 25.10.0과 패키지 내부 모듈 검사, Chromium sandbox 기본 활성 설정을 유지한다. 최신 원본의 고정 Linux 경로·개발 실행 경로로 되돌리지 않는다.
+- `VERSION`, 실행기 도움말, `source-manifest.json`, `PACKAGE_MANIFEST.json`의 버전을 일치시킨다. `manifest`/`verify-package`는 설치 바이너리와 VERSION 불일치도 거절한다.
+
+소스 배포에는 target·venv·Node·node_modules·브라우저·다운로드 캐시를 포함하지 않는다. 변경 시 source-manifest의 파일 hash와 PACKAGE_MANIFEST를 새로 계산하고 배포본에서 실제 렌더·검사를 수행한다. 기존 [배포 검증 기록](verification.md)은 과거 검사이며 현재 결과는 후속 검증 기록으로 연결한다.

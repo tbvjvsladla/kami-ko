@@ -1,0 +1,19 @@
+{
+  "caption": "방사형 lollipop · 수량을 반경 길이로 표현",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 polar 예제",
+      "statement": "방사형 lollipop · 수량을 반경 길이로 표현"
+    }
+  ],
+  "kind": "polar",
+  "labels": [
+    "A 0건",
+    "B 40건",
+    "반경 길이 = 수량 · 0–40건"
+  ],
+  "landscape": true,
+  "reason": "범주별 수량을 공통 반경 척도로 비교한다.",
+  "svg": "polar-boundary.svg"
+}

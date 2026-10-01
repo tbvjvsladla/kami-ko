@@ -1,0 +1,22 @@
+{
+  "caption": "data-flow · 외부 요청과 내부 검토·저장 경계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 data-flow 예제",
+      "statement": "data-flow · 외부 요청과 내부 검토·저장 경계"
+    }
+  ],
+  "kind": "data-flow",
+  "labels": [
+    "내부 서비스 경계",
+    "요청자",
+    "검토 API",
+    "저장소",
+    "요청",
+    "원고"
+  ],
+  "landscape": true,
+  "reason": "입력·처리·저장·출력 사이 데이터의 이동을 설명한다.",
+  "svg": "data-flow.svg"
+}

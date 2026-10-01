@@ -1,0 +1,22 @@
+{
+  "caption": "uml-class · 검토와 요청의 관계 문법",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 uml-class 예제",
+      "statement": "uml-class · 검토와 요청의 관계 문법"
+    }
+  ],
+  "kind": "uml-class",
+  "labels": [
+    "검토기",
+    "검토 인터페이스",
+    "- 상태: Status",
+    "+ 승인(): bool",
+    "실체화",
+    "속성 없음"
+  ],
+  "landscape": true,
+  "reason": "속성·연산·상속·소유 등 객체 구조의 의미를 설명한다.",
+  "svg": "uml-class-boundary.svg"
+}

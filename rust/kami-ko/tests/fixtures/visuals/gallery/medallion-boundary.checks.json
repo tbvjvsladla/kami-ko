@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "y",
+    "expected": 40.0,
+    "id": "layer-0"
+  },
+  {
+    "attribute": "y",
+    "expected": 165.0,
+    "id": "layer-1"
+  },
+  {
+    "attribute": "y",
+    "expected": 290.0,
+    "id": "layer-2"
+  }
+]
