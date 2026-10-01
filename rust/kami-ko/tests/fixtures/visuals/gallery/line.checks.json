@@ -3,5 +3,35 @@
     "attribute": "d",
     "expected": "M150 270L550 190L950 110",
     "id": "series"
+  },
+  {
+    "attribute": "x",
+    "expected": 150,
+    "id": "tick-1"
+  },
+  {
+    "attribute": "text-anchor",
+    "expected": "middle",
+    "id": "tick-1"
+  },
+  {
+    "attribute": "x",
+    "expected": 550,
+    "id": "tick-3"
+  },
+  {
+    "attribute": "text-anchor",
+    "expected": "middle",
+    "id": "tick-3"
+  },
+  {
+    "attribute": "x",
+    "expected": 950,
+    "id": "tick-5"
+  },
+  {
+    "attribute": "text-anchor",
+    "expected": "middle",
+    "id": "tick-5"
   }
 ]

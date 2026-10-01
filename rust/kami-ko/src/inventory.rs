@@ -83,6 +83,10 @@ struct Entry {
     mode: u32,
     sha256: String,
 }
+// Git and archives preserve executable classification, not the creator's umask.
+fn canonical_mode(mode: u32) -> u32 {
+    if mode & 0o111 != 0 { 0o755 } else { 0o644 }
+}
 fn collect(root: &Path, dir: &Path, entries: &mut Vec<Entry>) -> Result<()> {
     for item in fs::read_dir(dir)? {
         let item = item?;
@@ -105,7 +109,7 @@ fn collect(root: &Path, dir: &Path, entries: &mut Vec<Entry>) -> Result<()> {
             #[cfg(unix)]
             let mode = {
                 use std::os::unix::fs::PermissionsExt;
-                meta.permissions().mode() & 0o777
+                canonical_mode(meta.permissions().mode())
             };
             #[cfg(windows)]
             let mode = 0o644;
@@ -132,20 +136,27 @@ pub fn manifest(write: bool) -> Result<Value> {
     entries.sort_by(|a, b| a.path.cmp(&b.path));
     let target = root.join("PACKAGE_MANIFEST.json");
     if write {
-        let value = json!({"manifest_version":"1.0.0","package":"kami-ko","version":version,
+        let value = json!({"manifest_version":"1.1.0","mode_policy":"executable-bit-v1","package":"kami-ko","version":version,
             "inventory_excludes":EXCLUDES,"file_count":entries.len(),"files":entries});
         fs::write(target, serde_json::to_string_pretty(&value)? + "\n")?;
         return Ok(json!({"written":true,"file_count":entries.len()}));
     }
     let value: Value = serde_json::from_slice(&fs::read(target)?)?;
     let mut expected: Vec<Entry> = serde_json::from_value(value["files"].clone())?;
-    if value["manifest_version"] != "1.0.0"
+    if value["manifest_version"] != "1.1.0"
+        || value["mode_policy"] != "executable-bit-v1"
         || value["package"] != "kami-ko"
         || value["version"] != version
         || value["file_count"].as_u64() != Some(expected.len() as u64)
         || value["inventory_excludes"] != json!(EXCLUDES)
     {
         return Err("manifest 헤더 불일치".into());
+    }
+    if expected
+        .iter()
+        .any(|item| item.mode != canonical_mode(item.mode))
+    {
+        return Err("manifest mode는 0644 또는 0755여야 합니다".into());
     }
     // Windows does not preserve POSIX mode bits. Hash, bytes and full set still match.
     if cfg!(windows) {
@@ -157,7 +168,7 @@ pub fn manifest(write: bool) -> Result<Value> {
         return Err("배포 파일 집합·크기·mode·SHA-256 불일치".into());
     }
     Ok(
-        json!({"verified":true,"file_count":entries.len(),"posix_modes_checked":cfg!(unix),"signature":false}),
+        json!({"verified":true,"file_count":entries.len(),"mode_policy":"executable-bit-v1","posix_modes_checked":cfg!(unix),"signature":false}),
     )
 }
 

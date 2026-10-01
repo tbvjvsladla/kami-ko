@@ -1,0 +1,18 @@
+{
+  "after": {
+    "changed_file_bytes": 0,
+    "commits_created": 0,
+    "core_autocrlf": true,
+    "manifest_files": 468,
+    "verify_success": true,
+    "version": "1.15.0-ko.5"
+  },
+  "before": {
+    "changed_file_bytes": 312,
+    "commits_created": 0,
+    "core_autocrlf": true,
+    "manifest_files": 460,
+    "verify_success": false,
+    "version": "1.15.0-ko.3"
+  }
+}

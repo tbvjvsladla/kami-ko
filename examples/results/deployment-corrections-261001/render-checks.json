@@ -1,0 +1,38 @@
+[
+  {
+    "basename": "report",
+    "chromium_sandbox": true,
+    "external_requests": 0,
+    "landscape_pages": 3,
+    "missing_images": 0,
+    "outside_text": 0,
+    "overflow": 0,
+    "page_errors": 0,
+    "pdf_pages": 7,
+    "sample": "report-visual"
+  },
+  {
+    "basename": "visuals",
+    "chromium_sandbox": true,
+    "external_requests": 0,
+    "landscape_pages": 2,
+    "missing_images": 0,
+    "outside_text": 0,
+    "overflow": 0,
+    "page_errors": 0,
+    "pdf_pages": 2,
+    "sample": "slides-visual"
+  },
+  {
+    "basename": "report",
+    "chromium_sandbox": true,
+    "external_requests": 0,
+    "landscape_pages": 0,
+    "missing_images": 0,
+    "outside_text": 0,
+    "overflow": 0,
+    "page_errors": 0,
+    "pdf_pages": 4,
+    "sample": "lists-report"
+  }
+]

@@ -381,7 +381,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     let mut ast: Value = serde_json::from_str(&ctx.pandoc(
         &[
             "-f",
-            "markdown+tex_math_dollars+tex_math_single_backslash+raw_tex",
+            "markdown+tex_math_dollars+tex_math_single_backslash+raw_tex+lists_without_preceding_blankline",
             "-t",
             "json",
         ],

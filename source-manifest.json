@@ -1,6 +1,6 @@
 {
   "based_on": {
-    "previous_distribution": "1.15.0-ko.2",
+    "previous_distribution": "1.15.0-ko.3",
     "project_skill": "1.15.0-ko.2"
   },
   "changes": [
@@ -8,7 +8,12 @@
     "A4 landscape sections and portrait resumption in PDF/DOCX",
     "KST output package naming in caller workspace",
     "preserved standalone OS paths, timed processes, internal module validation and Chromium sandbox",
-    "Puppeteer 25.10.0 retained; brace-expansion security patch in npm lock"
+    "Puppeteer 25.10.0 retained; brace-expansion security patch in npm lock",
+    "User-fixed short slide decks (1-4 slides) retain full structure and coverage checks",
+    "Executable-bit manifest mode policy; LF text checkout attributes",
+    "Markdown lists without preceding blank lines preserve list structure",
+    "Line chart date labels centered on original coordinates; data unchanged",
+    "Native Windows/Hermes and Ubuntu 24.04 container/Claude Code evidence recorded with their limits"
   ],
   "diagram_design": {
     "commit": "8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792",
@@ -20,10 +25,19 @@
   "entrypoint": "rust/kami-ko",
   "files": [
     {
+      "basis": "deployment-response-correction",
+      "path": ".gitattributes",
+      "sha256": "fd4c0d85e40299ce1c8df3f910f9beadcc58b07060bf3f6d73ce71a661b51141",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
       "basis": "standalone-integration",
       "path": ".gitignore",
       "sha256": "0844b30758a5323a106c14a3f6dd10a6d721e51a0c7a6e8170c3a45f3f1ff6e8",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -31,6 +45,7 @@
       "path": "Cargo.lock",
       "sha256": "2fad3bc969a0f66bb56f792c5fa0af9a5fafa3ad5af3fd54ad43cea0df54b22b",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -38,6 +53,7 @@
       "path": "Cargo.toml",
       "sha256": "d9de5f5e7503aa6489cd58b41a3fb149070f702ed8be23dbc21a8d1698926df7",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -45,6 +61,7 @@
       "path": "LICENSE",
       "sha256": "83ef2e3caa22ff257740df8684627ef8c4e21102986cf943e3fdd31ca7b430d5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/LICENSE"
     },
     {
@@ -52,13 +69,15 @@
       "path": "LICENSE.diagram-design",
       "sha256": "bb7e12e91fecef43024111123ff784cec6c485585561d8b552557c0173b3ed29",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
-      "basis": "standalone-integration",
+      "basis": "deployment-response-correction",
       "path": "README.md",
-      "sha256": "94e39590e3f9cf184dd6f7bb37749d24c2b241adc782b20f626e4de90f537cd9",
+      "sha256": "4fdfe903300522df32599a694e2f482441347c9523cbafa81fdbfb87f4d21398",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -66,13 +85,15 @@
       "path": "SKILL.md",
       "sha256": "9db4987c2d53ae116c021a8e021dc22c67d5ce4d6ce9784d31315b55395909b8",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/SKILL.md"
     },
     {
-      "basis": "standalone-integration",
+      "basis": "deployment-response-correction",
       "path": "VERSION",
-      "sha256": "5f3e15f7256699abdf1b5dec7cd2b1d3c5a6fd7733288439975820f988735a5d",
+      "sha256": "321589a0dc8a8c02a28bd757dba91152a2ba97c6afcbfa9bad7ccd019a931471",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": "seed/Kami/skills/kami/VERSION"
     },
     {
@@ -80,6 +101,7 @@
       "path": "agents/openai.yaml",
       "sha256": "76e1ef844833bfdebb522d2024b8a9fa63974834a5da38c8d88398d130823196",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -87,6 +109,7 @@
       "path": "assets/diagrams/architecture-board.html",
       "sha256": "453b2e02319e5a90889b47d5e12bf5130d944fc4eff4c807de2eed3d2d7e2ed3",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/architecture-board.html"
     },
     {
@@ -94,6 +117,7 @@
       "path": "assets/diagrams/architecture.html",
       "sha256": "23c45be67da0c15965217601c6e6a173271be6f967aced21ddc034d6f891fe5c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/architecture.html"
     },
     {
@@ -101,6 +125,7 @@
       "path": "assets/diagrams/bar-chart.html",
       "sha256": "dc93d8beae2b6617cd94655f074483d378596cd869f317ad216fbf06cc5bbb41",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/bar-chart.html"
     },
     {
@@ -108,6 +133,7 @@
       "path": "assets/diagrams/candlestick.html",
       "sha256": "60e010bfa5c28c801af7169e0914d377376f6095be74ee7372c2ef549bea7dfa",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/candlestick.html"
     },
     {
@@ -115,6 +141,7 @@
       "path": "assets/diagrams/class.html",
       "sha256": "c323b301b94fb6d75fd787588dc2240a616a72879db74824bd4d4aea278ddaaa",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/class.html"
     },
     {
@@ -122,6 +149,7 @@
       "path": "assets/diagrams/donut-chart.html",
       "sha256": "55eaf12c0f6b481d1f71ef44cf0a8ab680f95e8a993d09faa502ae8a0f458cda",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/donut-chart.html"
     },
     {
@@ -129,6 +157,7 @@
       "path": "assets/diagrams/er.html",
       "sha256": "e49f14d5ce8378df0fca866b4012dfbacc4f89f4f7bfbae4c15b0d0b92fa49a5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/er.html"
     },
     {
@@ -136,6 +165,7 @@
       "path": "assets/diagrams/flowchart.html",
       "sha256": "ca65d2d93ef7c24fa4789b4badd3992062414fbf758f281e15be7230a6470875",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/flowchart.html"
     },
     {
@@ -143,6 +173,7 @@
       "path": "assets/diagrams/layer-stack.html",
       "sha256": "9f2883706accf005fd5c8c4df531b183ba74cd197c0a063bb49b9d88fe763388",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/layer-stack.html"
     },
     {
@@ -150,6 +181,7 @@
       "path": "assets/diagrams/line-chart.html",
       "sha256": "c43fecdf6180daa435ffd7e8e1fa6e5c0ad4a5faa89c13274b377144020dfdd9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/line-chart.html"
     },
     {
@@ -157,6 +189,7 @@
       "path": "assets/diagrams/quadrant.html",
       "sha256": "fc007a3530c7241067a0818140bf614600fefa05348c92d4ec7c8943c16040c0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/quadrant.html"
     },
     {
@@ -164,6 +197,7 @@
       "path": "assets/diagrams/radar.html",
       "sha256": "22f53fb405bab3e812d1ab88d081f26386fb20a12f249dc36077c8a3859c1013",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/diagrams/radar.html"
     },
     {
@@ -171,6 +205,7 @@
       "path": "assets/diagrams/sequence.html",
       "sha256": "583a6ff3dd85693b477ae3e97a1ab0aec438fc3006c10de3ae8fdb7588bbad7a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/sequence.html"
     },
     {
@@ -178,6 +213,7 @@
       "path": "assets/diagrams/src/class.mmd",
       "sha256": "0a3c7a7b48cfd96a929eab548c317dd5c5e2cb773e38b6029894f3dbfa5d4bcf",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/src/class.mmd"
     },
     {
@@ -185,6 +221,7 @@
       "path": "assets/diagrams/src/er.mmd",
       "sha256": "5ce6fcbf2578a21d15767345d4ac800f45851fffe0c5ae3597b48eca1d93c1e7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/src/er.mmd"
     },
     {
@@ -192,6 +229,7 @@
       "path": "assets/diagrams/src/sequence.mmd",
       "sha256": "470ea8ec8f83133934ab8acb5752a7982b624d7b02af5515e30599a833223f20",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/src/sequence.mmd"
     },
     {
@@ -199,6 +237,7 @@
       "path": "assets/diagrams/state-machine.html",
       "sha256": "c6458ea45125bb1254af50c1777b8c007209ba3cb8f83dc360c85c5c5edfe656",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/state-machine.html"
     },
     {
@@ -206,6 +245,7 @@
       "path": "assets/diagrams/swimlane.html",
       "sha256": "5b92baf4d640099de2a7b2c81988e1532a108c472e2af0e2681b5bb3fb8c13b1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/swimlane.html"
     },
     {
@@ -213,6 +253,7 @@
       "path": "assets/diagrams/timeline.html",
       "sha256": "dc1d93655f42d81574b73365c83c29e385bb2f0c78b3bf298ba7ffb273dff122",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/timeline.html"
     },
     {
@@ -220,6 +261,7 @@
       "path": "assets/diagrams/tree.html",
       "sha256": "cc18be02e9ee2bf57e669beb083dbd973998de28908dceb10a4ae9ade9f0c1ef",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/tree.html"
     },
     {
@@ -227,6 +269,7 @@
       "path": "assets/diagrams/venn.html",
       "sha256": "22b0098c0bc6f87c0bc682e9a0032a9959fe00b5d5373da67831fda0d434f55d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/venn.html"
     },
     {
@@ -234,6 +277,7 @@
       "path": "assets/diagrams/waterfall.html",
       "sha256": "eee353f71273fa67b855c46e467178782d5ad2317640a402007440dc39dddd51",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/diagrams/waterfall.html"
     },
     {
@@ -241,6 +285,7 @@
       "path": "assets/fonts/LICENSE",
       "sha256": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "https://github.com/orioncactus/pretendard/blob/main/LICENSE"
     },
     {
@@ -248,6 +293,7 @@
       "path": "assets/fonts/Pretendard-Black.ttf",
       "sha256": "0a7c1fd65a599f9d25de860cc832ea9ac40c207775e33eb4344a4647392a2b5d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-Black.ttf"
     },
     {
@@ -255,6 +301,7 @@
       "path": "assets/fonts/Pretendard-Bold.ttf",
       "sha256": "c16b88c670d23e83fa1170c954cbc4822d3b8dad3c3cde15d798a94b43d97985",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-Bold.ttf"
     },
     {
@@ -262,6 +309,7 @@
       "path": "assets/fonts/Pretendard-ExtraBold.ttf",
       "sha256": "eedbd2877218242323bdff816684f7f5c325e54ae820d5b78eec9a5e5c7edef6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-ExtraBold.ttf"
     },
     {
@@ -269,6 +317,7 @@
       "path": "assets/fonts/Pretendard-ExtraLight.ttf",
       "sha256": "041fad1c6a532208d52def16576f0d1dd7f1b77b9306c657f69bf619f2b638cc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-ExtraLight.ttf"
     },
     {
@@ -276,6 +325,7 @@
       "path": "assets/fonts/Pretendard-Light.ttf",
       "sha256": "1ba73b22955754bb9ed6bbf7678416af647f90704e9064661f7924da578dad3e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-Light.ttf"
     },
     {
@@ -283,6 +333,7 @@
       "path": "assets/fonts/Pretendard-Medium.ttf",
       "sha256": "3bae579377eb8e9ac412cb4809ebc3de1d956ed75995c1e346f0c1311053f4e2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-Medium.ttf"
     },
     {
@@ -290,6 +341,7 @@
       "path": "assets/fonts/Pretendard-Regular.ttf",
       "sha256": "6d0af5258997aec7354a6e340fc2325ba321c410ca48b3af858c8c3d6e92a324",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-Regular.ttf"
     },
     {
@@ -297,6 +349,7 @@
       "path": "assets/fonts/Pretendard-SemiBold.ttf",
       "sha256": "5e1c548732af70873103066c16e1369b9a8a871f0b38c321a1d5bc73e43cea2d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-SemiBold.ttf"
     },
     {
@@ -304,6 +357,7 @@
       "path": "assets/fonts/Pretendard-Thin.ttf",
       "sha256": "5f65cfe7d99934ee73de983df26154666c65418d73a62f634110945f2ddc0caf",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/Pretendard-Thin.ttf"
     },
     {
@@ -311,6 +365,7 @@
       "path": "assets/fonts/폰트 예시 사진.png",
       "sha256": "9f46efb25cb0a74cecfc228d87ac0316394cc91953dddac90fef257b6d452f1f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": ".agents/skills/kami-ko/assets/fonts/폰트 예시 사진.png"
     },
     {
@@ -318,6 +373,7 @@
       "path": "assets/templates/long-doc-en.html",
       "sha256": "649a3f00c9b0421853fcab93c1c58ec026f64f1ce5bee8a7960dfad9aa6b2781",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/templates/long-doc-en.html"
     },
     {
@@ -325,6 +381,7 @@
       "path": "assets/templates/long-doc-ko.html",
       "sha256": "d1933732ae3ac54f41a242262cebe31b0da1b01b8b54c2518d4036ad9ae58560",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/templates/long-doc-ko.html"
     },
     {
@@ -332,6 +389,7 @@
       "path": "assets/templates/slides-en.py",
       "sha256": "7aa5c3e69a0ba89b7766adb595f8be446511246e27548ca93570063d6793aa6f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/templates/slides-en.py"
     },
     {
@@ -339,6 +397,7 @@
       "path": "assets/templates/slides-weasy-en.html",
       "sha256": "929676b42d80bed85bdff1a08bcdc90c608b8ffeed5a01046574f2b3fac436fa",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/templates/slides-weasy-en.html"
     },
     {
@@ -346,6 +405,7 @@
       "path": "assets/templates/slides-weasy-ko.html",
       "sha256": "522125ae6eb3f71361bf2fe395132d97e36b3e58426cf5d22f58c1605658a906",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/assets/templates/slides-weasy-ko.html"
     },
     {
@@ -353,6 +413,7 @@
       "path": "assets/visuals/architecture.svg",
       "sha256": "f4bab42688b9aa9800f5639f005ef7496d9a1dc1dd77221c8032747343cdbb75",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -360,6 +421,7 @@
       "path": "assets/visuals/bar.svg",
       "sha256": "dd6bfe350b26def2f14d74105ecb3c8204b6f93ab84fbf1a3b7ad6fb89ad5311",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -367,6 +429,7 @@
       "path": "assets/visuals/data-flow.svg",
       "sha256": "66620773b9cd1c719acab0e66d0ce03d4763bbfc80c49e6d4fb91d23f592f247",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -374,6 +437,7 @@
       "path": "assets/visuals/db-schema.svg",
       "sha256": "f8b3040fbde31479e60679357d08489bd86bde06360c72d8e25e6c283769a003",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -381,6 +445,7 @@
       "path": "assets/visuals/dependency.svg",
       "sha256": "a6fddb47cb9edb633862780f886d6794bd7de4524cbf50294b39e67c2609dc0e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -388,6 +453,7 @@
       "path": "assets/visuals/deployment.svg",
       "sha256": "be517067a991137e3246433c7ad8353b27139afd3b7d1dae1af1a23d89df7b18",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -395,6 +461,7 @@
       "path": "assets/visuals/dp-integration.svg",
       "sha256": "223d7880e6ce1da374b2c9d0156e2616892b3140edafdd50ef97155eb3853ee1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -402,6 +469,7 @@
       "path": "assets/visuals/dp-security-matrix.svg",
       "sha256": "e5abc876b85fc6457470f2cb0ff5f4355c0dd50253e790c9fc77bf43a9f9e288",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -409,6 +477,7 @@
       "path": "assets/visuals/er.svg",
       "sha256": "ebb731896bcbf85142bfbe9fa1f2ca61978a4a78b2cb8a03c3f38f72996d02ba",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -416,6 +485,7 @@
       "path": "assets/visuals/fishbone.svg",
       "sha256": "6a72e5fd08523be7b967e495f3b7a524951975f048caaf266aeee77487e66cf2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -423,6 +493,7 @@
       "path": "assets/visuals/flowchart.svg",
       "sha256": "c721ea738c49e4b5de9148118b1380cbb1f9ee54394a2c0b7bfac96a90ed82c9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -430,6 +501,7 @@
       "path": "assets/visuals/gantt.svg",
       "sha256": "4c2f12aeba9627380700656b8922d9bd87ba4808bdc57ee8107114b6e7da0d2c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -437,6 +509,7 @@
       "path": "assets/visuals/high-level.svg",
       "sha256": "dd3f1ece35876162a5a882a11f483bbb96e068ed2cc192dbc41bc195864cd0f1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -444,6 +517,7 @@
       "path": "assets/visuals/it-state.svg",
       "sha256": "d4634ebd684ed58e8916f2c45a8143218c50ff2681ae10c0f1d2646491cbaf6f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -451,6 +525,7 @@
       "path": "assets/visuals/journey.svg",
       "sha256": "ed2a6091b39107535c38c1167935ea8bcbbe9e5131b36026d9508b9e174ea490",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -458,6 +533,7 @@
       "path": "assets/visuals/kanban.svg",
       "sha256": "9ed31df22d41ad4107bb436b1fc22c655e604e9f4f3c55576312ce102fa621d0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -465,6 +541,7 @@
       "path": "assets/visuals/layers.svg",
       "sha256": "5ac826d5d8907ddc021fa55780bea23f54dd06946c52a98f3687b037c9bc3f06",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -472,6 +549,7 @@
       "path": "assets/visuals/line.svg",
       "sha256": "03ff3cca561d00af0f2be9e0704e9650e12895ad53cecf72b6875113aca33c8e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -479,6 +557,7 @@
       "path": "assets/visuals/loop.svg",
       "sha256": "851392fefb7324edbae68a1a5e02e88030f83a13377564b28b328014029ea507",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -486,6 +565,7 @@
       "path": "assets/visuals/medallion.svg",
       "sha256": "fddd017405bcc38c1f5c4123626beef60d8893451d08b35a7d74b3436e2d0e36",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -493,6 +573,7 @@
       "path": "assets/visuals/nested.svg",
       "sha256": "9fe32f9f5bce328a6fbeea42c24d5348d0a0b575a4ec12e2e671f9f870d5864f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -500,6 +581,7 @@
       "path": "assets/visuals/org-chart.svg",
       "sha256": "bb8528bf3188f3618534e0d3c7b848aaa1fe2abce32a5afcd90a60f2716fcb50",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -507,6 +589,7 @@
       "path": "assets/visuals/polar.svg",
       "sha256": "cf1ba429c3b0bb1c849d0cfe3d9166c934ad04a5ae7ceb0303221111261e261e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -514,6 +597,7 @@
       "path": "assets/visuals/process.svg",
       "sha256": "6f678ece7553d6746d8e1aea70967ca7ab23abd6b7a4ac48e7b4e61924de0ce2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -521,6 +605,7 @@
       "path": "assets/visuals/pyramid.svg",
       "sha256": "3e48c157a0c2c787e9938f73548738e8c69a6b73cd2bc7814796d0653789fbe4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -528,6 +613,7 @@
       "path": "assets/visuals/quadrant.svg",
       "sha256": "304a22e92a76ccccc0b19f61b1d91a615351bbcdbd60c074251f90d85841b524",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -535,6 +621,7 @@
       "path": "assets/visuals/radar.svg",
       "sha256": "1220a569966132848c2586fc6bcae29a41982eeb6be59676019d315820577fef",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -542,6 +629,7 @@
       "path": "assets/visuals/sankey.svg",
       "sha256": "92371dc46312182929f14f9ddf9a6fa965741f5b1d56d507991a205c39ec245d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -549,6 +637,7 @@
       "path": "assets/visuals/scatter.svg",
       "sha256": "b88e90ab6350ce33d68d4c796cdff2e45f8559d434a6159a88716c39d5c54cc7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -556,6 +645,7 @@
       "path": "assets/visuals/sequence.svg",
       "sha256": "3d9ddb4dfc6954ae51165911dc3d74fca64ce79d779e339f3e95404ff6e27f28",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -563,6 +653,7 @@
       "path": "assets/visuals/state.svg",
       "sha256": "5325d8c5564e11d9bfc5dfa1f1a5f0016bf2b091a4e47036dd273489d653efb5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -570,6 +661,7 @@
       "path": "assets/visuals/story-map.svg",
       "sha256": "f9d19e31dde37dc20912658731f24b95f03d7afb233a222afafe7513bc03b111",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -577,6 +669,7 @@
       "path": "assets/visuals/swimlane.svg",
       "sha256": "587b4f835daf7ed699bec12fba60ce511d5f371cccf94c7872ceeeb4f0ed89af",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -584,6 +677,7 @@
       "path": "assets/visuals/timeline.svg",
       "sha256": "f172bbf7825b3034cfdde50358f7c391ee875bd280aaa9e998ddfefaa0c73f5b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -591,6 +685,7 @@
       "path": "assets/visuals/tree.svg",
       "sha256": "8bb489783f797a2fe02abff1c133e530d9346c16a52eabda74dfdedb9d801fbe",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -598,6 +693,7 @@
       "path": "assets/visuals/treemap.svg",
       "sha256": "f90bece44fef76f794acf1abe453adae4b100e66df480b8bfe80f076d36ed835",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -605,6 +701,7 @@
       "path": "assets/visuals/uml-class.svg",
       "sha256": "985fc9e1ba97a49af3db8e1e85aa12c3e92699ed951b9f04f3a95bac550c3362",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -612,6 +709,7 @@
       "path": "assets/visuals/venn.svg",
       "sha256": "c7239fb2e32008ab430fd6239334780500a742067bd44cea2a60dca77674c44b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -619,6 +717,7 @@
       "path": "assets/visuals/wardley.svg",
       "sha256": "452d316723f8e739eb365d978620f17bb43a0bd4cfa8e2aad48f7f4b953084d5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -626,6 +725,7 @@
       "path": "assets/visuals/waterfall.svg",
       "sha256": "e6d8bbeee4d1c402afbe4ba6d3de518b0bfa82199497551d734f3082cbb7484b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "한국어 통합 지침 또는 에이전트 작성 검증 예제"
     },
     {
@@ -633,6 +733,7 @@
       "path": "assets/workflow.svg",
       "sha256": "e7b12ca0c4f302d7316a7d7883f92416ccf9796b5a184f9fae325066dc7421e2",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -640,6 +741,7 @@
       "path": "config/package-naming.yaml",
       "sha256": "6d50b9aa72d488104ccbbaa815beef0fa2c734ae67c3a747925dfad94766b395",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -647,6 +749,7 @@
       "path": "examples/charts/candlestick.svg",
       "sha256": "c2386e776bfde8cf9905d12da2bea519b6c32bc855c5656a7ec41aeb3b88c4a4",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -654,6 +757,7 @@
       "path": "examples/charts/radar.svg",
       "sha256": "1ecf2bd218f1c1641be16f2d81b5738301893529754cdd0a51bc026518519567",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -661,6 +765,71 @@
       "path": "examples/report.md",
       "sha256": "d0a3ade9ea1fcf06c185b234871a09eca481a5399ef10b0f65e7ae37e429c2e7",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/checkout-checks.json",
+      "sha256": "154c78c5c59b6de8bb26614b8055e2407a2bde2aa36ee681d1d1d60cb1a6f99d",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/line-report.png",
+      "sha256": "f156246b512f18452dcd2e8a8a99a420815304b82d506adf0df6533f3a131779",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/lists-report.png",
+      "sha256": "c568eb1525c902b94a1a2c7a3c52c3a8365a029f12fc011aab2e6f5af92d065a",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/received-ubuntu-checks.json",
+      "sha256": "c7b215775e06b30bd56be9af3320faf5fd8997ea325630460b3a69beca095a2e",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/render-checks.json",
+      "sha256": "1cf122ee4edf9e9f077c8bc0fd7339b7eb54df624a948696fbbfa23ffc0923a9",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/short-deck-content.json",
+      "sha256": "f48f24d7bc49a5f587c5c0290772e6610180b841c42cb1576b242bcd0c0fa815",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/source-preservation.json",
+      "sha256": "f7eae8ce6c694fc20fef0ab7e8f1e0f83d9e02224d6b07ca5b8d699e76365f5d",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "examples/results/deployment-corrections-261001/two-slide-contact.png",
+      "sha256": "43195fcc4d08a3767e2b755c0a8a01fb466643b8f117213d33f67d9b33c70c85",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -668,6 +837,7 @@
       "path": "examples/results/report/inspection.json",
       "sha256": "d04cbba3a9760dec2759ecf8f10f1f5d4550071de998625efb9969f3a9c383eb",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -675,6 +845,7 @@
       "path": "examples/results/report/preview.png",
       "sha256": "9328510c88c67b7060aed9aba40299c069d8ea0b042b9bd4d14ed84871e3eda1",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -682,6 +853,7 @@
       "path": "examples/results/report/report.docx",
       "sha256": "bd46ee188e8ef6f71b9c22168f03eb5d18d9b054f92a5fc63cefed5425acbe0e",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -689,6 +861,7 @@
       "path": "examples/results/report/report.html",
       "sha256": "795c382615f104235ea3f98564b230553abf65937d4a8024e20a0e3b3a20c9f3",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -696,6 +869,7 @@
       "path": "examples/results/report/report.pdf",
       "sha256": "ca849594fab734c548a6c18dca01357c8b6b640c3673ec1168a1b49f12e4478b",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -703,6 +877,7 @@
       "path": "examples/results/slides/content.json",
       "sha256": "7abe2bdf262527e4aa9d071218984dc039966577eaf7f7bc9d24b32a096658e9",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -710,6 +885,7 @@
       "path": "examples/results/slides/inspection.json",
       "sha256": "ed72289c74598f388d82994675c4183a559e20d5c96cfb580c7c70ef13d265be",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -717,6 +893,7 @@
       "path": "examples/results/slides/preview.png",
       "sha256": "81c43535871944764ab63ea80f8d97d9bb531fa8b56a1f79c696e262769e9ebd",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -724,6 +901,7 @@
       "path": "examples/results/slides/slides.html",
       "sha256": "c89e04c9fc203e05c6bfa42441ac8b0580e6483d47ae5082d3db4dfb24c053e7",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -731,6 +909,7 @@
       "path": "examples/results/slides/slides.pdf",
       "sha256": "247db8be0929e58ded3bba9e9ff2ba7357ad79384c952b9ade341f5ce84832c2",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -738,6 +917,7 @@
       "path": "examples/results/slides/slides.pptx",
       "sha256": "8785c2b71700b25aab01d9cacbbb78c7efae86a39f7669b6edf68cbed802f38f",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -745,6 +925,7 @@
       "path": "examples/results/visuals-261001/gallery-contact-01.png",
       "sha256": "6da5355bcce734fdc7bb3bb56100913107ac393f4dd2e78947448f6f2313a549",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -752,6 +933,7 @@
       "path": "examples/results/visuals-261001/gallery-contact-02.png",
       "sha256": "21e0166e846b86974e90d543ac7227868512394364087d55e9da8fe69ea95721",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -759,6 +941,7 @@
       "path": "examples/results/visuals-261001/gallery-contact-03.png",
       "sha256": "bd0ea4332b59bf00177eda69f5686b984b5cc696c15e5803f0bf83eb4576037c",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -766,6 +949,7 @@
       "path": "examples/results/visuals-261001/gallery-contact-04.png",
       "sha256": "60a62de211b701856addfab32b342b930623f29b37f9bd0dc551384359d9a48a",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -773,6 +957,7 @@
       "path": "examples/results/visuals-261001/landscape-table-contact.png",
       "sha256": "9a3f5346551472716bdaf64cbfa07f0244e006fd457451f3cfe4db2146039383",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -780,6 +965,7 @@
       "path": "examples/results/visuals-261001/render-checks.json",
       "sha256": "1f4a55e637009c723b3880ce54790b0ac737ecbce8c3e2257803934b90107b79",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -787,6 +973,7 @@
       "path": "examples/results/visuals-261001/report-contact-01.png",
       "sha256": "3c43eb589987f48387212f1d5cc9ee6efdfa9c3967e6bf2eeee6ae635cf94949",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -794,6 +981,7 @@
       "path": "examples/results/visuals-261001/report-contact-02.png",
       "sha256": "2fa0dda0cfcc79d8a0daa5d6a405fe6a266729e7d1e6acca1d29fdddfb87b6bb",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -801,6 +989,7 @@
       "path": "examples/results/visuals-261001/report-contact-03.png",
       "sha256": "fc451e9ce82dd8bbb1e2d68e3c60d628d5941b3c37bcc724fbd4ba50e90a4fbd",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -808,6 +997,7 @@
       "path": "examples/results/visuals-261001/report-contact-04.png",
       "sha256": "6a2d750551b863dd6420bc46e36d08bf65d6c173aad637eb935b836048bef6a8",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -815,6 +1005,7 @@
       "path": "examples/slides/candlestick.png",
       "sha256": "c0df75939bb3b785243ed595fddee6f1b846eb26009e81da6f1db448862d3965",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -822,6 +1013,7 @@
       "path": "examples/slides/deck.json",
       "sha256": "3abd97012d86986efa8b99ff95ad65e212c3489f876d5234866598992869300a",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -829,6 +1021,7 @@
       "path": "examples/slides/math.png",
       "sha256": "8b701c7896eca4f984ee4fb365ec80f10801d81edbd1797ff386e792009779b4",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -836,6 +1029,7 @@
       "path": "examples/slides/radar.png",
       "sha256": "72696ef83cc6c6d6f2dd18f519ff41471538a4ef84144ebe165fd17389e55fba",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -843,6 +1037,7 @@
       "path": "examples/slides/source-slides.json",
       "sha256": "e990316b8017ca34d98ffd2ebe85751338413a862dfaef9ee404c247077231f9",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -850,6 +1045,7 @@
       "path": "examples/slides/source.md",
       "sha256": "c0bc16b18d8bb6c39c666f128b2c1d61d9d8c0dbab10267eb9a8aeebaa81b608",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -857,6 +1053,7 @@
       "path": "references/checks_thresholds.json",
       "sha256": "9933059803b04b9e18b49985634677de3f71111e6e607f7f31aedbd2f5d4e4c7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/checks_thresholds.json"
     },
     {
@@ -864,6 +1061,7 @@
       "path": "references/design.md",
       "sha256": "90272ad75f8c6309ffa0863ac767bbf5e9fe002cd7dae0c70bd7e6c214f89417",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/design.md"
     },
     {
@@ -871,13 +1069,15 @@
       "path": "references/diagrams.md",
       "sha256": "d69e48c7523f708adee5dfd8fc4288f4d5f3c121fb8a22fb87495a67e5c7b9ff",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/diagrams.md"
     },
     {
-      "basis": "previous-standalone-distribution",
+      "basis": "deployment-response-correction",
       "path": "references/installation.md",
-      "sha256": "81e3bec53047d206c9f3353b0b180e15cc3cc339e5f66a6e8b9e0695375bac8f",
+      "sha256": "8ca64eb9ed6b9b45a5cd897270049956784619fbe62334bb12b1b76e2525a62b",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -885,13 +1085,15 @@
       "path": "references/long-doc.md",
       "sha256": "f594b92a1220970d09a53ddde722fb765ac6549db800239be3e349e90de89872",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
-      "basis": "standalone-integration",
+      "basis": "deployment-response-correction",
       "path": "references/maintenance.md",
-      "sha256": "3dc643bc217ebf8b2254695b758b541bd09c2ec14613f5952ad9bda09c2d208b",
+      "sha256": "00013afe88d4ba4650a169ab8c687d7863ea812685adcaa20f64a9584d8abd23",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -899,6 +1101,7 @@
       "path": "references/production.md",
       "sha256": "6e7b0ef6cd01167df0400bff67b684c88edbf797c2194cb3c4b3501ff3f31eef",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/production.md"
     },
     {
@@ -906,20 +1109,23 @@
       "path": "references/schemas/long-doc.json",
       "sha256": "6174d61d22b327e9d4ccb97f4b9799d910901831cbfe72ec29c74897c5387ab1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/schemas/long-doc.json"
     },
     {
-      "basis": "current-project-skill",
+      "basis": "deployment-response-correction",
       "path": "references/schemas/slides.json",
-      "sha256": "7d73f168920b15239013279d166c354a1c5c65ae273fc6032122d67be5e0409b",
-      "unchanged_from_current_skill": true,
+      "sha256": "efd32fe143a001cab16343c1fe70c39ee47f06086699c1f78930174e785782c0",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": "seed/Kami/skills/kami/references/schemas/slides.json"
     },
     {
-      "basis": "current-project-skill",
+      "basis": "deployment-response-correction",
       "path": "references/slides.md",
-      "sha256": "d3763ad8ff30f653db24f181df2e849c6569d63a14be4f39a00370c06c96d576",
-      "unchanged_from_current_skill": true,
+      "sha256": "281cb91439ba6182c1964b7bd083aa7161fb8fd3dda5515cf634ce40848e6e84",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -927,6 +1133,7 @@
       "path": "references/tokens.json",
       "sha256": "1b91edc76506a00ca4b7040dcb9033687323434085e82e99a6f54639964d6566",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/tokens.json"
     },
     {
@@ -934,6 +1141,7 @@
       "path": "references/verification.md",
       "sha256": "39be75ae7a5a2991a68f563aa62b6fb205c319fd193b6e3a7d5b34dd49df1890",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -941,6 +1149,7 @@
       "path": "references/visuals.md",
       "sha256": "5e37e208b272501ce988d874eac83e69f9f47f9acb1e4dc234639523259b66db",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -948,6 +1157,7 @@
       "path": "references/visuals/catalog.json",
       "sha256": "27224d6888627cd1d26ff856e3479e8fb0cff6c0b840f9a6e1914ed5105db31a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -955,6 +1165,7 @@
       "path": "references/visuals/index.md",
       "sha256": "f212db3a6b644113d89cb7d654b6ade59b79346f8aebeaff6afd1ef8ac9ed626",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -962,6 +1173,7 @@
       "path": "references/visuals/type-architecture.md",
       "sha256": "f55f3642f3b52b7d9224dd6df0f08e00c32f4d0613475b57732d914abfd46ce6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -969,6 +1181,7 @@
       "path": "references/visuals/type-bar.md",
       "sha256": "f5c7f6e5cbcddf265895d68d3493ecec578027f02f41706792d430f5a1cf36d9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -976,6 +1189,7 @@
       "path": "references/visuals/type-data-flow.md",
       "sha256": "d6b44a2783f54d3145216d82bba98af55593916456c455bc4b1bbf917357cadf",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -983,6 +1197,7 @@
       "path": "references/visuals/type-db-schema.md",
       "sha256": "055a85aba2d049e37a610d108faa5078f4a33c29f797a7af6649f024cc9ec318",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -990,6 +1205,7 @@
       "path": "references/visuals/type-dependency.md",
       "sha256": "895754e5f00c61359fcafc50992ab1f79d5d2423b6a48ba3635968d0ce073637",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -997,6 +1213,7 @@
       "path": "references/visuals/type-deployment.md",
       "sha256": "faa5b7f826d88bb78385d66d29a22760c27141c658a548ec351199d1cfaa59d0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1004,6 +1221,7 @@
       "path": "references/visuals/type-dp-integration.md",
       "sha256": "5485c75d53df1ddf650b88b2912d2cfd91bda9574260bd75bafadff43cea06f9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1011,6 +1229,7 @@
       "path": "references/visuals/type-dp-security-matrix.md",
       "sha256": "ad50be1f346544c28b5a6aaac7013f7be67ece5dbcf5e4e15d30f8ae8dfaf1d8",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1018,6 +1237,7 @@
       "path": "references/visuals/type-er.md",
       "sha256": "11cfb26236365fa1fbf6bd04b068f9e1c2dc100b64548bc8181ebc0dc8e73057",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1025,6 +1245,7 @@
       "path": "references/visuals/type-fishbone.md",
       "sha256": "f8d33d97231abd4fde37cbfba3e18f902802dc74be5236546130eb57f33f789a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1032,6 +1253,7 @@
       "path": "references/visuals/type-flowchart.md",
       "sha256": "7d230ad71255de610da2d163e43fc6f2194d73f4356423e6b1e0339b4498a667",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1039,6 +1261,7 @@
       "path": "references/visuals/type-gantt.md",
       "sha256": "f2355640ebcdfd3e7a608bdcde7f756b546dae871295764ea5c274d45b3449aa",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1046,6 +1269,7 @@
       "path": "references/visuals/type-high-level.md",
       "sha256": "03b713d5639ab30e368200281635788b950708b1f91a5e248f89148575093057",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1053,6 +1277,7 @@
       "path": "references/visuals/type-it-state.md",
       "sha256": "9efbedc647edda22d08af2ae6984501416e9c0b1bf2095218f476b7fe5d49a90",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1060,6 +1285,7 @@
       "path": "references/visuals/type-journey.md",
       "sha256": "f0a628dd1e3a6d92b1f24523a91fef4eec25f312b4d5552ca370fe308e06cdd2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1067,6 +1293,7 @@
       "path": "references/visuals/type-kanban.md",
       "sha256": "e8e0a6e0999a9ea93792614f8f179f1095c20dbcb5b7717f33cb77d9fd7b9d53",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1074,6 +1301,7 @@
       "path": "references/visuals/type-layers.md",
       "sha256": "b1b22555bc81818d702bb94184d98dc9ef955e1fffaddbf25d5dab9fc684af01",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1081,6 +1309,7 @@
       "path": "references/visuals/type-line.md",
       "sha256": "9f4fd014df69664f377ae9a856101b4f8144b484d19572a3f0645c6df2825984",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1088,6 +1317,7 @@
       "path": "references/visuals/type-loop.md",
       "sha256": "945e502969c01f14b4287c7d7543d311985ae850dd9527d328ebf928af12cab5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1095,6 +1325,7 @@
       "path": "references/visuals/type-medallion.md",
       "sha256": "d6cff4cda5a2359e04eee8b7269ebbf5b864c9baf9ed2393f4c2c4ce744898cd",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1102,6 +1333,7 @@
       "path": "references/visuals/type-nested.md",
       "sha256": "cc0c5886e9dced152cc14aec9e00b587a2dbb28472eaadfbcd450018dbf35b2f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1109,6 +1341,7 @@
       "path": "references/visuals/type-org-chart.md",
       "sha256": "73f37e9805f392d65267f94133a41ac41166cab7c4b351a0d84c1ae4d027bb27",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1116,6 +1349,7 @@
       "path": "references/visuals/type-polar.md",
       "sha256": "757e30f6e39efb5ec2d524033191ce1b15175fca3ccda683ef313901f0dccdff",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1123,6 +1357,7 @@
       "path": "references/visuals/type-process.md",
       "sha256": "d806cd58525951bde7412ae81d5ad1f42c17bc27168fd6fdd812634bf68e53c7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1130,6 +1365,7 @@
       "path": "references/visuals/type-pyramid.md",
       "sha256": "ccbb88a57e8b3f9bd46f7f2f3be9fc535ee0071c888b757784142b3122eb6f10",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1137,6 +1373,7 @@
       "path": "references/visuals/type-quadrant.md",
       "sha256": "e64816b8233e075a3a6aa65565cbb485edfbd2998da4782bbd027817fc252471",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1144,6 +1381,7 @@
       "path": "references/visuals/type-radar.md",
       "sha256": "fd0024c2b1ffed4d78b71d54fe3978c7f9e36279273b53575212c6599d43be3c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1151,6 +1389,7 @@
       "path": "references/visuals/type-sankey.md",
       "sha256": "b1bde36f1511991c4978a00cbe636d984ddb5a6a4fed821ce8f1910242fc1309",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1158,6 +1397,7 @@
       "path": "references/visuals/type-scatter.md",
       "sha256": "5fbec7e98cf6f9eac564e8ed552184c27b3bd033f49e158c002a2fbf4056c1d4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1165,6 +1405,7 @@
       "path": "references/visuals/type-sequence.md",
       "sha256": "5cae0d31c156291582a7842d0d0c55173b6b4bd296f8a02c762953f3ff844d70",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1172,6 +1413,7 @@
       "path": "references/visuals/type-state.md",
       "sha256": "2671838252006dd5deb8e6c75b5f6dd62a6bb08847200c4b6d8bee859369724b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1179,6 +1421,7 @@
       "path": "references/visuals/type-story-map.md",
       "sha256": "a439c7fc45d82d98d83578ffc36d2b62de01d514689662c550722055e7b49a40",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1186,6 +1429,7 @@
       "path": "references/visuals/type-swimlane.md",
       "sha256": "88a4bfe52d2895e8fabdc454cf289cf7780b814986c604e9d126e795607a7d51",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1193,6 +1437,7 @@
       "path": "references/visuals/type-timeline.md",
       "sha256": "372644b26b71f70a55c3c492b89b67e7de2fb3641a32fa280dc8f49da3153bdf",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1200,6 +1445,7 @@
       "path": "references/visuals/type-tree.md",
       "sha256": "d37dc581061bdc782ba159c4d8e33946a5685a9d3a65c42bf8b9adb0c1cf87f5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1207,6 +1453,7 @@
       "path": "references/visuals/type-treemap.md",
       "sha256": "8693c40272dd987caa8d2be56e574090395c825cfe0dc543aab424a31a415c90",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1214,6 +1461,7 @@
       "path": "references/visuals/type-uml-class.md",
       "sha256": "754e4e89d7425d2690b0f86278859d11fb881a95ec5bfb71dd10b1680aa6949f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1221,6 +1469,7 @@
       "path": "references/visuals/type-venn.md",
       "sha256": "cf38f2046aa97c2ab498c7c3dfda402730a7edc2fea6d7441ed9904215e17ce0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1228,6 +1477,7 @@
       "path": "references/visuals/type-wardley.md",
       "sha256": "dc7ad856f633ebc566f4c5830f1045a3610193585ca5ad337bd3d58dd187569d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1235,6 +1485,7 @@
       "path": "references/visuals/type-waterfall.md",
       "sha256": "f2a7b17182644e28b9cc0f0b56a14d58eeaf1063a35d60cac3f5b00152b08269",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/diagram-design @ 8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792 · Kami 스타일로 재작성"
     },
     {
@@ -1242,6 +1493,7 @@
       "path": "references/writing.md",
       "sha256": "71bf84171fc3fa442d6e006a10f11279e1e7b7ead95c14d7d680aa9d1e37cbed",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/references/writing.md"
     },
     {
@@ -1249,6 +1501,15 @@
       "path": "references/검증_26100115_배포업데이트.md",
       "sha256": "b2de3151422a8dbf39c5a37580cca73a4970add2f6d8fc766fb08b67a2e8775c",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
+      "upstream_origin": null
+    },
+    {
+      "basis": "deployment-response-correction",
+      "path": "references/검증_26100120_현지회신교정.md",
+      "sha256": "88b1a0af3697d23f8324f650e9ffde53517671b6a87ec3e46995f41981bc40f7",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -1256,6 +1517,7 @@
       "path": "runtime/package-lock.json",
       "sha256": "8b27885c5fe431c6d4f6d8d4057c3e8d25f0ddab137cf7708bfa5ae21981e478",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1263,6 +1525,7 @@
       "path": "runtime/package.json",
       "sha256": "a3df817884829e1b68f9b3d6e7edfbfb3a4a036682e11d70c5a3b91d8e347aed",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1270,6 +1533,7 @@
       "path": "runtime/pyproject.toml",
       "sha256": "e933269926be08dd18947be45ea0329f745b138e391649eea0aa96561e22e00c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1277,6 +1541,7 @@
       "path": "runtime/uv.lock",
       "sha256": "add21fcd5215c9978fcd990bf9835037ba95ed6722514d16de087044f90eece6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1284,6 +1549,7 @@
       "path": "rust-toolchain.toml",
       "sha256": "887f9be066a15585a2c583578e84b0fcb541126d81546276bad3d2ff00d61167",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1291,6 +1557,7 @@
       "path": "rust/kami-ko/Cargo.toml",
       "sha256": "1eb249fcfe7897e575e78b081b4fd1cca80d54eb8ebb690884dfe2fcdf09f039",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1298,13 +1565,15 @@
       "path": "rust/kami-ko/examples/office_render.rs",
       "sha256": "b6f17768a7484a656b830df802fc1d1b4e2dc304d129789e8e33eba2598e5066",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
-      "basis": "standalone-integration",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/src/inventory.rs",
-      "sha256": "80c020e26e4cbe1416e2e0a043642d8adc13ea8e4e044d4cd69ec8a0b88bdcb0",
+      "sha256": "b9a0f0edeb96b722c065473a787cd9cea270f3530f8ce44ce0010de612bce592",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -1312,6 +1581,7 @@
       "path": "rust/kami-ko/src/main.rs",
       "sha256": "fe0c151f9b57eaafae1c507f711e11e714ff3d893124e814c615e6af71989dc0",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1319,6 +1589,7 @@
       "path": "rust/kami-ko/src/package.rs",
       "sha256": "0e99d2e71b4214d496ea50870f72a98177a5e0eac37dfc78a816c213e1c25718",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1326,13 +1597,15 @@
       "path": "rust/kami-ko/src/process.rs",
       "sha256": "9ee101859f10835dbd5a877ae474a1da00922c63468fe228db3435830760abfc",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
-      "basis": "standalone-integration",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/src/report.rs",
-      "sha256": "7571304b212929e44660673fb7cfd577344a5bcdde5c9e9075862d3fb98c9b7e",
+      "sha256": "c67244d345e90fc06a52b22208bc7c3cfd413ee571a96a98a9ea651f8991bbf2",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -1340,6 +1613,7 @@
       "path": "rust/kami-ko/src/slides.rs",
       "sha256": "c7253152e63221188b573e4a777b6587e29c38e2d5cb757c1c21d24bc91ea37c",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1347,6 +1621,7 @@
       "path": "rust/kami-ko/src/visual.rs",
       "sha256": "f6ba3387646fb19bf8b397e1ae937eb44b627e744c68155ecdeb9cd470c0a5b6",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1354,13 +1629,15 @@
       "path": "rust/kami-ko/tests/artifacts.rs",
       "sha256": "44d19bcf2855113de0a48cf8bdf87b80f3b1671c6def75ed3c4e152cbd294efa",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
-      "basis": "standalone-integration",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/tests/cli.rs",
-      "sha256": "43a13edf3346aa0575422cf8b009e11d5ea8bf38058fe2c55920bbfe3db966ae",
+      "sha256": "da579db410325a21af0a545f7b20e84b2fe1e2cca99d9ef4515d017f6ee75001",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -1368,6 +1645,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/e2e-choices.json",
       "sha256": "1615bd2790cac31529da1060fb5510f7a0a45247a2392ad5780185ed8cae71bc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1375,6 +1653,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture-boundary.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1382,6 +1661,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture-boundary.json",
       "sha256": "ff3413cbfb419e0c984c1f162d5c2aed45695d949285cb995b56f78ab4f4dec9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1389,6 +1669,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture-boundary.svg",
       "sha256": "c4a8bcecdcc4789105d2eed5a69430698fba01bbe38b6ebf77f859bc79f024a4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1396,6 +1677,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1403,6 +1685,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture.json",
       "sha256": "681d39ac8fbf78517af579121884b0ee73c680a1d99c3874ed8b42eaa89b7b47",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1410,6 +1693,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/architecture.svg",
       "sha256": "f4bab42688b9aa9800f5639f005ef7496d9a1dc1dd77221c8032747343cdbb75",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1417,6 +1701,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar-boundary.checks.json",
       "sha256": "4e5564d0792accf05aca92510015579918e28976fb5d9809fc8ede06a53bdda3",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1424,6 +1709,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar-boundary.json",
       "sha256": "8142d8e2354b01b386f1b375ab2ef14a3b5f6eeeba75f27905539f8b8146cfa6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1431,6 +1717,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar-boundary.svg",
       "sha256": "531b5a9bfaefed34cdf5b635aa6ec0c11373e57cf706059120eec63c96eb2c2c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1438,6 +1725,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar.checks.json",
       "sha256": "70ea9ac1c9fa10f1f55b2d334bfbc1c7b992959524cb6cf3301254233cb6521e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1445,6 +1733,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar.json",
       "sha256": "2519aab18570e529bbe45afba7d590a3a951aa0aabffeb6bc6047e44e46dad0d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1452,6 +1741,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/bar.svg",
       "sha256": "dd6bfe350b26def2f14d74105ecb3c8204b6f93ab84fbf1a3b7ad6fb89ad5311",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1459,6 +1749,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow-boundary.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1466,6 +1757,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow-boundary.json",
       "sha256": "cbbd1bf330d9d39704c3f361d1a48caa15b5e877e8bc00b042f348aa79b50143",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1473,6 +1765,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow-boundary.svg",
       "sha256": "5ce4ce367b95ad6bd760e88f94de4fb0cfb2bdb77ff693d4a665292ad9c723cc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1480,6 +1773,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1487,6 +1781,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow.json",
       "sha256": "982c0bfff6bd71938b75a4bc6ad201076733e0e241e9387a61ad4196c0aa5d0c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1494,6 +1789,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/data-flow.svg",
       "sha256": "66620773b9cd1c719acab0e66d0ce03d4763bbfc80c49e6d4fb91d23f592f247",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1501,6 +1797,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema-boundary.checks.json",
       "sha256": "3ceae02c5faf670048659b22d6d767ef777216d0bf78d0d9a1951a66c0e0213d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1508,6 +1805,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema-boundary.json",
       "sha256": "160e99a307a080dca49a710f94bbbc6fde90cf6310878e347b200a6459643c1e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1515,6 +1813,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema-boundary.svg",
       "sha256": "4b0bb6fb96e437b6d0074ddfd9c9f64902199454b212fc8513163c0ba7cef931",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1522,6 +1821,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema.checks.json",
       "sha256": "3ceae02c5faf670048659b22d6d767ef777216d0bf78d0d9a1951a66c0e0213d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1529,6 +1829,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema.json",
       "sha256": "1b6930acca30afc217651ed7ec981c5112aad51e250cc2492a9f5bbd4d3f9dac",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1536,6 +1837,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/db-schema.svg",
       "sha256": "f8b3040fbde31479e60679357d08489bd86bde06360c72d8e25e6c283769a003",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1543,6 +1845,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency-boundary.checks.json",
       "sha256": "98d01de81c1fa1b77b36ae4b91a250719bbd922ecb0bd160776c3122ffde6ab6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1550,6 +1853,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency-boundary.json",
       "sha256": "ecfb26a5cbc5e50952162afdd3fd4ba4e60a64262de5a8a32df522a8fa6efa6f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1557,6 +1861,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency-boundary.svg",
       "sha256": "af4603e023b8de531291025009236a4a9dbd81548676550db0245f5ddb49b7d0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1564,6 +1869,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency.checks.json",
       "sha256": "784ce9f117b0a235d1ab88169c9167a5ebe03aa3696bd593a08f25b4a1e9cb91",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1571,6 +1877,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency.json",
       "sha256": "446a0cbd75818595c4f0b3e0e0e9047b3caf6e1e74b17cfaad10d2ce88017cdf",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1578,6 +1885,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dependency.svg",
       "sha256": "a6fddb47cb9edb633862780f886d6794bd7de4524cbf50294b39e67c2609dc0e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1585,6 +1893,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment-boundary.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1592,6 +1901,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment-boundary.json",
       "sha256": "0f7481c41c946432b1bcb3a5f729132c52c7a923e29eb997dc52eeba417f9ffc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1599,6 +1909,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment-boundary.svg",
       "sha256": "d587323e996ef1c633e82f58005da145343307bf9857ec91517d5945a36cddfd",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1606,6 +1917,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1613,6 +1925,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment.json",
       "sha256": "7bdd5642703d739a26ecf88175be5dc59574c1fddb2258c8c7468a4a57048c07",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1620,6 +1933,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/deployment.svg",
       "sha256": "be517067a991137e3246433c7ad8353b27139afd3b7d1dae1af1a23d89df7b18",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1627,6 +1941,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration-boundary.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1634,6 +1949,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration-boundary.json",
       "sha256": "365a919483b595bcab2d09dc88aea910ab3676431ad9e2608eabf4b7f720cf96",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1641,6 +1957,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration-boundary.svg",
       "sha256": "8093ad919870bd083fcdac32ca4d0a45d9da23a4bddc6a29a08b2e6f9dcc2557",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1648,6 +1965,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1655,6 +1973,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration.json",
       "sha256": "534f1b8ede313a9454e2a0ee553505f20153e5742091d6d50185fedac404aa44",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1662,6 +1981,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-integration.svg",
       "sha256": "223d7880e6ce1da374b2c9d0156e2616892b3140edafdd50ef97155eb3853ee1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1669,6 +1989,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix-boundary.checks.json",
       "sha256": "8cfa50022ebc712c257cba70200b757e2cfeafacc685248d6578cb61d6a57888",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1676,6 +1997,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix-boundary.json",
       "sha256": "cf42fa18c84b842776b931b886cb310947c2e13eeed49b14c9b4d943ac3c8550",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1683,6 +2005,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix-boundary.svg",
       "sha256": "60fa92610f748e1b68e98d58316f5828ecffcd1cde496b05fa4004492e44eca9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1690,6 +2013,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix.checks.json",
       "sha256": "8cfa50022ebc712c257cba70200b757e2cfeafacc685248d6578cb61d6a57888",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1697,6 +2021,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix.json",
       "sha256": "808d609a3229b6bbeb4f4d687527509736ed0c5b0a83de013b510401f3f71ea3",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1704,6 +2029,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/dp-security-matrix.svg",
       "sha256": "e5abc876b85fc6457470f2cb0ff5f4355c0dd50253e790c9fc77bf43a9f9e288",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1711,6 +2037,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er-boundary.checks.json",
       "sha256": "0a8fa58f50c94ed66651ee7ade10c9031304eddfe86ecbc22083ec3fd4b8f07e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1718,6 +2045,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er-boundary.json",
       "sha256": "4cae2dcca31ffc2a7a6da5f00647da99c576cba65ce9e38d85b7bd08e4575fd4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1725,6 +2053,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er-boundary.svg",
       "sha256": "37cef52aa925cef35f679d6fcd2a6abb9b5b0972320ed0f97391b81dfbffc9c5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1732,6 +2061,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er.checks.json",
       "sha256": "0a8fa58f50c94ed66651ee7ade10c9031304eddfe86ecbc22083ec3fd4b8f07e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1739,6 +2069,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er.json",
       "sha256": "f2cba733323dd7172fca06f6e41e021b40a2f0beeeed72f8c6b98f1b48784385",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1746,6 +2077,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/er.svg",
       "sha256": "ebb731896bcbf85142bfbe9fa1f2ca61978a4a78b2cb8a03c3f38f72996d02ba",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1753,6 +2085,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone-boundary.checks.json",
       "sha256": "dc7d53b7171b23c3aada8eaf22a631a37780798a8ae774e681b2e84b03d7b3d4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1760,6 +2093,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone-boundary.json",
       "sha256": "7c961ba642040051a0d20eed2fdbcff7211feec0fec78dd03d94525318d2e402",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1767,6 +2101,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone-boundary.svg",
       "sha256": "6e144c03b212aef8e4f83484498a052be9f2f0c0e059587602c96dbaffed9470",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1774,6 +2109,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone.checks.json",
       "sha256": "dc7d53b7171b23c3aada8eaf22a631a37780798a8ae774e681b2e84b03d7b3d4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1781,6 +2117,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone.json",
       "sha256": "a5fd63a4b04703644fd38f766a643f86df50c62bd575e5329107607e7f7494d7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1788,6 +2125,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/fishbone.svg",
       "sha256": "6a72e5fd08523be7b967e495f3b7a524951975f048caaf266aeee77487e66cf2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1795,6 +2133,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart-boundary.checks.json",
       "sha256": "fa52b4176038581675f22a9ea078686228fd575022ea35300b83eae4819179c7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1802,6 +2141,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart-boundary.json",
       "sha256": "eaa552f57ba6dd9f781eaeae31e0d576241b69aff8e064c0a53f8b8b452bb915",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1809,6 +2149,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart-boundary.svg",
       "sha256": "104a1ca55ef2a6d119f8cea7b026435844c7055b4f2f7078f686ae4e86c34875",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1816,6 +2157,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart.checks.json",
       "sha256": "fa52b4176038581675f22a9ea078686228fd575022ea35300b83eae4819179c7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1823,6 +2165,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart.json",
       "sha256": "eda6cc967201d018df019b5602502ec718ec033c52de90e7deef8f7dd24fe1e8",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1830,6 +2173,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/flowchart.svg",
       "sha256": "c721ea738c49e4b5de9148118b1380cbb1f9ee54394a2c0b7bfac96a90ed82c9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1837,6 +2181,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt-boundary.checks.json",
       "sha256": "50d3acaf296718c78a57185ddbf2923a85e0877cb0e138726e5592ba90199332",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1844,6 +2189,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt-boundary.json",
       "sha256": "e295b6dfd0982cbd1d217ad6e0623bc77f7fe2ca0c5b1cbac8b9c40e7d5fcc9c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1851,6 +2197,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt-boundary.svg",
       "sha256": "c3db8ad94d12bddbcf326fba2eb796d5996e45d06d6d87c2cc58c93e80ac7542",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1858,6 +2205,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt.checks.json",
       "sha256": "bd0f62ff02919a35b84231de3dc1b175edb931b413e7ecfb9a52ff39c8f8e30f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1865,6 +2213,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt.json",
       "sha256": "1526d8147a486283425f2c3a894ffe668ce9f2498e6e4747ce3bcb98d3ff6a84",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1872,6 +2221,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/gantt.svg",
       "sha256": "4c2f12aeba9627380700656b8922d9bd87ba4808bdc57ee8107114b6e7da0d2c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1879,6 +2229,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level-boundary.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1886,6 +2237,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level-boundary.json",
       "sha256": "804d0666df399b2e5f41a1901673835649007012ee99c272a8c1e8628213c5f6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1893,6 +2245,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level-boundary.svg",
       "sha256": "0b5ef1574cd9924ebff9d3edd98f9db427d70db24541435c2548736e4bf6aedc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1900,6 +2253,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1907,6 +2261,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level.json",
       "sha256": "31386944c24ad591f4956c0820b7ca128d27997c18daf8cf0d5dbe64dfb1e3d5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1914,6 +2269,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/high-level.svg",
       "sha256": "dd3f1ece35876162a5a882a11f483bbb96e068ed2cc192dbc41bc195864cd0f1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1921,6 +2277,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state-boundary.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1928,6 +2285,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state-boundary.json",
       "sha256": "02444753b3d6d4aafae40e527555c5f2ecb583ff55fd8624df9df6a626387baf",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1935,6 +2293,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state-boundary.svg",
       "sha256": "54ba4e09b3761bff5a1bab4ed67e304cc16748d38381f2618e6f57a6be1b0f24",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1942,6 +2301,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state.checks.json",
       "sha256": "3c1f14873988a6c2a5e679f014b26187475cfc7b58011f3026d7cc3e9e1021f7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1949,6 +2309,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state.json",
       "sha256": "181c42176e156f38fd4dde665eb79439a36e27f64ec717b7121b05d1fc827709",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1956,6 +2317,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/it-state.svg",
       "sha256": "d4634ebd684ed58e8916f2c45a8143218c50ff2681ae10c0f1d2646491cbaf6f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1963,6 +2325,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey-boundary.checks.json",
       "sha256": "4953991650ff7860f2484b326e2adf1b513175fab6a8a3680b02a1187fdcc858",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1970,6 +2333,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey-boundary.json",
       "sha256": "1663d6cedad2638bfd304b81ea506c849aa20529a36a77079b1495807d2a289e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1977,6 +2341,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey-boundary.svg",
       "sha256": "1d459efc12bf64e426e253743e3e7113aea4cbe7d6561463f7e6bd6717cd8c85",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1984,6 +2349,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey.checks.json",
       "sha256": "4953991650ff7860f2484b326e2adf1b513175fab6a8a3680b02a1187fdcc858",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1991,6 +2357,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey.json",
       "sha256": "29cb3e83a1a45e3b7f6b22584708909f5728fead168c9f47e53ee0ff155fdcab",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -1998,6 +2365,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/journey.svg",
       "sha256": "ed2a6091b39107535c38c1167935ea8bcbbe9e5131b36026d9508b9e174ea490",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2005,6 +2373,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban-boundary.checks.json",
       "sha256": "d48304bdf69f88083e26afe2e031a822c334a017c6e64da6ec24f3d9069f2b13",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2012,6 +2381,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban-boundary.json",
       "sha256": "a3a21fe66b31ffb34eec90cabf1c40fc60bb1009a1d192e7bb339827e732968e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2019,6 +2389,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban-boundary.svg",
       "sha256": "01c291bc878aef7e901fed83d997a4bfe18c6b3d8dc2b9a427e2c79381abef04",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2026,6 +2397,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban.checks.json",
       "sha256": "d48304bdf69f88083e26afe2e031a822c334a017c6e64da6ec24f3d9069f2b13",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2033,6 +2405,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban.json",
       "sha256": "f95c29bf419372c440238cfd1480729b94c2528ec014b6faada3f77005f63ae5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2040,6 +2413,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/kanban.svg",
       "sha256": "9ed31df22d41ad4107bb436b1fc22c655e604e9f4f3c55576312ce102fa621d0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2047,6 +2421,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers-boundary.checks.json",
       "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2054,6 +2429,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers-boundary.json",
       "sha256": "5a3af44a1be0d98f315f55535f65eebabbb18a7e935766f02433029ba62e8178",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2061,6 +2437,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers-boundary.svg",
       "sha256": "fef77b34d5f39c326df2f109ab78cbaea12a317bbbe87803ee4bd8194ab2c731",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2068,6 +2445,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers.checks.json",
       "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2075,6 +2453,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers.json",
       "sha256": "a82dbebef171dbc002363f6fa6ade7e7b402dc4c245bd3b04db4cfed0b7db9a5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2082,13 +2461,15 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/layers.svg",
       "sha256": "5ac826d5d8907ddc021fa55780bea23f54dd06946c52a98f3687b037c9bc3f06",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
-      "basis": "current-project-skill",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line-boundary.checks.json",
-      "sha256": "05f6edf678226c36533ceee1ed968abc1808ba7f83f884fa1eedcf5763776b89",
-      "unchanged_from_current_skill": true,
+      "sha256": "6c0f752f00f0c30ba79956c51c0710b137abc0233a571329d4ceb5aae02443f1",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -2096,20 +2477,23 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line-boundary.json",
       "sha256": "1467143e2b7672ecbb1374da0c27b24b580349f874a32f2e84a9e60aaeb51872",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
-      "basis": "current-project-skill",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line-boundary.svg",
-      "sha256": "3869432f005abfb1bc89f03060a7d9d430f8b0691c41c6ee43ec4195cfb68da0",
-      "unchanged_from_current_skill": true,
+      "sha256": "d0f7698a5d45aa9458350a0ec4cf49a86897c83bc790748cf4483d7895a307cd",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
-      "basis": "current-project-skill",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line.checks.json",
-      "sha256": "2ee5d8d6661a4f13e941eedf493b622b9cd3c32687a8279d583791324af929c1",
-      "unchanged_from_current_skill": true,
+      "sha256": "c4d230f1c093882d80ccd3380e708fc8ca03ac1799e185a86245770db4a037a3",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -2117,13 +2501,15 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line.json",
       "sha256": "f4f9e2810584024249e40a824535ecdf388b89592adf25bbb552b7ea50bfadab",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
-      "basis": "current-project-skill",
+      "basis": "deployment-response-correction",
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/line.svg",
-      "sha256": "03ff3cca561d00af0f2be9e0704e9650e12895ad53cecf72b6875113aca33c8e",
-      "unchanged_from_current_skill": true,
+      "sha256": "d647c494891dc24dd5224da58bde1d9a97aa451569a1796095b62b83db9ad9f8",
+      "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": false,
       "upstream_origin": null
     },
     {
@@ -2131,6 +2517,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop-boundary.checks.json",
       "sha256": "1f6473e149e7dbe6ceeb373d6647082b5b454f51d91a5b03d6306baf1010b8ce",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2138,6 +2525,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop-boundary.json",
       "sha256": "5573242383e258b539b43b7f94b40d1411223a96b35c8710b942cb3004c2062b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2145,6 +2533,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop-boundary.svg",
       "sha256": "777e928e2d4e75460ca17d857917c9291139c21e4bab145027634ab61954e62f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2152,6 +2541,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop.checks.json",
       "sha256": "1f6473e149e7dbe6ceeb373d6647082b5b454f51d91a5b03d6306baf1010b8ce",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2159,6 +2549,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop.json",
       "sha256": "1ef606e687735a2289631b6faeee6c690c34a55dc0fb2453cba1ddc5feebc7eb",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2166,6 +2557,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/loop.svg",
       "sha256": "851392fefb7324edbae68a1a5e02e88030f83a13377564b28b328014029ea507",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2173,6 +2565,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion-boundary.checks.json",
       "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2180,6 +2573,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion-boundary.json",
       "sha256": "29d250abdcd6854d2d84799ed02c8e6e2441df465f43b33f591c0eb00c7597d5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2187,6 +2581,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion-boundary.svg",
       "sha256": "dfc2862496eea8004a8285b9dd85aec16322ec956531d17208f8f354ed244c79",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2194,6 +2589,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion.checks.json",
       "sha256": "76fd8cd5721a9106b8e43c3e411f92d7ab87a04efd1090325f7201841680132c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2201,6 +2597,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion.json",
       "sha256": "4dac1b18549ee7ffdcdf71351a11004402d4e8830f8a65c8497d4e381904a5fb",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2208,6 +2605,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/medallion.svg",
       "sha256": "fddd017405bcc38c1f5c4123626beef60d8893451d08b35a7d74b3436e2d0e36",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2215,6 +2613,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested-boundary.checks.json",
       "sha256": "14932725ed382813cd947cfebed593ea08ce918485c74c5b376a5a6ba310abe0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2222,6 +2621,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested-boundary.json",
       "sha256": "e7ebbe6d2625a60e8b3f8171b90695c2db7693cb6a6999434ba653eb0d75371b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2229,6 +2629,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested-boundary.svg",
       "sha256": "9cd61234bcc308bec3591f9c31783d0e4d62e400b9c787756082512799815ea4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2236,6 +2637,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested.checks.json",
       "sha256": "14932725ed382813cd947cfebed593ea08ce918485c74c5b376a5a6ba310abe0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2243,6 +2645,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested.json",
       "sha256": "4772e7fac7370c3c2eab3ffd1fdd46e60757e2f4ac9248c2238b6f224535a33f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2250,6 +2653,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/nested.svg",
       "sha256": "9fe32f9f5bce328a6fbeea42c24d5348d0a0b575a4ec12e2e671f9f870d5864f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2257,6 +2661,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart-boundary.checks.json",
       "sha256": "ff29c179e1a9066072286ac1adfce773dcef7c0440dcae67ec9ba41599030e84",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2264,6 +2669,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart-boundary.json",
       "sha256": "75c68c83faf00480fc1483535eac3d81d5860c1eef06356a084afbd9dea1c97f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2271,6 +2677,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart-boundary.svg",
       "sha256": "c65cf5bfa50f2304562bd86cfdabf13e1571b22d0dace454722d5df5c39f4228",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2278,6 +2685,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart.checks.json",
       "sha256": "532401f52e098a0faadedb89610b45457db20ddbc99b1fd1eb1b497c6ac507f1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2285,6 +2693,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart.json",
       "sha256": "8692e9078fb2cff4e58f242a6fbf770754ccd848f8c5506b1db5c5c1dd7ac163",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2292,6 +2701,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/org-chart.svg",
       "sha256": "bb8528bf3188f3618534e0d3c7b848aaa1fe2abce32a5afcd90a60f2716fcb50",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2299,6 +2709,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar-boundary.checks.json",
       "sha256": "6c4f67fd1c35aae47f4ad2c0038a0b29655630ddba6616c4f797a2acdbc4a0b4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2306,6 +2717,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar-boundary.json",
       "sha256": "923fc52751d3023134989a20ed30f8757aa7781e1fc1e4abea727b99acf7f420",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2313,6 +2725,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar-boundary.svg",
       "sha256": "ac184623f2df81de431d86d4542ac214e30155e59aa2de9e128765746fec6476",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2320,6 +2733,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar.checks.json",
       "sha256": "b54e1cffa19dbb5561aab5aa1771f463288b39548c0186218defbec1a4d08e16",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2327,6 +2741,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar.json",
       "sha256": "4eb91781a4df7036541a41fac103c41ca7d07ecb04cdfedc98a31d3a14b94cfc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2334,6 +2749,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/polar.svg",
       "sha256": "cf1ba429c3b0bb1c849d0cfe3d9166c934ad04a5ae7ceb0303221111261e261e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2341,6 +2757,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process-boundary.checks.json",
       "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2348,6 +2765,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process-boundary.json",
       "sha256": "78abd836a40212004ad8a44fa09dec921575e28f07126feac8598d761ac519c3",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2355,6 +2773,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process-boundary.svg",
       "sha256": "b1eb06bf481c70035aa384ba6f996fbdf1b6bb1a4cd3b43e7d79d1fc98cec0fd",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2362,6 +2781,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process.checks.json",
       "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2369,6 +2789,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process.json",
       "sha256": "349a512549e0a349f4a9dd4a11f0764e3b0e9bdd0e1c41b36dc112f8f99f9414",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2376,6 +2797,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/process.svg",
       "sha256": "6f678ece7553d6746d8e1aea70967ca7ab23abd6b7a4ac48e7b4e61924de0ce2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2383,6 +2805,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid-boundary.checks.json",
       "sha256": "a90411420c9de118cee5a46a88ab9820e6036947aab226418f0e31f06de7be3f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2390,6 +2813,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid-boundary.json",
       "sha256": "e30dbf0d8b5619fb5b7279ecf1a41c70e4f38e19bea6f018ac58e4fe1913a8f2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2397,6 +2821,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid-boundary.svg",
       "sha256": "dcf6983342863666b500d65ad4c6f13389a14506db6d542ec400d5d79541054b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2404,6 +2829,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid.checks.json",
       "sha256": "a90411420c9de118cee5a46a88ab9820e6036947aab226418f0e31f06de7be3f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2411,6 +2837,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid.json",
       "sha256": "7f497b11b5875a8baa7d1eb10781e193ab761783679c1b0ce4866b3518639df0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2418,6 +2845,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/pyramid.svg",
       "sha256": "3e48c157a0c2c787e9938f73548738e8c69a6b73cd2bc7814796d0653789fbe4",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2425,6 +2853,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant-boundary.checks.json",
       "sha256": "3e1acea01476a68868ecbe5430f55c6232bf29cd65e0277ec45e2663d6bd13f6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2432,6 +2861,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant-boundary.json",
       "sha256": "c29fea3389175f14b0ef7ff6c1f622e081db9012cee28a1b476a7679e0d1d6b9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2439,6 +2869,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant-boundary.svg",
       "sha256": "75861528bddcacf9d28680bab12f6713f86722f6ac936d355d44303177c605c0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2446,6 +2877,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant.checks.json",
       "sha256": "c651580205bc71e604ca5cf533ff9e445ae27adba063d2551d0a8723c3394372",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2453,6 +2885,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant.json",
       "sha256": "8c59215e27555e99d9e6cea1c1d432c6425eb52b32a33d1a0191b7ee6d95a076",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2460,6 +2893,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/quadrant.svg",
       "sha256": "304a22e92a76ccccc0b19f61b1d91a615351bbcdbd60c074251f90d85841b524",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2467,6 +2901,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar-boundary.checks.json",
       "sha256": "3fc18172c588910d3ffbb15865aa65b2a6357b93224ca25eb246bc67f6dfafa2",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2474,6 +2909,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar-boundary.json",
       "sha256": "094d31b7bba0fab736ffd3e3a13dc815b2684e8a7b13eec5e195348e0b9b6283",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2481,6 +2917,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar-boundary.svg",
       "sha256": "302c1d742fd2772a71fb0bd1a7245b78f8804c7dcfdc6041efba8ebc4eb98d41",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2488,6 +2925,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar.checks.json",
       "sha256": "f58f2e8a3d1f1162e30aa9aa27a5c263a9ae42a68607d112e65f4ded4f667fea",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2495,6 +2933,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar.json",
       "sha256": "dc909043b8a9fa544d021076530ea7183c12bcadcf11086c7d2981f4d9d5a3dd",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2502,6 +2941,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/radar.svg",
       "sha256": "1220a569966132848c2586fc6bcae29a41982eeb6be59676019d315820577fef",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2509,6 +2949,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey-boundary.checks.json",
       "sha256": "747a57f5550b3885e064a061ec9fa9487c931b8cf999504870aef198369f2920",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2516,6 +2957,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey-boundary.json",
       "sha256": "5c7e2932801ac82e30e66eb6716b9674b8257f6ebdf54b8fed67ded2a21bd94e",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2523,6 +2965,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey-boundary.svg",
       "sha256": "b5e915b98c8afbdbd49fe8f22d071abd862dc19651476067d0d989a7c501524c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2530,6 +2973,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey.checks.json",
       "sha256": "ac89b3f983d8e6affad0545f47daf5dc924e66a2e380e347075bc04183269092",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2537,6 +2981,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey.json",
       "sha256": "cd7b67ed061ea0fc7a4674684f2d1422460924c69ac5da01e65d8582e14f40c9",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2544,6 +2989,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sankey.svg",
       "sha256": "92371dc46312182929f14f9ddf9a6fa965741f5b1d56d507991a205c39ec245d",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2551,6 +2997,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter-boundary.checks.json",
       "sha256": "148462b8ec594ebb915706d148e3afecdd1fde887b74e92b865ca3c9e7d8cb3f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2558,6 +3005,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter-boundary.json",
       "sha256": "5bbd1bc542d3b68b698a49fa954feb3571d6587ab00d1ff92e85ebbf02c61d5c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2565,6 +3013,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter-boundary.svg",
       "sha256": "efea70827b37598433dec8b413e1e50390ea3999d04d1bd45822df17ce5d8d64",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2572,6 +3021,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter.checks.json",
       "sha256": "476143a1c7ef8619c8582eabfd206bd222c7aadeef39668e622cee582b1e04ee",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2579,6 +3029,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter.json",
       "sha256": "791432947c4a70a4a4387bbd105b19f6baa53b1a8bf9b42cdbad838b22327054",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2586,6 +3037,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/scatter.svg",
       "sha256": "b88e90ab6350ce33d68d4c796cdff2e45f8559d434a6159a88716c39d5c54cc7",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2593,6 +3045,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence-boundary.checks.json",
       "sha256": "1f6409452988f807b3c0e867fde9a318fb221788d5b70c7f9800f7d24b04cb47",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2600,6 +3053,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence-boundary.json",
       "sha256": "f24c774add8bfd1a95936fcfb6a5ee8a4e7ed200403299381911d93bb6d83d03",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2607,6 +3061,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence-boundary.svg",
       "sha256": "6bd169e077419c883434421c7f78e86341e70f32b264b5394dd8de5111a2f678",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2614,6 +3069,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence.checks.json",
       "sha256": "1f6409452988f807b3c0e867fde9a318fb221788d5b70c7f9800f7d24b04cb47",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2621,6 +3077,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence.json",
       "sha256": "540a4ff274314b6a6cef999d1011da8c2a3c4f6afd36a9ba3157c1c0d3784715",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2628,6 +3085,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/sequence.svg",
       "sha256": "3d9ddb4dfc6954ae51165911dc3d74fca64ce79d779e339f3e95404ff6e27f28",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2635,6 +3093,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state-boundary.checks.json",
       "sha256": "57b9a1e8babc390d54ccd84d634db69a5b601f2624bad063086598dcd3f4f8b5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2642,6 +3101,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state-boundary.json",
       "sha256": "f33da3140267aae31a6295073db42afc8d4be15612726edb53f9e0b78c9ae70c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2649,6 +3109,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state-boundary.svg",
       "sha256": "041d7c5c7a57e14dd0126d5f65ab1fe4450e5fac44f91a955b7a943d3fa00ffe",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2656,6 +3117,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state.checks.json",
       "sha256": "ced6ce687f650d44b8474d0ead494ab96aab6758c7d7b71b27c49f8c5fcf15f8",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2663,6 +3125,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state.json",
       "sha256": "ce098d3753f7d9cc221abdff761b0e71f7ae7bfc8a0bfb576218b4cec1628d47",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2670,6 +3133,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/state.svg",
       "sha256": "5325d8c5564e11d9bfc5dfa1f1a5f0016bf2b091a4e47036dd273489d653efb5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2677,6 +3141,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map-boundary.checks.json",
       "sha256": "1c449e0713881ab1287f39bc4bce55d67c615b644f7099e0b0b527f672dc05dd",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2684,6 +3149,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map-boundary.json",
       "sha256": "2b057e47f015d4706cd4ef26596c512f3e6e213bb15a975f50d5ebe3bd320257",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2691,6 +3157,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map-boundary.svg",
       "sha256": "6011f5eac3c8d79a7a3a672eff500fc37efd46bf65cb78785c7241d6282d4d6c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2698,6 +3165,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map.checks.json",
       "sha256": "1c449e0713881ab1287f39bc4bce55d67c615b644f7099e0b0b527f672dc05dd",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2705,6 +3173,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map.json",
       "sha256": "92f49632ee79dfbb9ef3673022dfcf0e74dbecc4fcb8368a0d29695e9edb880f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2712,6 +3181,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/story-map.svg",
       "sha256": "f9d19e31dde37dc20912658731f24b95f03d7afb233a222afafe7513bc03b111",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2719,6 +3189,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane-boundary.checks.json",
       "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2726,6 +3197,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane-boundary.json",
       "sha256": "6ccdff0527e909d07298d84129773e991590a0038d001b9bee9ed5e94bf0be35",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2733,6 +3205,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane-boundary.svg",
       "sha256": "fdf6126193d370db84296b6a9c5b561ceceeaca8aac7a4e8d19a2a18cf766ae1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2740,6 +3213,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane.checks.json",
       "sha256": "3985cbf695d5295d8c0868a576fa7170f14223b6e6b14b704dc29464c4efacb5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2747,6 +3221,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane.json",
       "sha256": "2660208f81e3db2f462563a79429a6f18fdaba9a7b6438ab086d26e72ea8cc9c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2754,6 +3229,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/swimlane.svg",
       "sha256": "587b4f835daf7ed699bec12fba60ce511d5f371cccf94c7872ceeeb4f0ed89af",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2761,6 +3237,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline-boundary.checks.json",
       "sha256": "a6db4e563762ac6045d6d8621cf36bf79c98d0bccba3590939bd68ed4213a972",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2768,6 +3245,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline-boundary.json",
       "sha256": "e76d308b5db15e299b87ddb4fd2d74d21ea2e4ab94e74b3038d3144815a1a09f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2775,6 +3253,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline-boundary.svg",
       "sha256": "b74be68b51a173928ecee4ffcd66f9f3437e27047bb587f6b3f0a77de518d5b8",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2782,6 +3261,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline.checks.json",
       "sha256": "ab2a5d2697812dac59ff9f4611f6168967faa4b52e992ca9e17812f23c8714ae",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2789,6 +3269,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline.json",
       "sha256": "f54b0ee634f790013122f1b512fe3144899772f3d85d43ed0351ae64a4c13399",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2796,6 +3277,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/timeline.svg",
       "sha256": "f172bbf7825b3034cfdde50358f7c391ee875bd280aaa9e998ddfefaa0c73f5b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2803,6 +3285,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree-boundary.checks.json",
       "sha256": "532401f52e098a0faadedb89610b45457db20ddbc99b1fd1eb1b497c6ac507f1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2810,6 +3293,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree-boundary.json",
       "sha256": "aa029a666a7bba0dc8e8d0795ce3e08d3c1e274ef9bf54fc8239a71e03cad0c1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2817,6 +3301,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree-boundary.svg",
       "sha256": "e453ab2bb7dd81d4cc911749132751dfdfe9c1500155ccaebc06d9313165f2bc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2824,6 +3309,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree.checks.json",
       "sha256": "532401f52e098a0faadedb89610b45457db20ddbc99b1fd1eb1b497c6ac507f1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2831,6 +3317,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree.json",
       "sha256": "6e87d2351bba47bf8c0098bc461f1ca5d1ce32e7fda4555bdf4fecfd05853826",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2838,6 +3325,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/tree.svg",
       "sha256": "8bb489783f797a2fe02abff1c133e530d9346c16a52eabda74dfdedb9d801fbe",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2845,6 +3333,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap-boundary.checks.json",
       "sha256": "8d42371fb5cccb92b96cfed8a907036245012e514c21cdae9298de4da1a31891",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2852,6 +3341,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap-boundary.json",
       "sha256": "53e28f6b7c458aa1a64c84bf548a3d5ebff008e9cda11da40ca836665e92848a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2859,6 +3349,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap-boundary.svg",
       "sha256": "0886ee9b42946fc4a0c7d4a823cc30ec2333313c89c47564a4082fb9b2705665",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2866,6 +3357,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap.checks.json",
       "sha256": "9ae5da602e76e8fb49a8bdc6d7f2b3a8f2d679f8fd5526908f8b2e3fe972b504",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2873,6 +3365,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap.json",
       "sha256": "dfdb4317e0ff929cc93b98bd32643a5acd6c743ac3cf9cc0a06dd1a450e43fbe",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2880,6 +3373,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/treemap.svg",
       "sha256": "f90bece44fef76f794acf1abe453adae4b100e66df480b8bfe80f076d36ed835",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2887,6 +3381,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class-boundary.checks.json",
       "sha256": "d3e3026cb91cbe991eb848ed87fc3d772da9f1e9e5ea272e3edfd29b375cff4a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2894,6 +3389,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class-boundary.json",
       "sha256": "9850d181b411ed205a81252029e9d1544c20b6aa72878c366e5c8dff1df18454",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2901,6 +3397,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class-boundary.svg",
       "sha256": "35812b31c865189d24a18153a644810f7816d2571cbde2f3f7ba4403533f3d7f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2908,6 +3405,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class.checks.json",
       "sha256": "d3e3026cb91cbe991eb848ed87fc3d772da9f1e9e5ea272e3edfd29b375cff4a",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2915,6 +3413,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class.json",
       "sha256": "f2c049553bc13d6643fad0d6d67a14e16db87d454807e858d4eb918f79e1843c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2922,6 +3421,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/uml-class.svg",
       "sha256": "985fc9e1ba97a49af3db8e1e85aa12c3e92699ed951b9f04f3a95bac550c3362",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2929,6 +3429,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn-boundary.checks.json",
       "sha256": "b8fb9c2ca47444c66e90fd7613a10479578e4c204c0c4535c403d562763dfbda",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2936,6 +3437,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn-boundary.json",
       "sha256": "cff690d5689aef24cfb656ce2b8545898fd35748812a96f321cee1d4ff6a9660",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2943,6 +3445,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn-boundary.svg",
       "sha256": "1fee32efc9d0aa3a6a6f863d352c72bf450de013305c730a9e0e7726d427b834",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2950,6 +3453,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn.checks.json",
       "sha256": "b04a250dcbdc4f704a2db438b507315b7a58348366e25a9891b9bd02fafa40dc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2957,6 +3461,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn.json",
       "sha256": "df29348229af444849c2431bea68bda54b08cd03a2b1df15de48059054cbeee0",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2964,6 +3469,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/venn.svg",
       "sha256": "c7239fb2e32008ab430fd6239334780500a742067bd44cea2a60dca77674c44b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2971,6 +3477,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley-boundary.checks.json",
       "sha256": "3e1acea01476a68868ecbe5430f55c6232bf29cd65e0277ec45e2663d6bd13f6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2978,6 +3485,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley-boundary.json",
       "sha256": "5313afc77328f89aa2963f98baea5af2386fb0d6baeeffc8d44d1f0df45ae7a6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2985,6 +3493,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley-boundary.svg",
       "sha256": "ab3446b6a3ed894c3a44f187100af4e645bdaa3886c2bcbe459a5c2f1028225b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2992,6 +3501,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley.checks.json",
       "sha256": "c651580205bc71e604ca5cf533ff9e445ae27adba063d2551d0a8723c3394372",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -2999,6 +3509,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley.json",
       "sha256": "08f9223ce7d3d97b56f803bed968bc97b7037612fcebfbce36986c9a74b090d6",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3006,6 +3517,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/wardley.svg",
       "sha256": "452d316723f8e739eb365d978620f17bb43a0bd4cfa8e2aad48f7f4b953084d5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3013,6 +3525,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall-boundary.checks.json",
       "sha256": "00c87ce2e0044f66c20700dde8a5c603ae3df0b8d350d143afa4d63647abcd41",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3020,6 +3533,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall-boundary.json",
       "sha256": "aa6b20be77ad579eb92afbeba7031859c86b43da45332a972bcb815fc9cbe127",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3027,6 +3541,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall-boundary.svg",
       "sha256": "3e48662c06458bb9e5bc35875f7da9d7a879d0cac35bfb09e8d9a5075b70e2e3",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3034,6 +3549,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall.checks.json",
       "sha256": "c82249f39aa6e5dde19fb1b74382820429b88620a67597b648c34484e1dc33fc",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3041,6 +3557,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall.json",
       "sha256": "482f084f5b1db88e8fff095c9e56666632a1ee6cb56f3b374dbe1ce0ca687a60",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3048,6 +3565,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/gallery/waterfall.svg",
       "sha256": "e6d8bbeee4d1c402afbe4ba6d3de518b0bfa82199497551d734f3082cbb7484b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3055,6 +3573,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/orientation-table.md",
       "sha256": "d9295086539bdfffd9edc6f08121ab58a8a21c2038aad093d3f8a43d0542f18b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3062,6 +3581,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/orientation.json",
       "sha256": "1f5d27f59f420532bab4bf173f68aabf6792f970035dbd8e8fb05ef8b9f93f75",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3069,6 +3589,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/orientation.md",
       "sha256": "1e4b0ca518d1ba77ac898bf67e6bfe51f99bf27b2d831b5ddc5d353b24f33648",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3076,6 +3597,7 @@
       "path": "rust/kami-ko/tests/fixtures/visuals/orientation.svg",
       "sha256": "1730f842afe47feddc51ac1d375b9f4b98754f858e21f0a1f7889d92c7e29fc8",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3083,6 +3605,7 @@
       "path": "rust/kami-ko/tests/links.rs",
       "sha256": "1e44ab6634dd77254d19c16dba386ac7846039b4f3ca977fa908960c45637cc1",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3090,6 +3613,7 @@
       "path": "rust/kami-ko/tests/packages.rs",
       "sha256": "1285241277aeb4ac49be4c2dc741b804d546214f15810261432764bded49f7c2",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3097,6 +3621,7 @@
       "path": "rust/kami-ko/tests/runtime.rs",
       "sha256": "5dd8efe21388e9b466939281f67c771b63eadd0851047fc10e147b0bce8addcb",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3104,6 +3629,7 @@
       "path": "rust/kami-ko/tests/support/mod.rs",
       "sha256": "3ab3f615cdf27c37ed4f154fe52328f6798709e10cd1cad6e2cf1064a7f57b67",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3111,6 +3637,7 @@
       "path": "rust/kami-ko/tests/visual_types.rs",
       "sha256": "8ed53449d74de9173bac65d12c788636ece7d7313c0e833498fab68c1d7cb292",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3118,6 +3645,7 @@
       "path": "scripts/browser_check.mjs",
       "sha256": "4317a5d6310e37241fd21cbdefc996e8e7baa50d0710f497e9d7b1d2f0c8ed4f",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -3125,6 +3653,7 @@
       "path": "scripts/content.py",
       "sha256": "3b7d1a1505e94ead07838f3387a4ee9d8e76728bf0d3abc8a82f724201fd841b",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/content.py"
     },
     {
@@ -3132,6 +3661,7 @@
       "path": "scripts/highlight.py",
       "sha256": "fd787f1ca410bfdbb9a10ab74abbbee9239ca0bd98a248d7c0494e324008add6",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/highlight.py"
     },
     {
@@ -3139,6 +3669,7 @@
       "path": "scripts/html_visibility.py",
       "sha256": "ee987ed8ba6e1adaac3227f1d54cdbba16b8c5b1c5c7d4ab583eda39eea23b87",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/html_visibility.py"
     },
     {
@@ -3146,6 +3677,7 @@
       "path": "scripts/library_adapter.py",
       "sha256": "5abdc1a576d687a3514c8bc5d710f264ec663f9f0bcfb7ccf87144638af78be6",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -3153,6 +3685,7 @@
       "path": "scripts/math_render.py",
       "sha256": "da6b6e9331dccb6ae2fb7aa4739c1904fdf40dc6d1ca9292bfd4950abd5fb02f",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/math_render.py"
     },
     {
@@ -3160,6 +3693,7 @@
       "path": "scripts/mathjax-runtime/package-lock.json",
       "sha256": "0f3e3a7df7a08aa3ceef5e3d7079efbc5ebecf5894e6d8d19a84bf518da55a8c",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/mathjax-runtime/package-lock.json"
     },
     {
@@ -3167,6 +3701,7 @@
       "path": "scripts/mathjax-runtime/package.json",
       "sha256": "5eb7b6e39adde0c20940fa262dfa34af190c17fcdfc1de29de84b7c0d1c2d4ef",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/mathjax-runtime/package.json"
     },
     {
@@ -3174,6 +3709,7 @@
       "path": "scripts/mathjax_svg.js",
       "sha256": "708a66bdb3e7025cee5eec4c0797f7a27550e33e034be9c5d36f5de4a0893aba",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/mathjax_svg.js"
     },
     {
@@ -3181,6 +3717,7 @@
       "path": "scripts/mermaid_normalize.py",
       "sha256": "0c137cfa15b80394c5364b295fafb6ad40c539e1d1cb8dfa688e72bbe6db76f5",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/mermaid_normalize.py"
     },
     {
@@ -3188,6 +3725,7 @@
       "path": "scripts/mermaid_render.mjs",
       "sha256": "36e159e3aaebdd52021939c46ff08ede697c81f6569f09744ae870d878b29545",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -3195,6 +3733,7 @@
       "path": "scripts/optional_deps.py",
       "sha256": "f395eaacfe7e8f7e5245ac093ad6027f1065a5603f8508c74af08a72032fa29c",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/optional_deps.py"
     },
     {
@@ -3202,6 +3741,7 @@
       "path": "scripts/render.py",
       "sha256": "51d65ce7011887266a4ecb293a2ad478cbea0737b29b3e411ad54661d21857a1",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/render.py"
     },
     {
@@ -3209,6 +3749,7 @@
       "path": "scripts/runtime_probe.mjs",
       "sha256": "65940d90a47d7ca4eef5f2250960f53715ac516dfebcacdaee76df9b1cec55ff",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "프로젝트 신규 연결 또는 한국어 축약 지침"
     },
     {
@@ -3216,6 +3757,7 @@
       "path": "scripts/setup.ps1",
       "sha256": "a3513b4a9456f0876492b4367951825e2b9f5bd96558347ac1301c2203d4aecd",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3223,6 +3765,7 @@
       "path": "scripts/setup.sh",
       "sha256": "30eb61075c07d6c261e45751f9e513266b4c67eaae16bc14a801dedcf7ce69a0",
       "unchanged_from_current_skill": false,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": null
     },
     {
@@ -3230,6 +3773,7 @@
       "path": "scripts/shared.py",
       "sha256": "e5ec2e1f98b9874c3780d4f172f000304b1e66bf3b61f0a36e71b852165d3735",
       "unchanged_from_current_skill": true,
+      "unchanged_from_previous_distribution": true,
       "upstream_origin": "seed/Kami/skills/kami/scripts/shared.py"
     }
   ],
@@ -3241,6 +3785,12 @@
     "code": "LICENSE",
     "diagram_design": "LICENSE.diagram-design",
     "fonts": "assets/fonts/LICENSE"
+  },
+  "local_response_version": {
+    "commit": "ee0e594",
+    "integration": "reported defects reproduced and independently corrected; no ko.4 source merge",
+    "reported": "1.15.0-ko.4",
+    "source_received": false
   },
   "modes": [
     "long-doc",
@@ -3256,5 +3806,5 @@
     "url": "https://github.com/tw93/Kami",
     "version": "1.15.0"
   },
-  "version": "1.15.0-ko.3"
+  "version": "1.15.0-ko.5"
 }

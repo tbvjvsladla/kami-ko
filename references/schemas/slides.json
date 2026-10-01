@@ -15,7 +15,7 @@
     "slides": {
       "$comment": "긴 덱은 장 구분과 인용·수치 등으로 흐름을 점검한다. 사용자가 확정한 장수와 구조를 기계적으로 늘리지 않는다.",
       "type": "array",
-      "minItems": 5,
+      "minItems": 1,
       "maxItems": 40,
       "items": {
         "type": "object",

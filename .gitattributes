@@ -1,0 +1,11 @@
+# Preserve the SHA-256 inventory when Git checks out on Windows.
+* text=auto eol=lf
+*.ttf -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.pdf -text
+*.docx -text
+*.pptx -text
+*.zip -text

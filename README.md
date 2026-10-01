@@ -2,7 +2,7 @@
 
 > **한국어·영어 자료를 Pretendard 기반 보고서와 발표자료로 정리하고, HTML·PDF·Office 파일로 전달하는 문서 제작 스킬입니다.**
 >
-> 배포 버전 **1.15.0-ko.3** · Codex / Claude Code / Hermes용 전체 폴더 패키지
+> 배포 버전 **1.15.0-ko.5** · Codex / Claude Code / Hermes용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -47,7 +47,7 @@ kami-ko는 **내용 구성, 일관된 조판, 실제 결과 검수**를 한 흐�
 |---|---|---|
 | Codex | 사용자 홈의 `.agents/skills/kami-ko` | `$kami-ko로 이 자료를 보고서로 만들어 줘` |
 | Claude Code | 사용자 홈의 `.claude/skills/kami-ko` | `/kami-ko` 후 작업 요청 |
-| Hermes | 선택한 프로필 홈의 `skills/kami-ko` | `/skill kami-ko` 후 작업 요청 |
+| Hermes | 선택한 프로필 홈의 `skills/kami-ko` | `/kami-ko` 후 작업 요청 |
 
 Hermes의 기본 홈은 `~/.hermes`이지만 다른 프로필이나 커스텀 홈을 쓰면 그 실제 경로를 선택합니다. Codex·Claude Code는 프로젝트 범위 설치도 가능합니다. 안전하게 복사하는 Bash·PowerShell 예와 검색 경로의 공식 근거는 [설치 안내](references/installation.md)에 있습니다.
 
@@ -163,19 +163,19 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 ## 검증과 한계 — 확인한 범위만 말합니다
 
-이번 업데이트의 검사 일자와 상세 결과는 [1.15.0-ko.3 검증 기록](references/검증_26100115_배포업데이트.md)에 있습니다. [이전 배포 검증 기록](references/verification.md)은 2026-09-10의 `1.15.0-ko.2` 결과입니다. Windows·Linux·WSL용 코드와 설치 안내를 제공하는 것과 모든 조합의 실증 성공은 다릅니다.
+현지 회신 분석과 이번 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
 
 | 구분 | 이번에 확인한 범위 |
 |---|---|
-| WSL2 / Ubuntu 24.04 x86_64 | 독립 설치·doctor·회귀 61건, 40종 갤러리 양 모드 6형식, 가로/세로 페이지·표·노트·브라우저 검사, 한글·공백 경로 재설치 |
-| Windows 네이티브 x64 | 설치 스크립트는 이전 배포본과 동일. 이번 Windows 경로 접근 실패로 문법 재검사·실제 설치·렌더는 미검증 |
-| Linux 네이티브 | 설치 스크립트·공통 Linux 코드 제공. 별도 네이티브 OS 실행은 미검증 |
-| Codex / Claude Code / Hermes | 공식 검색 경로와 공통 스킬 구조 확인. 실제 사용자 프로필 설치·각 호스트 세션 호출은 미검증 |
+| WSL2 / Ubuntu 24.04 x86_64 | ko.5 독립 venv·Node 모듈 재설치·doctor·회귀 64건, 시각화 보고서 7쪽·발표 2장·목록 보고서 4쪽의 6형식 렌더 및 브라우저 sandbox 활성 검사. ko.3의 40종 갤러리 검사 기록도 보존 |
+| Windows 11 네이티브 x64 + Hermes | 현지 ko.3(일부 설치 안내·검사 범위 현지 조정)의 설치·실제 skill_view 호출·기본/시각화 6형식 렌더 증거 확인. sandbox 활성. 2장 덱 check-content는 최소 5장 제한으로 실패했으며 ko.5에서 교정 |
+| Ubuntu 호스트 + Claude Code | 현지 ko.4의 실제 Skill 호출·렌더 증거 확인. 실행 userland는 Ubuntu 24.04.4 Docker 컨테이너이고 Chromium sandbox 비활성 조건. 2장 덱 검사도 실패. Ubuntu 22.04 네이티브 성공 증거는 없음 |
+| Codex | 공통 스킬 구조·검색 경로 확인. 사용자 프로필의 실제 세션 호출은 미검증 |
 | Word / PowerPoint | 파일 재파싱·표·폰트·노트·슬라이드 크기 확인. 앱 실화면은 미검증 |
 
 신뢰할 수 있는 로컬 자료만 변환하세요. 렌더러는 보안 격리 서비스가 아니며, 호스트 도구의 권한으로 파일을 읽습니다. 처음 보는 HTML·스크립트를 무검토 실행하지 않습니다. 누락 이미지·잘못된 수식·미지원 Mermaid·필수 의존성 실패가 나면 일부 파일이 있어도 완성 결과로 전달하지 않습니다.
 
-`PACKAGE_MANIFEST.json`은 소스·자산의 파일 집합·크기·mode·SHA-256 목록입니다. 자기 자신과 설치 생성물은 제외합니다. 서명이나 출처 인증은 아니며 Windows에서는 POSIX mode를 대조하지 않습니다. `verify-package`로 확인할 수 있습니다.
+`PACKAGE_MANIFEST.json`은 소스·자산의 파일 집합·크기·실행 비트·SHA-256 목록입니다. ko.5의 `executable-bit-v1` 정책은 실행 파일을 0755, 일반 파일을 0644로 기록하여 Git/archive·umask 차이를 허용하고 실행 여부 변경은 Linux/WSL에서 거부합니다. 자기 자신과 정확히 지정한 설치 생성물만 제외합니다. Windows에서는 POSIX mode를 대조하지 않습니다. 서명이나 출처 인증은 아닙니다. `.gitattributes`가 Git 체크아웃의 텍스트를 LF로 유지하며 `verify-package`로 실제 파일을 대조합니다.
 
 ## 더 읽을 문서
 

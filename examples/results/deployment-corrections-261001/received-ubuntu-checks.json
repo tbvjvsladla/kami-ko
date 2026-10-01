@@ -1,0 +1,25 @@
+{
+  "browsers": [
+    {
+      "chromium_sandbox": false,
+      "files": 1,
+      "sample": "report-basic"
+    },
+    {
+      "chromium_sandbox": false,
+      "files": 1,
+      "sample": "slides-basic"
+    },
+    {
+      "chromium_sandbox": false,
+      "files": 1,
+      "sample": "report-visual"
+    },
+    {
+      "chromium_sandbox": false,
+      "files": 1,
+      "sample": "slides-visual"
+    }
+  ],
+  "hash_entries_verified": 275
+}

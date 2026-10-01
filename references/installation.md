@@ -10,9 +10,11 @@
 |---|---|---|
 | Codex | 사용자 홈의 `.agents/skills/kami-ko` | 새 세션에서 스킬 목록 확인, `$kami-ko`로 요청 |
 | Claude Code | 사용자 홈의 `.claude/skills/kami-ko` | 새 세션에서 `/kami-ko` 또는 자연어 요청 |
-| Hermes | 사용할 실제 프로필 홈의 `skills/kami-ko` | 같은 프로필의 `hermes skills list`, 세션에서 `/skill kami-ko` |
+| Hermes | 사용할 실제 프로필 홈의 `skills/kami-ko` | 같은 프로필의 `hermes skills list`, 세션에서 `/kami-ko` 또는 자연어 요청 |
 
 Codex는 프로젝트 `.agents/skills`, Claude Code는 프로젝트 `.claude/skills`에도 둘 수 있다. 두 위치에 같은 이름을 중복 배치하지 않는다. Hermes 기본 홈은 `~/.hermes`이지만 named profile·`HERMES_HOME` 설정을 쓰면 실제 홈을 확인한다. Windows 네이티브와 WSL은 별도 설치 환경이다. Windows의 venv·Node를 WSL에서 재사용하지 않는다.
+
+Windows 현지 회신에서는 작업 프로젝트의 `.hermes/skills/kami-ko`가 실제 `skill_view`로 읽혔다. 프로젝트 범위 설치는 같은 작업 디렉터리에서 목록·실제 스킬 경로·실행기 root를 함께 확인한다. 프로젝트 밖에서 검색되지 않는 결과를 개인 프로필 설치 실패로 해석하지 않는다. Hermes slash 호출 형식은 [공식 스킬 안내](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills#using-skills)(2026-10-01 재확인)에 따른다. 현지 증거의 호출은 slash 입력이 아닌 실제 `skill_view` 도구 호출이었다.
 
 근거(2026-09-10 확인): [OpenAI 로컬 스킬](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills), [Claude Code 스킬](https://code.claude.com/docs/en/skills), [Hermes 스킬](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills). 명령 목록 노출은 문서 렌더 성공이나 호스트의 OS 지원 인증이 아니다.
 
@@ -94,7 +96,11 @@ $env:WEASYPRINT_DLL_DIRECTORIES = $env:KAMI_NATIVE_BIN
 
 설치기는 Node 24.15.0의 공식 아카이브와 SHA-256 목록을 내려받아 대조하고 npm을 포함한 배포를 푼다. 이는 전송 무결성 확인이지 독립 서명 검증이 아니다. uv가 Python 3.12와 `uv.lock`의 의존성을, npm이 `package-lock.json`의 의존성을 구성한다. Chromium도 Puppeteer가 선택한 빌드를 전용 캐시에 설치한다.
 
-빌드는 `target/release`, runtime은 `runtime` 아래에 생성된다. 개발 때는 `cargo test --locked`, `cargo clippy --all-targets --locked -- -D warnings`를 실행한다. `verify-package`는 배포 파일 집합·크기·SHA-256을 대조한다. POSIX mode는 Linux/WSL에서만 대조한다.
+빌드는 `target/release`, runtime은 `runtime` 아래에 생성된다. 개발 때는 `cargo test --locked`, `cargo clippy --all-targets --locked -- -D warnings`를 실행한다. `verify-package`는 배포 파일 집합·크기·SHA-256을 대조한다. ko.5의 mode 정책은 Linux/WSL에서 실행 여부를 대조하고 umask에 따른 0644/0664, 0755/0775 차이는 허용한다.
+
+Git 배포에는 `.gitattributes`를 함께 포함한다. 텍스트는 LF로 체크아웃되고 TTF·PNG·PDF·Office 등 바이너리는 변환하지 않는다. `verify-package` 실패 시 오류를 덮기 위해 설치 PC에서 `manifest`를 재생성하지 않는다. 올바른 버전의 원본과 파일·경로·실행 비트·줄바꿈을 대조한다. 현지 안내나 프로필에 맞춘 변경은 원본과의 차이 및 별도 manifest임을 명시한다.
+
+브라우저 sandbox는 기본 활성이다. 컨테이너 제약 때문에 `KAMI_BROWSER_NO_SANDBOX=1`로 검사했다면 그 사실과 `chromium_sandbox: false`를 결과에 남긴다. 그 조건의 결과를 sandbox 활성 또는 다른 OS의 네이티브 성공으로 기록하지 않는다. Word·PowerPoint 실화면은 파일 재파싱·PDF 검사와 별도로 확인한다.
 
 출력 폴더는 패키지 밖의 사용자 작업공간을 권장한다. 임의 작업 디렉터리에서 실행 파일의 절대경로를 호출할 수 있다. 실행 파일만 다른 곳에 놓았다면 `--root /설치된/kami-ko`를 명시한다. 실행 시 패키지 경로가 해소되므로 개발 머신의 절대경로를 설정에 복사하지 않는다.
 
