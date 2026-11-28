@@ -210,3 +210,70 @@ fn quantity_encodings_keep_common_scale_and_conservation() -> Result<()> {
     assert_eq!(number("gantt-boundary", "task", "width")?, 0.);
     Ok(())
 }
+
+#[test]
+fn generated_charts_and_marked_geometry_are_checked_by_visual() -> Result<()> {
+    let dir = std::env::temp_dir().join(format!("kami-chart-visual-{}", std::process::id()));
+    fs::create_dir_all(&dir)?;
+    let spec = serde_json::json!({"type":"hbar","title":"처리 건수","items":[{"label":"긴 한글 범주","value":31},{"label":"짧은 범주","value":12}]});
+    fs::write(dir.join("spec.json"), spec.to_string())?;
+    let run = |args: &[&std::path::Path]| {
+        std::process::Command::new(support::binary())
+            .current_dir(support::root())
+            .args(args)
+            .output()
+    };
+    let chart = run(&[
+        "chart".as_ref(),
+        &dir.join("spec.json"),
+        &dir.join("chart.svg"),
+    ])?;
+    assert!(
+        chart.status.success(),
+        "{}",
+        String::from_utf8_lossy(&chart.stderr)
+    );
+    let printed: Value = serde_json::from_slice(&chart.stdout)?;
+    assert_eq!(
+        (printed["kind"].as_str(), printed["chart"].as_str()),
+        (Some("bar"), Some("hbar"))
+    );
+    let generated = fs::read_to_string(dir.join("chart.svg"))?;
+    let marked = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" role="img" aria-labelledby="t d" font-family="Pretendard, sans-serif" font-size="20"><title id="t">구성</title><desc id="d">두 노드</desc><rect data-node="a" x="10" y="50" width="200" height="60" fill="#faf9f5"/><rect data-node="b" x="390" y="50" width="200" height="60" fill="#faf9f5"/><line data-edge="ab" data-from="a" data-to="b" x1="214" y1="80" x2="386" y2="80" stroke="#1B365D"/><text x="30" y="90">입력</text><text x="410" y="90">출력</text></svg>"##;
+    let cases = [
+        ("valid", "bar", generated.clone(), "31"),
+        (
+            "drift",
+            "bar",
+            generated.replace(">31</text>", ">35</text>"),
+            "12",
+        ),
+        ("kind", "line", generated.clone(), "31"),
+        ("geometry-ok", "architecture", marked.to_owned(), "입력"),
+        (
+            "geometry-bad",
+            "architecture",
+            marked.replace("x1=\"214\"", "x1=\"100\""),
+            "입력",
+        ),
+    ];
+    for (case, kind, svg, label) in cases {
+        fs::write(dir.join("input.svg"), svg)?;
+        let contract = serde_json::json!({"kind":kind,"svg":"input.svg","caption":"캡션","reason":"검사",
+            "facts":[{"source":"원고","statement":"수치","represented_at":"그림"}],"labels":[label]});
+        fs::write(dir.join("contract.json"), contract.to_string())?;
+        let output = run(&[
+            "visual".as_ref(),
+            &dir.join("contract.json"),
+            &dir.join(format!("{case}.svg")),
+        ])?;
+        assert_eq!(
+            output.status.success(),
+            case == "valid" || case == "geometry-ok",
+            "{case}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    fs::remove_dir_all(dir)?;
+    Ok(())
+}

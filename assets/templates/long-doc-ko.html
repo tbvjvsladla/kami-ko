@@ -305,6 +305,9 @@
   }
   table.compact th, .kami-table.compact th { padding: 3pt 6pt; font-size: 8pt; }
   table.compact td, .kami-table.compact td { padding: 2.5pt 6pt; font-size: 8pt; line-height: 1.4; }
+  /* 바깥 열은 본문 가장자리에 맞춰 표가 위 제목과 줄을 맞춘다. 줄무늬 표는 바탕색 여백을 둔다. */
+  table:not(.striped) th:first-child, table:not(.striped) td:first-child { padding-left: 0; }
+  table:not(.striped) th:last-child, table:not(.striped) td:last-child { padding-right: 0; }
   table.financial td:not(:first-child), .kami-table.financial td:not(:first-child) {
     text-align: right; font-variant-numeric: tabular-nums;
   }

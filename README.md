@@ -2,7 +2,7 @@
 
 > **한국어·영어 자료를 Pretendard 기반 보고서와 발표자료로 정리하고, HTML·PDF·Office 파일로 전달하는 문서 제작 스킬입니다.**
 >
-> 배포 버전 **1.15.0-ko.5** · Codex / Claude Code / Hermes용 전체 폴더 패키지
+> 배포 버전 **1.20.0-ko.1** · Codex / Claude Code / Hermes용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 

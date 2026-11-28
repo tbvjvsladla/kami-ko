@@ -5,7 +5,7 @@ description: 한국어·영어 자료를 Pretendard 기반 장문보고서(HTML�
 
 # kami-ko
 
-Tw93의 Kami 1.15.0을 fork하여 두 모드로 집중한 Codex·Claude Code·Hermes용 스킬이다. 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
+Tw93의 Kami 1.20.0을 fork하여 두 모드로 집중한 Codex·Claude Code·Hermes용 스킬이다. 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
 
 ## 모드와 산출물
 
@@ -34,8 +34,8 @@ Tw93의 Kami 1.15.0을 fork하여 두 모드로 집중한 Codex·Claude Code·He
 2. **자료 확인:** 최신 [작성 지침](references/writing.md)에 따라 주장·근거·출처·실제 자산을 정리한다. 미완성 PPTX는 아래 추출 명령으로 텍스트·표·노트·그림을 읽고 자료로 활용한다. 외부 사실을 추가할 때는 출처를 확인한다. 단순 조판을 위해 원고의 논지나 수치를 임의로 새로 쓰지 않는다.
 3. **구조화:** 장문은 표지·목차·요약·장별 논지/근거/결론을, 슬라이드는 제목만 읽어도 논지가 이어지는 구성을 만든다. 최신 `references/schemas/long-doc.json` 또는 `slides.json`의 내용 계약을 참고하고 `content.json`에 핵심 구조·보존할 사실을 기록한다. 긴 완성 원고는 그 목차와 본문 구조를 존중한다. 내용 계약을 별도 사용자 제출물로 요구하지 않는다.
 4. **조판:** [디자인 지침](references/design.md)과 선택 모드 지침을 적용한다. 장문은 [long-doc](references/long-doc.md), 슬라이드는 [slides](references/slides.md)를 읽는다. 표 처리·콘텐츠 작성은 최신 Kami를 기준으로 한다.
-5. **시각자료:** 장문·슬라이드 모두 [의미 기반 시각화](references/visuals.md)를 적용한다. **표현은 재구성하도록 허용한다.** 원문·표·Mermaid·서술의 의미에 맞춰 40종 중 적절한 유형을 자율 선택하고 Kami 스타일 SVG를 작성한다. 사실·수치·조건·관계는 문서 전체에서 보존한다. flowchart·radar·bar 등 중복 유형도 이 경로로 통합한다. LaTeX와 비중복 candlestick은 [수식·보완 차트](references/diagrams.md)를 따른다. 오류·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
-6. **렌더·검수:** 모드별 세 형식을 같은 확정 내용에서 만든다. [실행·검수 지침](references/production.md)에 따라 구조 검사와 실제 화면을 함께 확인한다. 실패를 수정한 뒤 영향받는 결과를 재검증한다.
+5. **시각자료:** 장문·슬라이드 모두 [의미 기반 시각화](references/visuals.md)를 적용한다. **표현은 재구성하도록 허용한다.** 원문·표·Mermaid·서술의 의미에 맞춰 40종 중 적절한 유형을 자율 선택하고 Kami 스타일 SVG를 작성한다. 사실·수치·조건·관계는 문서 전체에서 보존한다. flowchart·radar·bar 등 중복 유형도 이 경로로 통합한다. 막대·선·폭포·캔들 같은 데이터 차트는 좌표를 손으로 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart`로 SVG를 생성한 뒤 `visual` 계약에서 그 SVG를 참조한다. 스펙과 LaTeX는 [수식·보완 차트](references/diagrams.md)를 따른다. 오류·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
+6. **렌더·검수:** 모드별 세 형식을 같은 확정 내용에서 만든다. [실행·검수 지침](references/production.md)에 따라 구조 검사와 실제 화면을 함께 확인한다. `report`·`slides` 결과(장문은 `build.json`에도 기록)의 `deliver`를 읽고, `ERROR`가 있으면 발행하지 않으며 `gaps`의 `[DATA NEEDED: ...]`는 최종 보고에 나열한다. `inspect`의 페이지 이미지·접촉시트를 보고 회차마다 가장 눈에 띄는 결함 3개를 고쳐 다시 실행한다. 최대 3회차에서 멈추고 남은 결함을 보고한다. 실패를 수정한 뒤 영향받는 결과를 재검증한다.
 
 ## 자주 쓰는 명령
 
@@ -54,6 +54,9 @@ Tw93의 Kami 1.15.0을 fork하여 두 모드로 집중한 Codex·Claude Code·He
 
 # PPTX를 새로운 문서 작성의 입력 자료로 추출
 ./target/release/kami-ko import-pptx 초안.pptx Generation_docs/입력검토
+
+# 데이터 차트: JSON 스펙에서 SVG를 생성한 뒤 visual 계약으로 참조
+./target/release/kami-ko chart figures/매출.json figures/매출.svg
 
 # 실제 파일을 파싱하고 전 페이지 검수 이미지를 생성
 ./target/release/kami-ko inspect Generation_docs/새보고서

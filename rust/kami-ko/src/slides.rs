@@ -117,6 +117,61 @@ fn esc(s: &str) -> String {
         .replace('>', "&gt;")
         .replace('"', "&quot;")
 }
+// Kami slides-weasy(280mm 폭)의 pt 크기를 1280px 장면으로 환산한다(1pt≈1.613px).
+const TITLE: f64 = 52.;
+const LEAD: f64 = 26.;
+const BODY: f64 = 21.;
+const COVER_TITLE: f64 = 71.;
+const COVER_SUBTITLE: f64 = 27.;
+const TAKEAWAY: f64 = 23.;
+const CAPTION: f64 = 18.;
+/// 결론 아래 끝: 바닥에서 22mm(≈100px) 위.
+const TAKEAWAY_BOTTOM: f64 = 620.;
+const LINE_HEIGHT: f64 = 1.3;
+
+/// 한 줄 글상자의 높이. 브라우저 반올림으로 넘침 판정이 나지 않게 여유를 둔다.
+fn line_box(size: f64) -> f64 {
+    (size * LINE_HEIGHT + 4.).ceil()
+}
+
+/// Pretendard 글자 폭 추정(em). 한글·전각 1, 대문자·숫자 0.64, 공백 0.3, 그 밖 0.56.
+fn glyph_em(c: char) -> f64 {
+    if c.is_whitespace() {
+        0.3
+    } else if crate::chart::text_width(&c.to_string(), 1.) >= 1. {
+        1.
+    } else if c.is_ascii_uppercase() || c.is_ascii_digit() {
+        0.64
+    } else {
+        0.56
+    }
+}
+
+/// `keep-all` 어절 단위 줄바꿈을 흉내 낸 줄 수 추정. 명시 줄바꿈은 새 줄로 센다.
+fn line_count(text: &str, size: f64, width: f64) -> usize {
+    text.split('\n')
+        .map(|paragraph| {
+            let mut lines = 1;
+            let mut used = 0.;
+            for word in paragraph.split(' ').filter(|w| !w.is_empty()) {
+                let w: f64 = word.chars().map(glyph_em).sum::<f64>() * size;
+                let space = if used > 0. { 0.3 * size } else { 0. };
+                if used > 0. && used + space + w > width {
+                    lines += 1;
+                    used = w;
+                } else {
+                    used += space + w;
+                }
+            }
+            lines
+        })
+        .sum()
+}
+
+/// 추정 줄 수만큼 늘린 글상자 높이.
+fn text_height(text: &str, size: f64, width: f64) -> f64 {
+    (line_count(text, size, width) as f64 * size * LINE_HEIGHT + 4.).ceil()
+}
 fn text(
     e: &mut Vec<Element>,
     value: &str,
@@ -233,6 +288,7 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         sources.len()
     );
     let mut scenes = Vec::new();
+    let mut charts = 0;
     for (i, (s, source)) in deck.slides.iter().zip(&sources).enumerate() {
         let n = i + 1;
         if source.number != n {
@@ -240,11 +296,20 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         }
         let mut e = Vec::new();
         if s.layout == "cover" {
+            // 표지 제목과 부제를 한 덩어리로 세로 가운데에 둔다.
+            let title_h = text_height(&source.title, COVER_TITLE, 1120.);
+            let subtitle_h = if s.subtitle.is_empty() {
+                0.
+            } else {
+                text_height(&s.subtitle, COVER_SUBTITLE, 1120.)
+            };
+            let gap = if s.subtitle.is_empty() { 0. } else { 32. };
+            let top = ((720. - title_h - gap - subtitle_h) / 2.).max(40.);
             text(
                 &mut e,
                 &source.title,
-                [80., 240., 1120., 160.],
-                55.,
+                [80., top, 1120., title_h],
+                COVER_TITLE,
                 600,
                 "#1B365D",
                 "center",
@@ -252,8 +317,8 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
             text(
                 &mut e,
                 &s.subtitle,
-                [80., 425., 1120., 90.],
-                27.,
+                [80., top + title_h + gap, 1120., subtitle_h],
+                COVER_SUBTITLE,
                 400,
                 "#504e49",
                 "center",
@@ -285,57 +350,102 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                 "#6b6a64",
                 "left",
             );
+            let title = if s.display_title.is_empty() {
+                &source.title
+            } else {
+                &s.display_title
+            };
+            let title_h = text_height(title, TITLE, 1160.);
             text(
                 &mut e,
-                if s.display_title.is_empty() {
-                    &source.title
-                } else {
-                    &s.display_title
-                },
-                [60., 78., 1160., 100.],
-                34.,
+                title,
+                [60., 70., 1160., title_h],
+                TITLE,
                 600,
                 "#1B365D",
                 "left",
             );
+            let mut cursor = 70. + title_h;
+            if !s.lead.is_empty() {
+                let lead_h = text_height(&s.lead, LEAD, 1160.);
+                text(
+                    &mut e,
+                    &s.lead,
+                    [60., cursor + 12., 1160., lead_h],
+                    LEAD,
+                    400,
+                    "#3d3d3a",
+                    "left",
+                );
+                cursor += 12. + lead_h;
+            }
+            let content_top = cursor + 24.;
+            // 결론(takeaway)은 아래 끝을 바닥에서 100px 위에 맞추고, 캡션은 그 바로 위에 둔다.
+            let conclusion_h = if s.conclusion.is_empty() {
+                0.
+            } else {
+                text_height(&s.conclusion, TAKEAWAY, 1125.)
+            };
+            let conclusion_top = TAKEAWAY_BOTTOM - conclusion_h;
             text(
                 &mut e,
-                &s.lead,
-                [60., 195., 1160., 74.],
-                24.,
-                400,
-                "#3d3d3a",
+                &s.conclusion,
+                [60., conclusion_top, 1125., conclusion_h],
+                TAKEAWAY,
+                500,
+                "#1B365D",
                 "left",
             );
+            let above_conclusion = if s.conclusion.is_empty() {
+                TAKEAWAY_BOTTOM
+            } else {
+                conclusion_top - 10.
+            };
+            let caption = match s.layout.as_str() {
+                "visual" => None,
+                "figure" | "diagram" => Some(s.caption.as_str()),
+                _ => Some(""),
+            };
+            // visual 배치의 캡션은 계약에서 읽으므로 아래에서 계산한다.
+            let place_caption = |e: &mut Vec<Element>, caption: &str| -> f64 {
+                if caption.is_empty() {
+                    return above_conclusion;
+                }
+                let h = text_height(caption, CAPTION, 1160.);
+                text(
+                    e,
+                    caption,
+                    [60., above_conclusion - h, 1160., h],
+                    CAPTION,
+                    400,
+                    "#6b6a64",
+                    "left",
+                );
+                above_conclusion - h
+            };
+            let mut content_bottom =
+                caption.map_or(above_conclusion, |c| place_caption(&mut e, c)) - 16.;
             match s.layout.as_str() {
                 "visual" => {
                     let relative = format!("assets/slide-{n:02}-visual.svg");
                     let (visual, w, h) =
                         crate::visual::prepare(ctx, &dir.join(&s.visual), &dir.join(&relative))?;
-                    // 설명이 없는 시각자료 중심 장은 본문 영역까지 그림에 배정한다.
-                    let top = if s.lead.is_empty() { 190.0 } else { 280.0 };
-                    let available = 594.0 - top;
+                    charts +=
+                        crate::chart::find_charts(&fs::read_to_string(dir.join(&relative))?).len();
+                    content_bottom = place_caption(&mut e, &visual.caption) - 16.;
+                    let available = (content_bottom - content_top).max(80.);
                     let scale = (1160.0 / w).min(available / h);
                     block(
                         &mut e,
                         "svg",
                         [
                             60.0 + (1160.0 - w * scale) / 2.0,
-                            top + (available - h * scale) / 2.0,
+                            content_top + (available - h * scale) / 2.0,
                             w * scale,
                             h * scale,
                         ],
                         "",
                         &relative,
-                    );
-                    text(
-                        &mut e,
-                        &visual.caption,
-                        [60.0, 606.0, 1160.0, 32.0],
-                        18.0,
-                        400,
-                        "#6b6a64",
-                        "left",
                     );
                 }
                 "table" => {
@@ -346,10 +456,10 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                     e.push(Element {
                         kind: "table".into(),
                         x: 60.,
-                        y: 280.,
+                        y: content_top,
                         w: 1160.,
-                        h: 330.,
-                        size: 22.,
+                        h: (content_bottom - content_top).max(80.),
+                        size: BODY,
                         weight: 400,
                         color: "#141413".into(),
                         align: "left".into(),
@@ -376,27 +486,19 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                     )?)?;
                     let w = info["width"].as_f64().ok_or("이미지 너비 없음")?;
                     let h = info["height"].as_f64().ok_or("이미지 높이 없음")?;
-                    let scale = (1160. / w).min(320. / h);
+                    let available = (content_bottom - content_top).max(80.);
+                    let scale = (1160. / w).min(available / h);
                     block(
                         &mut e,
                         "image",
                         [
                             60. + (1160. - w * scale) / 2.,
-                            275. + (320. - h * scale) / 2.,
+                            content_top + (available - h * scale) / 2.,
                             w * scale,
                             h * scale,
                         ],
                         "",
                         &relative,
-                    );
-                    text(
-                        &mut e,
-                        &s.caption,
-                        [60., 606., 1160., 32.],
-                        18.,
-                        400,
-                        "#6b6a64",
-                        "left",
                     );
                 }
                 "columns" | "grid" => {
@@ -410,76 +512,50 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                     } else {
                         count
                     };
+                    let rows = count.div_ceil(cols);
                     let w = (1160. - 32. * (cols - 1) as f64) / cols as f64;
+                    let row_h = (content_bottom - content_top) / rows as f64;
+                    let (label_size, title_size) = if grid { (16., 27.) } else { (17., 36.) };
                     for (j, c) in s.columns.iter().enumerate() {
                         let x = 60. + (w + 32.) * (j % cols) as f64;
-                        let y = if grid {
-                            278. + 169. * (j / cols) as f64
-                        } else {
-                            288.
-                        };
-                        if grid {
-                            text(
-                                &mut e,
-                                &c.label,
-                                [x, y, w, 25.],
-                                16.,
-                                500,
-                                "#6b6a64",
-                                "left",
-                            );
-                            text(
-                                &mut e,
-                                &c.title,
-                                [x, y + 29., w, 42.],
-                                27.,
-                                600,
-                                "#1B365D",
-                                "left",
-                            );
-                            text(
-                                &mut e,
-                                &c.body,
-                                [x, y + 77., w, 78.],
-                                22.,
-                                400,
-                                "#3d3d3a",
-                                "left",
-                            );
-                        } else {
-                            text(
-                                &mut e,
-                                &c.label,
-                                [x, y, w, 29.],
-                                17.,
-                                500,
-                                "#6b6a64",
-                                "left",
-                            );
-                            text(
-                                &mut e,
-                                &c.title,
-                                [x, y + 52., w, 63.],
-                                36.,
-                                600,
-                                "#1B365D",
-                                "left",
-                            );
-                            text(
-                                &mut e,
-                                &c.body,
-                                [x, y + 143., w, 166.],
-                                23.,
-                                400,
-                                "#3d3d3a",
-                                "left",
-                            );
-                        }
+                        let y = content_top + row_h * (j / cols) as f64;
+                        let label_h = line_box(label_size);
+                        text(
+                            &mut e,
+                            &c.label,
+                            [x, y, w, label_h],
+                            label_size,
+                            500,
+                            "#6b6a64",
+                            "left",
+                        );
+                        let title_top = y + label_h + 6.;
+                        let title_h = text_height(&c.title, title_size, w);
+                        text(
+                            &mut e,
+                            &c.title,
+                            [x, title_top, w, title_h],
+                            title_size,
+                            600,
+                            "#1B365D",
+                            "left",
+                        );
+                        let body_top = title_top + title_h + 10.;
+                        let body_h = (y + row_h - 14. - body_top).max(line_box(BODY));
+                        text(
+                            &mut e,
+                            &c.body,
+                            [x, body_top, w, body_h],
+                            BODY,
+                            400,
+                            "#3d3d3a",
+                            "left",
+                        );
                     }
                 }
                 "diagram" => {
                     let figures: Vec<_> = s.mermaid.split("\n---FIGURE---\n").collect();
-                    let slot = 310. / figures.len() as f64;
+                    let slot = (content_bottom - content_top).max(80.) / figures.len() as f64;
                     for (fig, code) in figures.iter().enumerate() {
                         let relative = format!("assets/slide-{n:02}-overview-{}.svg", fig + 1);
                         let (w, h) = diagram(ctx, code, &dir.join(&relative))?;
@@ -489,7 +565,7 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                             "svg",
                             [
                                 60. + (1160. - w * scale) / 2.,
-                                268. + slot * fig as f64 + (slot - h * scale) / 2.,
+                                content_top + slot * fig as f64 + (slot - h * scale) / 2.,
                                 w * scale,
                                 h * scale,
                             ],
@@ -497,27 +573,9 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                             &relative,
                         );
                     }
-                    text(
-                        &mut e,
-                        &s.caption,
-                        [60., 598., 1160., 40.],
-                        18.,
-                        400,
-                        "#6b6a64",
-                        "left",
-                    );
                 }
                 _ => return Err(format!("미지원 배치: {}", s.layout).into()),
             }
-            text(
-                &mut e,
-                &s.conclusion,
-                [60., 648., 1125., 44.],
-                20.,
-                500,
-                "#1B365D",
-                "left",
-            );
             text(
                 &mut e,
                 &n.to_string(),
@@ -549,7 +607,13 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                     html.push_str(&format!("<table class=\"el\" style=\"{geometry}border-collapse:collapse;table-layout:fixed;font-size:{}px\">",item.size));
                     for (ri,row) in item.rows.iter().enumerate() {
                         html.push_str("<tr>");
-                        for cell in row { let tag=if ri==0 {"th"} else {"td"}; html.push_str(&format!("<{tag} style=\"padding:10px 12px;border-bottom:1px solid #d8d6cd;text-align:left;overflow-wrap:anywhere\">{}</{tag}>",esc(cell))); }
+                        for (ci,cell) in row.iter().enumerate() {
+                            let tag=if ri==0 {"th"} else {"td"};
+                            // 바깥 열은 제목·본문 가장자리에 맞춘다.
+                            let left=if ci==0 {0} else {12};
+                            let right=if ci+1==row.len() {0} else {12};
+                            html.push_str(&format!("<{tag} style=\"padding:10px {right}px 10px {left}px;border-bottom:1px solid #d8d6cd;text-align:left;overflow-wrap:anywhere\">{}</{tag}>",esc(cell)));
+                        }
                         html.push_str("</tr>");
                     }
                     html.push_str("</table>");
@@ -579,7 +643,23 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         });
     }
     html.push_str("<script>function fit(){const w=Math.min(1280,window.innerWidth-32),s=w/1280;document.querySelectorAll('.frame').forEach(f=>{f.style.width=w+'px';const a=f.querySelector('.slide');a.style.transformOrigin='top left';a.style.transform='scale('+s+')';a.style.marginBottom=(720*s-720)+'px';f.querySelector('.notes').style.width=w+'px'})}window.addEventListener('resize',fit);fit()</script></body></html>");
-    fs::write(dir.join(format!("{}.html", deck.name)), html)?;
+    let html_path = dir.join(format!("{}.html", deck.name));
+    fs::write(&html_path, &html)?;
+    // WeasyPrint는 keep-all을 무시한다. 수식을 먼저 SVG로 바꾼 PDF 전용 사본에만
+    // 한글 어절 결합 문자를 넣는다(상류 render 순서: 수식 → 강조 → 한글).
+    let pdf_source = assets.join(format!("{}.pdf-source.html", deck.name));
+    fs::write(&pdf_source, &html)?;
+    crate::call(
+        ctx.command(&ctx.python, 300)
+            .arg(ctx.skill.join("scripts/math_render.py"))
+            .arg("--in-place")
+            .arg(&pdf_source),
+        None,
+    )?;
+    fs::write(
+        &pdf_source,
+        crate::hangul::join_hangul_words(&fs::read_to_string(&pdf_source)?),
+    )?;
     let scene_path = dir.join("scene.json");
     fs::write(
         &scene_path,
@@ -587,7 +667,7 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
             &serde_json::json!({"name":deck.name,"source":deck.source,"lang":deck.lang,"width":1280,"height":720,"font":"Pretendard","slides":scenes}),
         )?,
     )?;
-    let contracts:Vec<_>=deck.slides.iter().zip(&sources).map(|(s,src)|serde_json::json!({"layout":if s.layout=="cover" {"cover"} else {"content"},"title":src.title,"cap":s.lead})).collect();
+    let contracts:Vec<_>=deck.slides.iter().zip(&sources).map(|(s,src)|serde_json::json!({"layout":if s.layout=="cover" {"cover"} else {"content"},"title":if s.display_title.is_empty() {&src.title} else {&s.display_title},"cap":s.lead})).collect();
     fs::write(
         dir.join("content.json"),
         serde_json::to_string_pretty(
@@ -601,8 +681,59 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
             .arg(ctx.skill.join("scripts/library_adapter.py"))
             .arg("render-slides")
             .arg(&ctx.skill)
-            .arg(scene_path),
+            .arg(scene_path)
+            .arg(&pdf_source),
         None,
     )?;
-    Ok(serde_json::from_str(&report)?)
+    let mut result: Value = serde_json::from_str(&report)?;
+    result["deliver"] = deliver(
+        ctx,
+        &html,
+        &html_path,
+        &dir.join("content.json"),
+        &result,
+        charts,
+    );
+    Ok(result)
+}
+
+/// 슬라이드 마감 검사. 쪽 수 불일치는 어댑터가 이미 build를 멈춘다.
+fn deliver(
+    ctx: &Context,
+    html: &str,
+    html_path: &Path,
+    content: &Path,
+    rendered: &Value,
+    charts: usize,
+) -> Value {
+    use crate::deliver::{Delivery, Status};
+    let mut delivery = Delivery::default();
+    delivery.scan_html(html);
+    let (inline, issues) = crate::chart::check_text(html);
+    delivery.issues(
+        "data charts",
+        format!("생성 차트 {}개가 스펙과 일치", charts + inline),
+        &issues,
+    );
+    delivery.line(
+        Status::Ok,
+        "render",
+        format!(
+            "슬라이드 {}장, PDF {}쪽",
+            rendered["slides"], rendered["pdf_pages"]
+        ),
+    );
+    match ctx.adapter("check-content", &[content, html_path], None) {
+        Ok(raw) => delivery.line(
+            Status::Ok,
+            "content coverage",
+            raw.trim().chars().take(300).collect::<String>(),
+        ),
+        Err(error) => delivery.line(
+            Status::Error,
+            "content coverage",
+            crate::deliver::failure_summary(&error.to_string()),
+        ),
+    }
+    delivery.finish()
 }

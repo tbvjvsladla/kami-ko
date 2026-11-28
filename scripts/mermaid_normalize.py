@@ -170,7 +170,11 @@ class _Resolver:
 _STYLE_RE = re.compile(r"<style[^>]*>(.*?)</style>", re.DOTALL)
 _CUSTOM_PROP_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]*?(?:\([^)]*\)[^;]*?)*);")
 _IMPORT_RE = re.compile(r"@import\s+url\([^)]*\)\s*;", re.IGNORECASE)
-_FONT_FAMILY_RE = re.compile(r"font-family\s*:\s*[^;}]+")
+# <style> 본문 안에서 마크업으로 넘어가지 않도록 "<"에서 멈춘다.
+_FONT_FAMILY_RE = re.compile(r"font-family\s*:\s*[^;}<]+")
+# 큰따옴표 style="..." 속성 안에서는 닫는 따옴표에서 멈춘다.
+_ATTR_FONT_FAMILY_RE = re.compile(r"font-family\s*:\s*[^;\"]+")
+_STYLE_ATTR_RE = re.compile(r'(\sstyle=")([^"]*)(")')
 
 
 def _collect_raw_defs(svg: str, overrides: dict[str, str]) -> dict[str, str]:
@@ -237,13 +241,20 @@ def normalize(svg: str, theme: dict[str, str] | None = None,
 
     out = _resolve_functions(svg, resolver)
     out = _IMPORT_RE.sub("", out)
-    out = _FONT_FAMILY_RE.sub(f"font-family: {font_stack}", out)
+    # font-family는 <style> 본문(아래 _clean_style)과 style="..." 속성 안에서만
+    # 바꾼다. 속성 안에서는 서체 목록의 큰따옴표가 속성을 일찍 닫으므로
+    # 서체 이름을 작은따옴표로 감싼다.
+    attr_stack = f"font-family: {font_stack.replace(chr(34), chr(39))}"
+    out = _STYLE_ATTR_RE.sub(
+        lambda m: m.group(1) + _ATTR_FONT_FAMILY_RE.sub(attr_stack, m.group(2)) + m.group(3),
+        out,
+    )
 
     # The derived custom props were inlined into presentation attributes, so the
     # <style> svg{} rules and the root role decls are now dead. Strip them, keeping
     # only live rules (e.g. the rewritten font-family).
     def _clean_style(m: re.Match[str]) -> str:
-        body = m.group(1)
+        body = _FONT_FAMILY_RE.sub(f"font-family: {font_stack}", m.group(1))
         body = re.sub(r"--[\w-]+\s*:\s*#[0-9a-fA-F]{3,8}\s*;", "", body)
         body = re.sub(r"[\w*.#-]+\s*\{\s*(?:/\*.*?\*/\s*)?\}", "", body, flags=re.DOTALL)
         body = re.sub(r"\n\s*\n+", "\n", body).strip()

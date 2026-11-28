@@ -132,6 +132,38 @@ elif mode == "visual-check":
 elif mode == "render-pdf":
     from render import render_pdf
     print(json.dumps({"pages": render_pdf(Path(sys.argv[3]), Path(sys.argv[4]))}))
+elif mode == "toc-pages":
+    # PyMuPDF로 목차 링크의 행·번호 글자와 목적지 쪽을 읽는다. 행 대조는 Rust가 맡는다.
+    import fitz
+    import unicodedata
+    titles = json.load(sys.stdin)
+    def normalized(text):
+        # 쓰지 않은 연성 하이픈과 PDF 사본의 단어 결합 문자는 PDF 글자 층에 없다.
+        return "".join(unicodedata.normalize("NFKC", text).replace("\u00ad", "").replace("\u2060", "").split())
+    def dest_name(raw):
+        # PyMuPDF는 UTF-8 이름 목적지를 Latin-1 글자로 돌려주는 경우가 있다.
+        try:
+            return raw.encode("latin-1").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            return raw
+    candidates = []
+    with fitz.open(sys.argv[3]) as doc:
+        names = doc.resolve_names()
+        for page in doc:
+            destinations = {}
+            for link in page.get_links():
+                if link.get("nameddest"):
+                    destinations.setdefault(dest_name(link["nameddest"]), []).append(link)
+            for dest, links in sorted(destinations.items()):
+                for numeral in links:
+                    rect = numeral["from"]
+                    # 블록 목차 앵커는 행 크기 링크와 그 안의 오른쪽 띄운 번호 링크를 만든다.
+                    containers = [outer for outer in links if outer["from"].width > rect.width and rect in outer["from"] and abs(outer["from"].x1 - rect.x1) < 0.01]
+                    if not containers:
+                        continue
+                    outer = min(containers, key=lambda link: link["from"].get_area())
+                    candidates.append({"dest": dest, "row": normalized(page.get_textbox(outer["from"])), "number": normalized(page.get_textbox(rect)), "page": (numeral["page"] if "page" in numeral else names.get(dest, {}).get("page", -2)) + 1})
+    print(json.dumps({"titles": [normalized(t) for t in titles], "candidates": candidates}, ensure_ascii=False))
 elif mode == "check-content":
     from content import validate_content_file, coverage_issues
     from html_visibility import visible_html_text
@@ -314,6 +346,11 @@ elif mode == "render-slides":
                     for ci, value in enumerate(row):
                         cell = table.cell(ri, ci)
                         cell.text = str(value)
+                        # 바깥 열은 제목·본문 가장자리에 맞춘다(HTML 장면과 같음).
+                        if ci == 0:
+                            cell.margin_left = 0
+                        if ci == len(row) - 1:
+                            cell.margin_right = 0
                         cell.fill.solid()
                         cell.fill.fore_color.rgb = RGBColor.from_string("F5F4ED")
                         for para in cell.text_frame.paragraphs:
@@ -332,7 +369,9 @@ elif mode == "render-slides":
                 font_xml(run._r.get_or_add_rPr(), "a")
     pptx = base / (scene["name"] + ".pptx")
     deck.save(pptx)
-    pages = render_pdf(base / (scene["name"] + ".html"), base / (scene["name"] + ".pdf"))
+    # Rust가 한글 어절 결합을 적용한 PDF 전용 사본을 넘기면 그 사본으로 조판한다.
+    pdf_source = Path(sys.argv[4]) if len(sys.argv) > 4 else base / (scene["name"] + ".html")
+    pages = render_pdf(pdf_source, base / (scene["name"] + ".pdf"))
     if pages != len(scene["slides"]):
         raise ValueError(f"슬라이드/PDF 페이지 수 불일치: {len(scene['slides'])}/{pages}")
     print(json.dumps({"slides":len(deck.slides),"pdf_pages":pages,"pptx":str(pptx)}, ensure_ascii=False))

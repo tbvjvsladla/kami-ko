@@ -520,14 +520,18 @@ def probe_mathjax() -> dict:
             "detail": f"MathJax probe failed: {type(exc).__name__}: {exc}",
         }
     if result.returncode:
-        detail = result.stderr.decode("utf-8", errors="replace").strip()
+        # doctor 한 줄을 짧게 유지한다. 모듈이 없으면 Node가 require 스택 전체를
+        # 출력하지만 원인은 첫 줄에만 있다.
+        stderr = result.stderr.decode("utf-8", errors="replace").strip()
+        cause = next((line.strip() for line in stderr.splitlines() if line.strip()), "")
+        cause = cause.removeprefix("MathJax render failed:").strip()
         return {
             "status": "missing",
             "version": None,
             "detail": (
-                "프로젝트 MathJax 렌더 실패. kami-ko doctor와 "
-                "references/production.md의 프로젝트 설치 경로를 확인하세요. "
-                + (detail[:1000] or "probe process failed")
+                f"프로젝트 MathJax 렌더 실패({cause[:300] or 'probe process failed'}). "
+                "kami-ko doctor와 references/production.md의 프로젝트 설치 경로를 "
+                "확인하세요."
             ),
         }
     try:
@@ -604,11 +608,16 @@ def _render_svg(formulas: list[dict]) -> list[str]:
 
 def render_latex_in_html(raw: str) -> str:
     """HTML 텍스트의 표준 TeX 구분자를 검증된 독립 SVG로 바꾼다."""
+    return _render_latex_counted(raw)[0]
+
+
+def _render_latex_counted(raw: str) -> tuple[str, int]:
+    """한 번의 구간 탐색으로 (렌더된 HTML, 수식 수)를 반환한다."""
     spans, issues = _latex_spans(raw)
     if issues:
         raise MathRenderError("; ".join(issues))
     if not spans:
-        return raw
+        return raw, 0
     formulas = [{"tex": span.tex, "display": span.display} for span in spans]
     fragments = _render_svg(formulas)
     pieces: list[str] = []
@@ -633,7 +642,7 @@ def render_latex_in_html(raw: str) -> str:
             )
         cursor = span.end
     pieces.append(raw[cursor:])
-    return "".join(pieces)
+    return "".join(pieces), len(spans)
 
 
 def check_latex_html(raw: str) -> list[str]:
@@ -706,16 +715,13 @@ def main(argv: list[str]) -> int:
         return 1
     if args.in_place:
         try:
-            spans, issues = _latex_spans(raw)
-            if issues:
-                raise MathRenderError("; ".join(issues))
-            rendered = render_latex_in_html(raw)
+            rendered, count = _render_latex_counted(raw)
             if rendered != raw:
                 _atomic_write_text(path, rendered)
         except (MathRenderError, OSError) as exc:
             print(f"ERROR: strict LaTeX rendering failed: {exc}")
             return 1
-        print(f"OK: {path}: rendered {len(spans)} LaTeX formula(s) to SVG")
+        print(f"OK: {path}: rendered {count} LaTeX formula(s) to SVG")
         return 0
     try:
         issues = check_latex_html(raw)

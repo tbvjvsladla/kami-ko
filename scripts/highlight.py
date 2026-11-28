@@ -116,11 +116,15 @@ def _highlight_block(match: re.Match[str]) -> str:
         return match.group(0)
     code = match.group("code")
     close_tag = match.group("close")
+    # 인라인 마크업이 있으면 이미 꾸민 블록이다. Pygments가 태그를 이스케이프해
+    # 리터럴 텍스트로 보이게 만들므로 그대로 둔다.
+    if re.search(r"<[A-Za-z/!]", code):
+        return match.group(0)
 
     code_text = html_mod.unescape(code)
 
     try:
-        lexer = get_lexer_by_name(language, stripall=False)
+        lexer = get_lexer_by_name(language, stripall=False, ensurenl=False)
     except Exception:
         return match.group(0)
 
@@ -131,6 +135,9 @@ def _highlight_block(match: re.Match[str]) -> str:
     )
 
     highlighted = pyg_highlight(code_text, lexer, formatter)
+    # HtmlFormatter는 마지막 줄을 개행으로 끝낸다. 작성자의 원래 끝맺음을 유지한다.
+    if highlighted.endswith("\n") and not code_text.endswith("\n"):
+        highlighted = highlighted[:-1]
     return f'{open_tag}{highlighted}{close_tag}'
 
 

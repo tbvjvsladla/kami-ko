@@ -1,5 +1,5 @@
 //! 에이전트가 선택·작성한 시각자료의 전달 계약. 유형 선택은 수행하지 않는다.
-use crate::{Context, Result, call};
+use crate::{Context, Result, call, chart, geometry};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, fs, path::Path};
 
@@ -111,6 +111,7 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
     if source.extension().and_then(|s| s.to_str()) != Some("svg") {
         return Err("시각자료 자산에는 SVG를 지정하세요".into());
     }
+    check_generated(&visual.kind, &fs::read_to_string(&source)?)?;
     let info: serde_json::Value = serde_json::from_str(&ctx.adapter(
         "visual-check",
         &[&source],
@@ -139,4 +140,58 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
         serde_json::to_string_pretty(&visual)?,
     )?;
     Ok((visual, width, height))
+}
+
+/// 생성 차트의 drift와 표식 구성도의 기하를 검사한다. 해당 표식이 없는 SVG는 통과한다.
+fn check_generated(kind: &str, svg: &str) -> Result<()> {
+    let (count, issues) = chart::check_text(svg);
+    if !issues.is_empty() {
+        return Err(issues.join("\n").into());
+    }
+    if count > 0 {
+        for generated in chart::find_charts(svg) {
+            let chart_type = chart::chart_kind(generated).unwrap_or_default();
+            let expected = chart::render(&serde_json::from_str(&chart::spec_text(generated))?)?
+                .kind
+                .visual_kind();
+            if expected != kind {
+                return Err(format!(
+                    "생성 차트({chart_type})는 시각 유형 {expected}로 계약해야 합니다. 계약 유형: {kind}"
+                )
+                .into());
+            }
+        }
+    }
+    if geometry::has_marks(svg) {
+        let issues = geometry::scan(svg)?;
+        if !issues.is_empty() {
+            let lines: Vec<String> = issues
+                .iter()
+                .map(|i| format!("{}행: {}", i.line, i.message))
+                .collect();
+            return Err(format!("구성도 기하 검사 실패\n{}", lines.join("\n")).into());
+        }
+    }
+    Ok(())
+}
+
+/// `chart SPEC.json OUTPUT.svg`: 스펙에서 차트 SVG를 만든다.
+pub fn chart(spec: &Path, dest: &Path) -> Result<serde_json::Value> {
+    let value: serde_json::Value = serde_json::from_str(&fs::read_to_string(spec)?)
+        .map_err(|e| format!("{}: JSON 오류: {e}", spec.display()))?;
+    let generated = chart::render(&value)?;
+    if dest.extension().and_then(|s| s.to_str()) != Some("svg") {
+        return Err("차트 출력에는 .svg 경로를 지정하세요".into());
+    }
+    if let Some(parent) = dest.parent().filter(|p| !p.as_os_str().is_empty()) {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(dest, &generated.svg)?;
+    Ok(serde_json::json!({
+        "kind": generated.kind.visual_kind(),
+        "chart": generated.kind.name(),
+        "width": generated.width,
+        "height": generated.height,
+        "svg": dest,
+    }))
 }

@@ -31,6 +31,7 @@ fn plain(value: &Value) -> String {
 
 struct Assets {
     diagrams: usize,
+    charts: usize,
     visuals: usize,
     math: usize,
     images: usize,
@@ -77,6 +78,7 @@ fn visit(
                 assets.visuals += 1;
                 let dest = output.join(format!("assets/visual-{:03}.svg", assets.diagrams));
                 let (visual, width, height) = crate::visual::prepare(ctx, &contract, &dest)?;
+                assets.charts += crate::chart::find_charts(&fs::read_to_string(&dest)?).len();
                 let uri = format!(
                     "data:image/svg+xml;base64,{}",
                     ctx.base64(&dest.with_extension("print.svg"))?
@@ -419,6 +421,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     }
     let mut assets = Assets {
         diagrams: 0,
+        charts: 0,
         visuals: 0,
         math: 0,
         images: 0,
@@ -469,14 +472,17 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     css.push_str("table{table-layout:fixed}td code,th code{font-size:inherit;word-break:break-all;display:inline-block;max-width:100%;vertical-align:top}figure.mermaid-figure{break-inside:avoid}figure.mermaid-figure img{max-height:200mm;object-fit:contain}.cover-title{word-break:keep-all}");
     css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Pretendard,sans-serif;break-inside:auto}code{font-family:Pretendard,sans-serif}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
     let mut toc = String::new();
+    let mut toc_rows = Vec::new();
     for block in ast["blocks"].as_array().ok_or("문서 blocks 없음")? {
         if block["t"] == "Header" && block["c"][0].as_i64().is_some_and(|v| v <= 2) {
             let id = block["c"][1][0].as_str().unwrap_or_default();
+            let heading = plain(&block["c"][2]);
             toc.push_str(&format!(
                 "<div class=\"toc-entry\"><a href=\"#{}\">{}</a></div>",
                 esc(id),
-                esc(&plain(&block["c"][2]))
+                esc(&heading)
             ));
+            toc_rows.push((id.to_owned(), heading));
         }
     }
     let author = plain(&meta["author"]);
@@ -500,9 +506,12 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
         None,
     )?;
     let html = fs::read_to_string(&html_path)?;
+    // WeasyPrint는 keep-all을 무시하므로 PDF 전용 사본에만 한글 어절 결합 문자를 넣는다.
+    let pdf_source = output.join("assets/report.pdf-source.html");
+    fs::write(&pdf_source, crate::hangul::join_hangul_words(&html))?;
     let pdf: Value = serde_json::from_str(&ctx.adapter(
         "render-pdf",
-        &[&html_path, &output.join("report.pdf")],
+        &[&pdf_source, &output.join("report.pdf")],
         None,
     )?)?;
     let docx_html = office_html(ctx, &html, &output, &assets.docx_replacements)?;
@@ -540,12 +549,128 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
             .arg(&html_path),
         None,
     )?;
-    let result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"math":assets.math,"source_images":assets.images,"tables":assets.tables});
+    let delivery = deliver(
+        ctx,
+        &DeliverInputs {
+            html: &html,
+            html_path: &html_path,
+            pdf_path: &output.join("report.pdf"),
+            pages: pdf["pages"].as_u64().unwrap_or(0),
+            charts: assets.charts,
+            math: assets.math,
+            toc_rows: &toc_rows,
+            content: source_dir.join("content.json"),
+        },
+    );
+    let result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"charts":assets.charts,"math":assets.math,"source_images":assets.images,"tables":assets.tables,"deliver":delivery});
     fs::write(
         output.join("build.json"),
         serde_json::to_string_pretty(&result)?,
     )?;
     Ok(result)
+}
+
+struct DeliverInputs<'a> {
+    html: &'a str,
+    html_path: &'a Path,
+    pdf_path: &'a Path,
+    pages: u64,
+    charts: usize,
+    math: usize,
+    toc_rows: &'a [(String, String)],
+    content: PathBuf,
+}
+
+/// 장문 마감 검사. 수식 검사 실패는 이미 build를 멈추므로 여기서는 결과만 적는다.
+fn deliver(ctx: &Context, inputs: &DeliverInputs<'_>) -> Value {
+    use crate::deliver::{Delivery, Status, TocCandidate, toc_issues};
+    let mut delivery = Delivery::default();
+    delivery.scan_html(inputs.html);
+    delivery.line(
+        Status::Ok,
+        "math",
+        format!("수식 {}개를 SVG로 렌더하고 원문 TeX 잔여 없음", inputs.math),
+    );
+    let (inline, issues) = crate::chart::check_text(inputs.html);
+    delivery.issues(
+        "data charts",
+        format!(
+            "생성 차트 {}개가 스펙과 일치(시각자료 {}, 본문 내 {inline})",
+            inputs.charts + inline,
+            inputs.charts
+        ),
+        &issues,
+    );
+    if inputs.pages > 0 {
+        delivery.line(
+            Status::Ok,
+            "render",
+            format!("report.pdf ({}쪽)", inputs.pages),
+        );
+    } else {
+        delivery.line(Status::Error, "render", "PDF 쪽 수를 읽지 못했습니다");
+    }
+    if inputs.toc_rows.is_empty() {
+        delivery.line(Status::Skip, "toc page numbers", "목차 행 없음");
+    } else {
+        let titles: Vec<&str> = inputs.toc_rows.iter().map(|r| r.1.as_str()).collect();
+        let read = serde_json::to_string(&titles)
+            .map_err(|e| e.to_string())
+            .and_then(|input| {
+                ctx.adapter("toc-pages", &[inputs.pdf_path], Some(&input))
+                    .map_err(|e| e.to_string())
+            });
+        match read.and_then(|raw| serde_json::from_str::<Value>(&raw).map_err(|e| e.to_string())) {
+            Ok(found) => {
+                let titles = found["titles"].as_array().cloned().unwrap_or_default();
+                let rows: Vec<(String, String)> = inputs
+                    .toc_rows
+                    .iter()
+                    .zip(titles)
+                    .map(|((id, _), title)| {
+                        (id.clone(), title.as_str().unwrap_or_default().to_owned())
+                    })
+                    .collect();
+                let candidates: Vec<TocCandidate> =
+                    serde_json::from_value(found["candidates"].clone()).unwrap_or_default();
+                delivery.issues(
+                    "toc page numbers",
+                    format!("목차 {}행의 쪽 번호가 링크 목적지와 일치", rows.len()),
+                    &toc_issues(&rows, candidates),
+                );
+            }
+            Err(error) => delivery.line(
+                Status::Warn,
+                "toc page numbers",
+                format!("검사 생략: {error}"),
+            ),
+        }
+    }
+    if inputs.content.is_file() {
+        match ctx.adapter(
+            "check-content",
+            &[inputs.content.as_path(), inputs.html_path],
+            None,
+        ) {
+            Ok(raw) => delivery.line(
+                Status::Ok,
+                "content coverage",
+                raw.trim().chars().take(300).collect::<String>(),
+            ),
+            Err(error) => delivery.line(
+                Status::Error,
+                "content coverage",
+                crate::deliver::failure_summary(&error.to_string()),
+            ),
+        }
+    } else {
+        delivery.line(
+            Status::Skip,
+            "content coverage",
+            "입력 옆에 content.json 없음",
+        );
+    }
+    delivery.finish()
 }
 
 #[cfg(test)]
