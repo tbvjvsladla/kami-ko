@@ -52,7 +52,7 @@ figures/review.json
 
 ## 데이터 차트
 
-bar·line·waterfall과 40종 밖의 추가 유형인 candlestick은 손으로 좌표를 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart 스펙.json 출력.svg`로 SVG를 생성한 뒤 위 계약의 `svg`로 참조한다. 계약 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같아야 한다. 스펙 필드·한도·크기는 [데이터 차트](diagrams.md)에 있다.
+bar·line·waterfall과 52종 밖의 추가 유형인 candlestick은 손으로 좌표를 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart 스펙.json 출력.svg`로 SVG를 생성한 뒤 위 계약의 `svg`로 참조한다. 계약 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같아야 한다. 스펙 필드·한도·크기는 [데이터 차트](diagrams.md)에 있다.
 
 - 반 폭 슬라이드나 두 차트를 나란히 놓는 자리는 SVG를 축소하지 않고 스펙에 `"size": "compact"`를 쓴다.
 - 생성한 SVG를 손으로 고치지 않는다. `visual`과 `report`는 내장 스펙으로 다시 그려 라벨·막대·표식의 차이를 실패로 처리한다. 수치는 스펙에서 고치고 다시 생성한다.
@@ -76,6 +76,15 @@ bar·line·waterfall과 40종 밖의 추가 유형인 candlestick은 손으로 �
 - 표식이 하나라도 있으면 `data-from`·`data-to`를 가진 모든 요소는 표식을 단 `data-edge`여야 한다.
 
 ID는 문구나 위치가 바뀌어도 유지한다. 라벨이 마스크에 맞지 않으면 마스크와 글자를 함께 옮기거나 통로를 넓히거나 경로를 바꾼다. 검사를 통과하려고 글자를 줄이거나 프로토콜·방향·동기 여부 같은 의미를 지우지 않는다. 이 검사는 글자가 마스크에 실제로 들어가는지, 화살촉이 보이는지, 구성이 사실과 맞는지는 판정하지 않으므로 최종 지면에서 확인한다.
+
+## 유형 계약
+
+heatmap·unit-grid·steps·git-graph·schedule-network·event-modeling·requirement-traceability·service-blueprint·architecture-delta·sbgn·exploded·axonometric-plan 12종은 유형 지침의 `data-*` 선언을 SVG에 단다. `kami-ko visual`은 공통 구조 검사 뒤 계약 `kind`의 선언을 실제 좌표·채움과 대조한다. 예를 들어 heatmap은 칸 수·램프 단조성·램프 범위·포컬 수를, schedule-network는 CPM 재계산 값을, architecture-delta는 상태와 변경 목록의 일치를 본다. 위반이 하나라도 있으면 SVG·PNG를 만들지 않는다.
+
+- 선언은 그림의 의미를 적은 것이다. 검사를 통과하려고 선언을 지우거나 사실과 다르게 바꾸지 않는다.
+- 이 12종에는 위 구성도 기하 표식을 달지 않는다. 같은 `data-from`·`data-to` 이름을 유형 고유의 뜻으로 쓴다.
+- 검증 요소와 조상에 `transform`을 두지 않는다(architecture-delta 스냅숏의 `translate`만 예외).
+- 계약은 선언과 그림의 일관성만 본다. 원고 사실과의 대응, 글자 겹침, 실제 지면 가독성은 아래 검수에서 확인한다.
 
 ## 검수
 

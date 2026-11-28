@@ -1,0 +1,18 @@
+{
+  "caption": "event-modeling · 투영이 알려지지 않은 1단계",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 event-modeling 예제",
+      "statement": "event-modeling · 투영이 알려지지 않은 1단계"
+    }
+  ],
+  "kind": "event-modeling",
+  "labels": [
+    "명령 Command",
+    "C1 계정 잠금"
+  ],
+  "landscape": true,
+  "reason": "명령이 만든 이벤트와 그 투영을 단계별로 보여 준다.",
+  "svg": "event-modeling-boundary.svg"
+}

@@ -1,0 +1,19 @@
+{
+  "caption": "heatmap · 같은 값과 0 값의 램프",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 heatmap 예제",
+      "statement": "heatmap · 같은 값과 0 값의 램프"
+    }
+  ],
+  "kind": "heatmap",
+  "labels": [
+    "수집",
+    "가",
+    "최고 30"
+  ],
+  "landscape": true,
+  "reason": "행×열 조합 중 두드러진 칸을 한 잉크 램프로 비교한다.",
+  "svg": "heatmap-boundary.svg"
+}

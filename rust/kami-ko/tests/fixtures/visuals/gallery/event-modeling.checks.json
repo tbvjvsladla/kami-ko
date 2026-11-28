@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "x",
+    "expected": 220,
+    "id": "node-C1"
+  },
+  {
+    "attribute": "y",
+    "expected": 400,
+    "id": "node-R1"
+  },
+  {
+    "attribute": "d",
+    "expected": "M340 340V400",
+    "id": "projects-1"
+  }
+]

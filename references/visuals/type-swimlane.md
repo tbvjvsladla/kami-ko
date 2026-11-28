@@ -14,9 +14,9 @@
 
 ## 경계 사례
 
-하나의 작업을 두 레인에 걸치게 그리지 않는다. 공동 책임이면 역할을 명시하거나 작업을 나눈다.
+하나의 작업을 두 레인에 걸치게 그리지 않는다. 공동 책임이면 역할을 명시하거나 작업을 나눈다. 고객에게 보이는 접점과 보이지 않는 후면 처리를 가시선으로 나눠야 하면 service-blueprint를 쓴다.
 
-출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-swimlane.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다.
+출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-swimlane.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다. 의미 규칙 일부는 diagram-design `795eec47fd376e5dda0b9e056a49520060cd2f13`(2.6.181)의 갱신을 참고해 보강했다.
 
 ## 검증 견본
 

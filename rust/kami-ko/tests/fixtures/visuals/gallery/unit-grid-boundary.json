@@ -1,0 +1,18 @@
+{
+  "caption": "unit-grid · 시작 전 점검 현황",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 unit-grid 예제",
+      "statement": "unit-grid · 시작 전 점검 현황"
+    }
+  ],
+  "kind": "unit-grid",
+  "labels": [
+    "0%",
+    "0 완료 · 100 남음"
+  ],
+  "landscape": true,
+  "reason": "100으로 묶인 전체에서 정확한 개수를 한 칸 한 단위로 보여 준다.",
+  "svg": "unit-grid-boundary.svg"
+}

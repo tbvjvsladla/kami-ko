@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "x",
+    "expected": 450,
+    "id": "head-s2"
+  },
+  {
+    "attribute": "y1",
+    "expected": 372,
+    "id": "visibility"
+  },
+  {
+    "attribute": "y",
+    "expected": 390,
+    "id": "cell-backstage-s1"
+  }
+]

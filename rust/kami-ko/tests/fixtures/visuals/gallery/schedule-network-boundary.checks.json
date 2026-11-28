@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "x",
+    "expected": 60,
+    "id": "task-A"
+  },
+  {
+    "attribute": "y",
+    "expected": 320,
+    "id": "task-C"
+  },
+  {
+    "attribute": "d",
+    "expected": "M270 260H300V176H330",
+    "id": "link-AB"
+  }
+]

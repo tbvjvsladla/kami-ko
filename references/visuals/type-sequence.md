@@ -14,9 +14,9 @@
 
 ## 경계 사례
 
-조건 영역을 벗어난 메시지를 안에 넣지 않는다. 중첩을 분할하면 상위 조건과 상세도 위치를 함께 명시한다.
+조건 영역을 벗어난 메시지를 안에 넣지 않는다. 중첩을 분할하면 상위 조건과 상세도 위치를 함께 명시한다. 명령·도메인 이벤트·읽기 모델의 관계가 질문이면 event-modeling을 쓴다.
 
-출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-sequence.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다.
+출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-sequence.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다. 의미 규칙 일부는 diagram-design `795eec47fd376e5dda0b9e056a49520060cd2f13`(2.6.181)의 갱신을 참고해 보강했다.
 
 ## 검증 견본
 

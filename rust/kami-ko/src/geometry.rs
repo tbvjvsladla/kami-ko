@@ -63,7 +63,8 @@ fn number_len(text: &str) -> Option<usize> {
     Some(at)
 }
 
-fn numbers(value: &str) -> Result<Vec<f64>, String> {
+/// 공백·쉼표로 구분한 유한 숫자 목록. 단위나 다른 글자가 섞이면 거부한다.
+pub(crate) fn numbers(value: &str) -> Result<Vec<f64>, String> {
     let mut found = Vec::new();
     let mut rest = String::new();
     let mut cursor = 0;

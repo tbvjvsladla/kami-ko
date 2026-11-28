@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "x",
+    "expected": 310,
+    "id": "cell-REQ-1-requirement"
+  },
+  {
+    "attribute": "y",
+    "expected": 112,
+    "id": "cell-REQ-1-test"
+  }
+]

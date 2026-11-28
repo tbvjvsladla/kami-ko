@@ -14,9 +14,9 @@
 
 ## 경계 사례
 
-서로 독립적인 범주를 상하 관계로 보이게 만들지 않는다.
+서로 독립적인 범주를 상하 관계로 보이게 만들지 않는다. 물리 부품의 적층·조립이면 exploded를 쓴다.
 
-출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-layers.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다.
+출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-layers.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다. 의미 규칙 일부는 diagram-design `795eec47fd376e5dda0b9e056a49520060cd2f13`(2.6.181)의 갱신을 참고해 보강했다.
 
 ## 검증 견본
 

@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "fill-opacity",
+    "expected": 0.05,
+    "id": "cell-0-0"
+  },
+  {
+    "attribute": "x",
+    "expected": 374,
+    "id": "cell-1-1"
+  }
+]

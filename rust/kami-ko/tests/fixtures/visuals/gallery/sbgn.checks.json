@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "x",
+    "expected": 80,
+    "id": "entity-a"
+  },
+  {
+    "attribute": "d",
+    "expected": "M260 280H330",
+    "id": "arc-0"
+  }
+]

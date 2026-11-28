@@ -1,0 +1,19 @@
+{
+  "caption": "git-graph · 빈 열이 있는 두 레인",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 git-graph 예제",
+      "statement": "git-graph · 빈 열이 있는 두 레인"
+    }
+  ],
+  "kind": "git-graph",
+  "labels": [
+    "main",
+    "hotfix",
+    "v1.0.1"
+  ],
+  "landscape": true,
+  "reason": "브랜치의 분기·병합과 태그 위치를 공유 열 격자로 보여 준다.",
+  "svg": "git-graph-boundary.svg"
+}

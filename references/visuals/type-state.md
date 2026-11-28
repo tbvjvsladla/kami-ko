@@ -14,9 +14,9 @@
 
 ## 경계 사례
 
-어느 상태에서든 발생하는 예외를 주석으로 압축할 때 적용 범위를 정확히 적는다.
+어느 상태에서든 발생하는 예외를 주석으로 압축할 때 적용 범위를 정확히 적는다. 단계별 고객 접점과 후면 처리를 나누는 것이 질문이면 상태 전이가 아니라 service-blueprint를 쓴다.
 
-출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-state.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다.
+출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-state.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다. 의미 규칙 일부는 diagram-design `795eec47fd376e5dda0b9e056a49520060cd2f13`(2.6.181)의 갱신을 참고해 보강했다.
 
 ## 검증 견본
 

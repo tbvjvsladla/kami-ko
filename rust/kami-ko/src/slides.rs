@@ -102,6 +102,9 @@ struct Element {
     asset: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     rows: Vec<Vec<String>>,
+    /// `visual` 배치의 계약 유형. HTML `data-visual-type`으로 남겨 장문과 같은 추적을 한다.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    visual_type: String,
 }
 #[derive(Serialize)]
 struct Scene {
@@ -195,6 +198,7 @@ fn text(
             text: value.into(),
             asset: String::new(),
             rows: Vec::new(),
+            visual_type: String::new(),
         });
     }
 }
@@ -212,6 +216,7 @@ fn block(e: &mut Vec<Element>, kind: &str, rect: [f64; 4], color: &str, asset: &
         text: String::new(),
         asset: asset.into(),
         rows: Vec::new(),
+        visual_type: String::new(),
     });
 }
 fn dimension(svg: &str, name: &str) -> Result<f64, Box<dyn Error>> {
@@ -447,6 +452,9 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                         "",
                         &relative,
                     );
+                    if let Some(element) = e.last_mut() {
+                        element.visual_type.clone_from(&visual.kind);
+                    }
                 }
                 "table" => {
                     let cols = s.rows.first().map_or(0, Vec::len);
@@ -466,6 +474,7 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                         text: String::new(),
                         asset: String::new(),
                         rows: s.rows.clone(),
+                        visual_type: String::new(),
                     });
                 }
                 "figure" => {
@@ -601,7 +610,8 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                 "svg"|"image" => {
                     let mime=if item.kind=="svg" {"image/svg+xml"} else if item.asset.ends_with(".png") {"image/png"} else {"image/jpeg"};
                     let asset=if item.kind=="svg" {dir.join(&item.asset).with_extension("print.svg")} else {dir.join(&item.asset)};
-                    html.push_str(&format!("<img class=\"el\" alt=\"{}\" style=\"{geometry}\" src=\"data:{mime};base64,{}\">",if item.kind=="svg" {"원고 요약 흐름도"} else {"원고 시각자료"},ctx.base64(&asset)?));
+                    let visual_type=if item.visual_type.is_empty() {String::new()} else {format!(" data-visual-type=\"{}\"",esc(&item.visual_type))};
+                    html.push_str(&format!("<img class=\"el\"{visual_type} alt=\"{}\" style=\"{geometry}\" src=\"data:{mime};base64,{}\">",if item.kind=="svg" {"원고 요약 흐름도"} else {"원고 시각자료"},ctx.base64(&asset)?));
                 },
                 "table" => {
                     html.push_str(&format!("<table class=\"el\" style=\"{geometry}border-collapse:collapse;table-layout:fixed;font-size:{}px\">",item.size));

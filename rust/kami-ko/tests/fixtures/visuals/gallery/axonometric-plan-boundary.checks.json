@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M460 128L1060 428L1060 440L660 640L60 340L60 328Z",
+    "id": "plate"
+  },
+  {
+    "attribute": "d",
+    "expected": "M460 88L660 188L660 268L520 338L320 238L320 158Z",
+    "id": "box-b1"
+  }
+]

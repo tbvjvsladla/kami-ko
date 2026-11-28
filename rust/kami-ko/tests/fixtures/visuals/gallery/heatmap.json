@@ -1,0 +1,19 @@
+{
+  "caption": "heatmap · 서비스별 월간 장애 건수",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 heatmap 예제",
+      "statement": "heatmap · 서비스별 월간 장애 건수"
+    }
+  ],
+  "kind": "heatmap",
+  "labels": [
+    "검색",
+    "1월",
+    "최고 18"
+  ],
+  "landscape": true,
+  "reason": "행×열 조합 중 두드러진 칸을 한 잉크 램프로 비교한다.",
+  "svg": "heatmap.svg"
+}

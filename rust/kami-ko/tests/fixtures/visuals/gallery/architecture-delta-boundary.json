@@ -1,0 +1,19 @@
+{
+  "caption": "architecture-delta · 한 구성요소의 변경과 이동",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 architecture-delta 예제",
+      "statement": "architecture-delta · 한 구성요소의 변경과 이동"
+    }
+  ],
+  "kind": "architecture-delta",
+  "labels": [
+    "변경 전",
+    "변경 후",
+    "변경 · API 서명 v2"
+  ],
+  "landscape": true,
+  "reason": "같은 격자의 전·후 구성과 변경 목록을 대조해 바뀐 것만 드러낸다.",
+  "svg": "architecture-delta-boundary.svg"
+}

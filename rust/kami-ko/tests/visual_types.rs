@@ -1,4 +1,4 @@
-//! 고정 40종의 의미별 기하 계약과 실패 변형을 검사한다. 실물 검수를 대체하지 않는다.
+//! 고정 52종의 의미별 기하 계약과 실패 변형을 검사한다. 실물 검수를 대체하지 않는다.
 use roxmltree::Document;
 use serde::Deserialize;
 use serde_json::Value;
@@ -159,7 +159,113 @@ cases! {
     gantt=>"gantt",scatter=>"scatter",high_level=>"high-level",process=>"process",medallion=>"medallion",
     data_flow=>"data-flow",dp_integration=>"dp-integration",dp_security_matrix=>"dp-security-matrix",
     sankey=>"sankey",fishbone=>"fishbone",wardley=>"wardley",kanban=>"kanban",journey=>"journey",
-    deployment=>"deployment",dependency=>"dependency",uml_class=>"uml-class",story_map=>"story-map",db_schema=>"db-schema"
+    deployment=>"deployment",dependency=>"dependency",uml_class=>"uml-class",story_map=>"story-map",db_schema=>"db-schema",
+    heatmap=>"heatmap",unit_grid=>"unit-grid",steps=>"steps",git_graph=>"git-graph",schedule_network=>"schedule-network",
+    event_modeling=>"event-modeling",requirement_traceability=>"requirement-traceability",service_blueprint=>"service-blueprint",
+    architecture_delta=>"architecture-delta",sbgn=>"sbgn",exploded=>"exploded",axonometric_plan=>"axonometric-plan"
+}
+
+/// diagram-design 2.6.181에서 들여온 12종. 유형 계약(`visual` 명령)이 의미 선언과 좌표를 대조한다.
+const CONTRACT_TYPES: [&str; 12] = [
+    "heatmap",
+    "unit-grid",
+    "steps",
+    "git-graph",
+    "schedule-network",
+    "event-modeling",
+    "requirement-traceability",
+    "service-blueprint",
+    "architecture-delta",
+    "sbgn",
+    "exploded",
+    "axonometric-plan",
+];
+
+fn visual_cli(
+    contract: &std::path::Path,
+    output: &std::path::Path,
+) -> Result<std::process::Output> {
+    Ok(std::process::Command::new(support::binary())
+        .current_dir(support::root())
+        .arg("visual")
+        .arg(contract)
+        .arg(output)
+        .output()?)
+}
+
+#[test]
+fn contract_types_pass_visual_and_reject_broken_semantics() -> Result<()> {
+    let gallery = support::root().join("rust/kami-ko/tests/fixtures/visuals/gallery");
+    let dir = std::env::temp_dir().join(format!("kami-visual-semantic-{}", std::process::id()));
+    fs::create_dir_all(&dir)?;
+    for kind in CONTRACT_TYPES {
+        for suffix in ["", "-boundary"] {
+            let stem = format!("{kind}{suffix}");
+            let output = visual_cli(
+                &gallery.join(format!("{stem}.json")),
+                &dir.join(format!("{stem}.svg")),
+            )?;
+            assert!(
+                output.status.success(),
+                "{stem}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert!(
+                dir.join(format!("{stem}.png")).is_file(),
+                "{stem}: PNG 없음"
+            );
+        }
+    }
+    // 공통 구조 검사는 통과하지만 램프 단조성을 깨뜨린 heatmap은 유형 계약에서 멈춘다.
+    let mut contract: Value =
+        serde_json::from_str(&fs::read_to_string(gallery.join("heatmap.json"))?)?;
+    contract["svg"] = Value::String("input.svg".into());
+    let svg = fs::read_to_string(gallery.join("heatmap.svg"))?.replacen(
+        "fill-opacity=\"0.65\"",
+        "fill-opacity=\"0.10\"",
+        1,
+    );
+    fs::write(dir.join("input.svg"), svg)?;
+    fs::write(dir.join("broken.json"), serde_json::to_string(&contract)?)?;
+    let output = visual_cli(&dir.join("broken.json"), &dir.join("broken.svg"))?;
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("heatmap 유형 계약 실패"));
+    assert!(!dir.join("broken.png").exists());
+    fs::remove_dir_all(dir)?;
+    Ok(())
+}
+
+#[test]
+fn slide_visual_keeps_visual_type_in_html() -> Result<()> {
+    let gallery = support::root().join("rust/kami-ko/tests/fixtures/visuals/gallery");
+    let id = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("kami-slide-visual-{}-{id}", std::process::id()));
+    fs::create_dir_all(&dir)?;
+    for file in ["heatmap.json", "heatmap.svg"] {
+        fs::copy(gallery.join(file), dir.join(file))?;
+    }
+    let deck = serde_json::json!({"name":"slides","deck_label":"KAMI-KO · TEST","source":"source.md","lang":"ko",
+        "slides":[{"layout":"visual","visual":"heatmap.json","conclusion":"결제 3월이 두드러진다"}]});
+    let sources = serde_json::json!([{"number":1,"title":"월간 장애 분포","manuscript":"결제 3월 47건","notes":"검증용"}]);
+    fs::write(dir.join("deck.json"), deck.to_string())?;
+    fs::write(dir.join("source-slides.json"), sources.to_string())?;
+    let output = std::process::Command::new(support::binary())
+        .arg("--root")
+        .arg(support::root())
+        .arg("slides")
+        .arg(&dir)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let html = fs::read_to_string(dir.join("slides.html"))?;
+    assert_eq!(html.matches("data-visual-type=\"heatmap\"").count(), 1);
+    fs::remove_dir_all(dir)?;
+    Ok(())
 }
 
 #[test]

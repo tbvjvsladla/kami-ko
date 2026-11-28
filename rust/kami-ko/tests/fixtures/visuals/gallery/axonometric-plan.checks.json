@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M460 124L1100 444L1100 460L700 660L60 340L60 324Z",
+    "id": "plate"
+  },
+  {
+    "attribute": "d",
+    "expected": "M460 136L580 196L580 224L520 254L400 194L400 166Z",
+    "id": "box-desk"
+  }
+]

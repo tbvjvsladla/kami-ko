@@ -1,0 +1,18 @@
+{
+  "caption": "requirement-traceability · 설계 없음·검증 없음 행",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 requirement-traceability 예제",
+      "statement": "requirement-traceability · 설계 없음·검증 없음 행"
+    }
+  ],
+  "kind": "requirement-traceability",
+  "labels": [
+    "요구사항",
+    "REQ-1"
+  ],
+  "landscape": true,
+  "reason": "요구사항마다 출처·충족 설계·검증 시험의 연결과 빈칸을 보여 준다.",
+  "svg": "requirement-traceability-boundary.svg"
+}

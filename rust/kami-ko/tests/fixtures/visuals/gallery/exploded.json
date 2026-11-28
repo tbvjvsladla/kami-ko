@@ -1,0 +1,18 @@
+{
+  "caption": "exploded · 제어 장치 3층 분해도",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 exploded 예제",
+      "statement": "exploded · 제어 장치 3층 분해도"
+    }
+  ],
+  "kind": "exploded",
+  "labels": [
+    "받침",
+    "회로 기판"
+  ],
+  "landscape": true,
+  "reason": "한 물체의 부품 층과 조립 순서를 분해 축측도로 보여 준다.",
+  "svg": "exploded.svg"
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "attribute": "x",
+    "expected": 0,
+    "id": "before-web"
+  },
+  {
+    "attribute": "y",
+    "expected": 336,
+    "id": "after-db"
+  },
+  {
+    "attribute": "d",
+    "expected": "M80 64V128",
+    "id": "before-r1"
+  }
+]

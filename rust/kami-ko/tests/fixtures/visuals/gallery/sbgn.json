@@ -1,0 +1,18 @@
+{
+  "caption": "sbgn · 효소가 조절하는 단백질 활성화",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 sbgn 예제",
+      "statement": "sbgn · 효소가 조절하는 단백질 활성화"
+    }
+  ],
+  "kind": "sbgn",
+  "labels": [
+    "전구 단백질",
+    "세포질"
+  ],
+  "landscape": true,
+  "reason": "종과 공정의 소비·생성·조절을 SBGN 문법으로 보여 준다.",
+  "svg": "sbgn.svg"
+}

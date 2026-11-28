@@ -3,6 +3,9 @@ use crate::{Context, Result, call, chart, geometry};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, fs, path::Path};
 
+mod contract;
+
+/// 계약할 수 있는 고정 52종(diagram-design 유형 문법의 Kami 재작성). candlestick은 생성 차트 전용 예외다.
 pub const TYPES: &[&str] = &[
     "architecture",
     "it-state",
@@ -44,6 +47,18 @@ pub const TYPES: &[&str] = &[
     "uml-class",
     "story-map",
     "db-schema",
+    "heatmap",
+    "unit-grid",
+    "steps",
+    "git-graph",
+    "schedule-network",
+    "event-modeling",
+    "requirement-traceability",
+    "service-blueprint",
+    "architecture-delta",
+    "sbgn",
+    "exploded",
+    "axonometric-plan",
 ];
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -117,6 +132,8 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
         &[&source],
         Some(&serde_json::to_string(&visual.labels)?),
     )?)?;
+    // 공통 구조를 통과한 SVG만 유형 계약(신규 12종)으로 의미 선언과 좌표를 대조한다.
+    contract::check(&visual.kind, &fs::read_to_string(&source)?)?;
     let width = info["width"].as_f64().ok_or("SVG 너비 없음")?;
     let height = info["height"].as_f64().ok_or("SVG 높이 없음")?;
     fs::copy(&source, dest)?;

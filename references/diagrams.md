@@ -62,11 +62,11 @@ HTML/PDF에는 SVG, DOCX/PPTX에는 PNG를 넣는다. 긴 식은 먼저 aligned 
 
 생성한 SVG는 [공통 전달 계약](visuals.md)으로 연결한다. 계약의 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같은 값이다. `kami-ko visual 계약.json 출력.svg`는 루트에 `data-kami-chart`가 있는 SVG를 내장 스펙에서 다시 생성해 비교한다. 라벨 수정, 막대 이동, 표식 추가·삭제 같은 차이가 있거나 `kind`가 맞지 않으면 실패한다. 이때 SVG를 손으로 고치지 않고 스펙을 고쳐 다시 생성한다. `report`는 보고서 HTML에 들어간 차트도 같은 방식으로 검사하며 결과는 `deliver`의 데이터 차트 항목에 남는다.
 
-candlestick은 40종 목록에 없는 추가 유형이며 위 생성기로만 작성한다. 지표 구간을 candle 모양으로 표시할 때는 OHLC 시세인 것처럼 설명하지 않는다.
+candlestick은 52종 목록에 없는 추가 유형이며 위 생성기로만 작성한다. 지표 구간을 candle 모양으로 표시할 때는 OHLC 시세인 것처럼 설명하지 않는다.
 
 ## 수동 차트
 
-radar·scatter·polar·treemap·sankey·quadrant 등 생성기가 없는 차트는 [40종 지침](visuals/index.md)에서 선택해 SVG를 직접 작성한다. `assets/diagrams`의 과거 예제는 비교 자료이며 새 문서의 기본 경로가 아니다. 실제 수치로 축·좌표·범례를 계산하고 근거 표를 보존한다. 수치 축은 1·2·2.5·5 단계의 보기 좋은 눈금 4~8개를 쓰고 눈금 라벨은 단계의 정밀도를 따른다.
+radar·scatter·polar·treemap·sankey·quadrant 등 생성기가 없는 차트는 [52종 지침](visuals/index.md)에서 선택해 SVG를 직접 작성한다. `assets/diagrams`의 과거 예제는 비교 자료이며 새 문서의 기본 경로가 아니다. 실제 수치로 축·좌표·범례를 계산하고 근거 표를 보존한다. 수치 축은 1·2·2.5·5 단계의 보기 좋은 눈금 4~8개를 쓰고 눈금 라벨은 단계의 정밀도를 따른다.
 
 | 종류 | 용도 | 검증 |
 |---|---|---|

@@ -14,9 +14,9 @@
 
 ## 경계 사례
 
-원본 예제의 작은 6.5px 칩이나 고정 격자를 복사하지 않는다. 넓으면 가로 용지 또는 단계별 상세도로 나눈다.
+원본 예제의 작은 6.5px 칩이나 고정 격자를 복사하지 않는다. 넓으면 가로 용지 또는 단계별 상세도로 나눈다. 행위자·산출물 없이 순서만 있으면 steps를 쓴다.
 
-출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-process.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다.
+출처: diagram-design `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, `references/type-process.md`의 의미·구성 지침을 한국어로 재작성. 상류의 색·폰트·강제 노드 수·기본 생략 정책은 이식하지 않았다. MIT 라이선스는 [고지](../../LICENSE.diagram-design)에 보존한다. 의미 규칙 일부는 diagram-design `795eec47fd376e5dda0b9e056a49520060cd2f13`(2.6.181)의 갱신을 참고해 보강했다.
 
 ## 검증 견본
 

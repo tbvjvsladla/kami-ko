@@ -1,0 +1,12 @@
+[
+  {
+    "attribute": "d",
+    "expected": "M400 276L640 396L640 420L480 500L240 380L240 356Z",
+    "id": "sil-base"
+  },
+  {
+    "attribute": "x1",
+    "expected": 640,
+    "id": "leader-base"
+  }
+]

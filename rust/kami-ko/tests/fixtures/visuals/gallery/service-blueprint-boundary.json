@@ -1,0 +1,19 @@
+{
+  "caption": "service-blueprint · 선택 층 없는 청사진",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 service-blueprint 예제",
+      "statement": "service-blueprint · 선택 층 없는 청사진"
+    }
+  ],
+  "kind": "service-blueprint",
+  "labels": [
+    "가시선",
+    "신청",
+    "온라인 신청"
+  ],
+  "landscape": true,
+  "reason": "고객 행동과 보이지 않는 후면 처리를 가시선으로 나눠 보여 준다.",
+  "svg": "service-blueprint-boundary.svg"
+}

@@ -1,0 +1,19 @@
+{
+  "caption": "architecture-delta · 인증 개편 전후 구성",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 architecture-delta 예제",
+      "statement": "architecture-delta · 인증 개편 전후 구성"
+    }
+  ],
+  "kind": "architecture-delta",
+  "labels": [
+    "변경 전",
+    "변경 후",
+    "추가 · 캐시"
+  ],
+  "landscape": true,
+  "reason": "같은 격자의 전·후 구성과 변경 목록을 대조해 바뀐 것만 드러낸다.",
+  "svg": "architecture-delta.svg"
+}

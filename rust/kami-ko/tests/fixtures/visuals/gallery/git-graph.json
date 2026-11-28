@@ -1,0 +1,19 @@
+{
+  "caption": "git-graph · 기능 브랜치 병합과 릴리스 태그",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 git-graph 예제",
+      "statement": "git-graph · 기능 브랜치 병합과 릴리스 태그"
+    }
+  ],
+  "kind": "git-graph",
+  "labels": [
+    "main",
+    "feature",
+    "v1.0"
+  ],
+  "landscape": true,
+  "reason": "브랜치의 분기·병합과 태그 위치를 공유 열 격자로 보여 준다.",
+  "svg": "git-graph.svg"
+}

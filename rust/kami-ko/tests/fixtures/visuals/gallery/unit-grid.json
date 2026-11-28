@@ -1,0 +1,18 @@
+{
+  "caption": "unit-grid · 출시 점검 항목 100개 중 완료",
+  "facts": [
+    {
+      "represented_at": "그림·캡션",
+      "source": "검증용 unit-grid 예제",
+      "statement": "unit-grid · 출시 점검 항목 100개 중 완료"
+    }
+  ],
+  "kind": "unit-grid",
+  "labels": [
+    "64%",
+    "64 완료 · 36 남음"
+  ],
+  "landscape": true,
+  "reason": "100으로 묶인 전체에서 정확한 개수를 한 칸 한 단위로 보여 준다.",
+  "svg": "unit-grid.svg"
+}

@@ -1,6 +1,6 @@
 # 시각 유형 선택
 
-원문의 핵심 의미에 맞는 지침만 읽는다. 공통 스타일·보존 계약은 [visuals.md](../visuals.md)에 있다. 아래 40종은 diagram-design의 유형 문법을 Kami 문서에 맞춰 재작성했다.
+원문의 핵심 의미에 맞는 지침만 읽는다. 공통 스타일·보존 계약은 [visuals.md](../visuals.md)에 있다. 아래 52종은 diagram-design의 유형 문법을 Kami 문서에 맞춰 재작성했다. 마지막 12종(heatmap~axonometric-plan)은 diagram-design 2.6.181에서 들여왔으며 `kami-ko visual`이 유형 계약으로 의미 선언과 좌표를 대조한다.
 
 | 유형 | 사용 목적 |
 |---|---|
@@ -44,3 +44,15 @@
 | [uml-class · 클래스 구조](type-uml-class.md) | 속성·연산·상속·소유 등 객체 구조의 의미를 설명한다. |
 | [story-map · 출시 범위 지도](type-story-map.md) | 사용자 활동의 순서와 출시별 범위 결정을 설명한다. |
 | [db-schema · 물리 데이터베이스](type-db-schema.md) | 실제 테이블·컬럼·SQL 타입·제약·참조 동작을 설명한다. |
+| [heatmap · 행×열 강도](type-heatmap.md) | 행×열 교차표에서 어떤 조합이 두드러지는지 한눈에 비교한다. |
+| [unit-grid · 단위 격자](type-unit-grid.md) | 100으로 묶인 전체에서 정확한 개수를 한 칸 한 단위로 보여 준다. |
+| [steps · 단계 레일](type-steps.md) | 분기·담당·시간 없이 순서만 있는 3~7단계를 한 레일로 보여 준다. |
+| [git-graph · 브랜치 이력](type-git-graph.md) | 브랜치의 분기·병합과 태그 위치를 공유 열 격자에서 보여 준다. |
+| [schedule-network · 임계 경로망](type-schedule-network.md) | 기간과 선후행에서 계산한 임계 경로와 작업별 여유를 보여 준다. |
+| [event-modeling · 이벤트 모델링](type-event-modeling.md) | 명령이 만든 도메인 이벤트와 그 읽기 모델 투영을 단계별로 보여 준다. |
+| [requirement-traceability · 요구사항 추적](type-requirement-traceability.md) | 요구사항마다 출처·충족 설계·검증 시험의 연결과 빈칸을 보여 준다. |
+| [service-blueprint · 서비스 청사진](type-service-blueprint.md) | 고객 행동과 보이지 않는 후면 처리를 가시선으로 나눠 단계별로 보여 준다. |
+| [architecture-delta · 구성 변경 비교](type-architecture-delta.md) | 같은 격자의 전·후 구성과 변경 목록을 대조해 바뀐 것만 드러낸다. |
+| [sbgn · 생화학 공정도](type-sbgn.md) | 종과 공정의 소비·생성·조절 관계를 SBGN 문법으로 보여 준다. |
+| [exploded · 분해 축측도](type-exploded.md) | 한 물체의 부품 층과 조립 관계를 수직으로 분리한 축측도로 보여 준다. |
+| [axonometric-plan · 축측 평면도](type-axonometric-plan.md) | 한 층이나 한 부지의 공간 배치와 이름을 위에서 비스듬히 본 평면으로 보여 준다. |
