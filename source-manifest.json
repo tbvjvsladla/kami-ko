@@ -1804,7 +1804,7 @@
     {
       "basis": "upstream-sync-1.20.0",
       "path": "references/검증_26112816_1_20_0_ko_1.md",
-      "sha256": "d8a179d7ba324e8c8ae75d60a2d60cadb239304164680b0aa6cdad17790602fc",
+      "sha256": "0bcae4410f913090c83c781558cff9239bf9eebfba6aee740e7a2789c8396128",
       "unchanged_from_current_skill": false,
       "unchanged_from_previous_distribution": false,
       "upstream_origin": null

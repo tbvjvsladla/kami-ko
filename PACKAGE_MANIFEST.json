@@ -1334,10 +1334,10 @@
       "sha256": "88b1a0af3697d23f8324f650e9ffde53517671b6a87ec3e46995f41981bc40f7"
     },
     {
-      "bytes": 12659,
+      "bytes": 17803,
       "mode": 420,
       "path": "references/검증_26112816_1_20_0_ko_1.md",
-      "sha256": "d8a179d7ba324e8c8ae75d60a2d60cadb239304164680b0aa6cdad17790602fc"
+      "sha256": "0bcae4410f913090c83c781558cff9239bf9eebfba6aee740e7a2789c8396128"
     },
     {
       "bytes": 21431,
@@ -3593,7 +3593,7 @@
       "bytes": 214403,
       "mode": 420,
       "path": "source-manifest.json",
-      "sha256": "7232d7c769ed583efe5eef421772eb6be7cb8ff51fb538fdbca494848247d1b5"
+      "sha256": "bf7da52ec116fd476b78c6a8a0c3d7a6f9ab4362fb5490cd1a1adacc95e9f61b"
     }
   ],
   "inventory_excludes": [
