@@ -238,8 +238,8 @@ mod tests {
         rejects(
             kind,
             kind,
-            "data-role=\"visibility\" x1=\"200\" y1=\"372\" x2=\"1190\" y2=\"372\"",
-            "data-role=\"visibility\" x1=\"200\" y1=\"250\" x2=\"1190\" y2=\"250\"",
+            "data-role=\"visibility\" x1=\"200\" y1=\"296\" x2=\"1190\" y2=\"296\"",
+            "data-role=\"visibility\" x1=\"200\" y1=\"180\" x2=\"1190\" y2=\"180\"",
             "사이에 둡니다",
         );
         rejects(

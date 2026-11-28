@@ -1,0 +1,48 @@
+[
+  {
+    "browser_viewports": [
+      1400,
+      800
+    ],
+    "chromium_sandbox": true,
+    "docx_sections": [
+      {
+        "height": "16838",
+        "orientation": "portrait",
+        "width": "11906"
+      },
+      {
+        "height": "11906",
+        "orientation": "landscape",
+        "width": "16838"
+      },
+      {
+        "height": "16838",
+        "orientation": null,
+        "width": "11906"
+      }
+    ],
+    "external_requests": 0,
+    "landscape_pages": 52,
+    "missing_images": 0,
+    "outside_text": 0,
+    "page_errors": 0,
+    "pdf_pages": 56,
+    "sample": "gallery-report"
+  },
+  {
+    "browser_viewports": [
+      1400,
+      800
+    ],
+    "chromium_sandbox": true,
+    "docx_sections": [],
+    "external_requests": 0,
+    "landscape_pages": 52,
+    "missing_images": 0,
+    "outside_text": 0,
+    "page_errors": 0,
+    "pdf_pages": 52,
+    "sample": "gallery-slides"
+  }
+]

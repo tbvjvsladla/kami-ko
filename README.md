@@ -118,7 +118,7 @@ Windows에서는 `& .\target\release\kami-ko.exe`와 실제 Windows 경로로 �
 
 ### 표와 도식, 가로 페이지, 새 패키지
 
-관계와 수량에 맞춰 40종 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)에서 선택·보존·검수 기준을 확인합니다.
+관계와 수량에 맞춰 52종 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)에서 선택·보존·검수 기준을 확인합니다.
 
 사용자 작업공간에서 설치된 실행기를 호출하면 `report-package`가 새 `Generation_docs/kami-ko_YYMMDDHH_원본제목` 폴더를 만듭니다. 출력 위치는 호출한 작업 디렉터리이며 설치 폴더에 고정되지 않습니다. `package-path`로 생성 없이 이름을 확인하고, `--at`으로 KST 명명을 재현할 수 있습니다.
 
@@ -144,9 +144,14 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 <a href="examples/results/report/report.pdf"><img src="examples/results/report/preview.png" width="48%" alt="실제 생성한 합성 보고서의 페이지 미리보기"></a>
 <a href="examples/results/slides/slides.pdf"><img src="examples/results/slides/preview.png" width="48%" alt="실제 생성한 합성 발표자료의 페이지 미리보기"></a>
 
+`1.20.0-ko.1`에서는 52종 견본 전체를 장문과 슬라이드로 한 번씩 렌더해 접촉시트로 확인했습니다. 장문은 56쪽(A4 가로 52쪽)·DOCX 그림 52개·세로→가로→세로 3구역이고, 슬라이드는 52장 모두 발표자 노트를 갖습니다. 그림 속 글자는 슬라이드에서 18px 이상으로 인쇄되도록 맞췄습니다. 회귀는 `cargo test --offline --locked --test gallery -- --ignored`로 다시 실행하며 수치는 [render-checks.json](examples/results/release-1.20.0-ko.1/render-checks.json)에 있습니다.
+
+<a href="examples/results/release-1.20.0-ko.1/report-contact-02.png"><img src="examples/results/release-1.20.0-ko.1/report-contact-02.png" width="48%" alt="52종 갤러리 장문 PDF의 가로 페이지 접촉시트"></a>
+<a href="examples/results/release-1.20.0-ko.1/gallery-contact-01.png"><img src="examples/results/release-1.20.0-ko.1/gallery-contact-01.png" width="48%" alt="52종 갤러리 발표자료의 슬라이드 접촉시트"></a>
+
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. 이번 패키지 `1.15.0-ko.3`은 최신 프로젝트 kami-ko `1.15.0-ko.2`의 40종 SVG 시각화, A4 가로 페이지와 산출물 패키지 명명을 기존 독립 배포판에 반영한 버전입니다.
+kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. 이번 패키지 `1.20.0-ko.1`은 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, diagram-design **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓힌 버전입니다.
 
 | 항목 | Kami에서 이어받은 것 | kami-ko에서 변경한 것 |
 |---|---|---|
@@ -163,10 +168,11 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 ## 검증과 한계 — 확인한 범위만 말합니다
 
-현지 회신 분석과 이번 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
+`1.20.0-ko.1`의 검증 기록은 `references/검증_*_1_20_0_ko_1.md`로 따로 둡니다. 현지 회신 분석과 그때의 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
 
 | 구분 | 이번에 확인한 범위 |
 |---|---|
+| WSL2 / Ubuntu 24.04 x86_64 (1.20.0-ko.1) | 52종 갤러리의 장문 56쪽·DOCX 그림 52·3구역, 슬라이드 52장·노트 52의 6형식 렌더와 `inspect`·`browser-check`(sandbox 활성, 외부 요청·오류·넘침·누락 0) |
 | WSL2 / Ubuntu 24.04 x86_64 | ko.5 독립 venv·Node 모듈 재설치·doctor·회귀 64건, 시각화 보고서 7쪽·발표 2장·목록 보고서 4쪽의 6형식 렌더 및 브라우저 sandbox 활성 검사. ko.3의 40종 갤러리 검사 기록도 보존 |
 | Windows 11 네이티브 x64 + Hermes | 현지 ko.3(일부 설치 안내·검사 범위 현지 조정)의 설치·실제 skill_view 호출·기본/시각화 6형식 렌더 증거 확인. sandbox 활성. 2장 덱 check-content는 최소 5장 제한으로 실패했으며 ko.5에서 교정 |
 | Ubuntu 호스트 + Claude Code | 현지 ko.4의 실제 Skill 호출·렌더 증거 확인. 실행 userland는 Ubuntu 24.04.4 Docker 컨테이너이고 Chromium sandbox 비활성 조건. 2장 덱 검사도 실패. Ubuntu 22.04 네이티브 성공 증거는 없음 |
@@ -185,7 +191,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
 | [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
-| [의미 기반 시각화](references/visuals.md) | 40종 SVG 선택·계약·가로 페이지 |
+| [의미 기반 시각화](references/visuals.md) | 52종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |
 | [유지관리](references/maintenance.md) · [출처](source-manifest.json) | 기반 버전, 선별 변경, 업데이트 경계 |
 
@@ -197,4 +203,4 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE)과 Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르며 설치한 패키지의 고지를 유지합니다.
 
-40종 시각화 지침의 원 출처와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.
+52종 시각화 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.

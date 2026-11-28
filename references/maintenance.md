@@ -8,7 +8,7 @@
 |---|---|
 | 집필·콘텐츠·coverage·표 | 최신 Kami의 단독 문서 엔진 방향 |
 | 문서 모드 | long-doc / slides, 한·영 템플릿 |
-| 시각화 | diagram-design 40종 의미·구성 지침을 Kami 스타일로 재작성, 두 모드 공통 SVG 계약 |
+| 시각화 | diagram-design 52종 의미·구성 지침을 Kami 스타일로 재작성, 두 모드 공통 SVG 계약 |
 | Mermaid | 의미 입력으로 해석·재구성, beautiful-mermaid는 호환·진단 도구로 유지 |
 | LaTeX | 최신 MathJax, Node 로더·비동기 변환 수정 |
 | DOCX | 최신 production의 HTML→PNG 자산→Pandoc 지침 자동화 |
@@ -27,13 +27,13 @@ Kami `LICENSE` 원문을 보존한다. Pretendard TTF는 수정하지 않으며 
 
 diagram-design 원본은 commit `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, plugin `2.6.22`다. 40종의 의미·구성 문법을 `references/visuals/`에 재작성했으며 `LICENSE.diagram-design`을 보존한다. 원본의 폰트·팔레트·dark/motion·강제 노드 수·정보 생략 기본값은 가져오지 않았다. 상류 업데이트 시 유형별 의미 문법과 Kami 스타일을 별도로 비교한다. `catalog.json`은 선택 안내이며 자동 유형 선택기가 아니다.
 
-실행: `cargo test --offline --locked -p kami-ko`, `cargo clippy --offline --locked -p kami-ko --all-targets -- -D warnings`. 40종 단위 계약은 `rust/kami-ko/tests/visual_types.rs`, 고정 견본은 `rust/kami-ko/tests/fixtures/visuals/gallery/`다. 견본·예상 기하 검사는 실제 에이전트 선택이나 실물 검수를 대체하지 않는다. 배포 검증에서는 갤러리 양 모드 6형식과 번들 공개 합성 원고의 보고서·슬라이드 E2E를 별도로 수행한다. 개발 프로젝트의 비공개 지정 원고 5종은 배포·검증 입력에 포함하지 않는다.
+실행: `cargo test --offline --locked -p kami-ko`, `cargo clippy --offline --locked -p kami-ko --all-targets -- -D warnings`. 52종 단위 계약은 `rust/kami-ko/tests/visual_types.rs`, 고정 견본은 `rust/kami-ko/tests/fixtures/visuals/gallery/`다. 견본·예상 기하 검사는 실제 에이전트 선택이나 실물 검수를 대체하지 않는다. 배포 검증에서는 갤러리 양 모드 6형식(`cargo test --offline --locked --test gallery -- --ignored`, 출력 `target/gallery-e2e/{report,slides}`)과 번들 공개 합성 원고의 보고서·슬라이드 E2E를 별도로 수행한다. 갤러리 시험은 52종을 장문·슬라이드로 렌더해 `inspect`·`browser-check`를 실행하고, 장문 쪽수·가로 쪽·DOCX 3구역·슬라이드 노트와 슬라이드 그림 글자 18px 이상을 단정한다. 접촉시트는 사람이 직접 본다. 개발 프로젝트의 비공개 지정 원고 5종은 배포·검증 입력에 포함하지 않는다.
 
 ## 독립 배포와 최신 기능의 연결
 
 - 실행기의 패키지 위치는 실행 파일의 현재 위치 또는 `--root`/`KAMI_KO_ROOT`로 해소한다. 개발 머신의 경로를 컴파일 상수로 사용하지 않는다.
 - Windows Python·Node·Pandoc과 네이티브 DLL 경로, UTF-8, 유한한 프로세스 대기·pipe 소비·트리 종료는 기존 독립 배포 구현을 유지했다.
-- 40종 SVG는 `visual`과 `kami-visual` 계약으로 장문·슬라이드에 공통 삽입한다. A4 가로 블록과 세로 복귀를 PDF·DOCX에 반영한다.
+- 52종 SVG는 `visual`과 `kami-visual` 계약으로 장문·슬라이드에 공통 삽입한다. A4 가로 블록과 세로 복귀를 PDF·DOCX에 반영한다.
 - `package-path`/`prepare-package`/`report-package`의 산출물 root는 설치 폴더가 아니라 호출 작업 디렉터리의 `Generation_docs`다.
 - 배포판의 Puppeteer 25.10.0과 패키지 내부 모듈 검사, Chromium sandbox 기본 활성 설정을 유지한다. 최신 원본의 고정 Linux 경로·개발 실행 경로로 되돌리지 않는다.
 - `VERSION`, 실행기 도움말, `source-manifest.json`, `PACKAGE_MANIFEST.json`의 버전을 일치시킨다. `manifest`/`verify-package`는 설치 바이너리와 VERSION 불일치도 거절한다.

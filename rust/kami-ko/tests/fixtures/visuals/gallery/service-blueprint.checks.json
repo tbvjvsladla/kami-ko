@@ -6,12 +6,12 @@
   },
   {
     "attribute": "y1",
-    "expected": 372,
+    "expected": 296,
     "id": "visibility"
   },
   {
     "attribute": "y",
-    "expected": 390,
+    "expected": 314,
     "id": "cell-backstage-s1"
   }
 ]
