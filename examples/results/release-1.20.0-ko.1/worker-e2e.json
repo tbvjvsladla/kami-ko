@@ -1,0 +1,46 @@
+{
+  "summary_of": "03_report_gen 워커 통합본 E2E 2회차(게이트 g-worker, worker-e2e 영수증 2)",
+  "gate_result": "PASS",
+  "installed_version": "1.20.0-ko.1",
+  "runtime_source_commit": "b97e71c",
+  "install_compare": "워커 설치본의 스킬·실행기 소스를 대상 커밋 파일과 바이트 비교, 차이는 port-map 선언분만. runtime 잠금 4파일(package.json, package-lock.json, pyproject.toml, uv.lock)은 선언과 무관하게 일치",
+  "runtime": {
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "puppeteer": "25.19.0",
+    "chromium": "158.0.8127.88",
+    "npm_audit_omit_dev": "0 vulnerabilities",
+    "chromium_sandbox": true
+  },
+  "report": {
+    "formats": ["html", "pdf", "docx"],
+    "visual_types": ["heatmap", "unit-grid"],
+    "pdf_pages": 6,
+    "outside_text": 0,
+    "browser_viewports": [1400, 800],
+    "external_requests": 0,
+    "page_errors": 0,
+    "overflow": 0,
+    "missing_images": 0,
+    "pretendard_loaded": true,
+    "check_content": "OK, 원자 값 12개 확인",
+    "deliver": "READY: 오류 0건, 경고 0건, 자료 공백 0건"
+  },
+  "slides": {
+    "formats": ["html", "pdf", "pptx"],
+    "visual_types": ["heatmap", "unit-grid"],
+    "pdf_pages": 4,
+    "pptx_slides": 4,
+    "speaker_notes": 4,
+    "outside_text": 0,
+    "browser_viewports": [1400, 800],
+    "external_requests": 0,
+    "page_errors": 0,
+    "overflow": 0,
+    "missing_images": 0,
+    "pretendard_loaded": true,
+    "check_content": "OK, 원자 값 6개 확인",
+    "deliver": "READY: 오류 0건, 경고 0건, 자료 공백 0건"
+  },
+  "not_included": "워커 절대경로, 원고 전문, 전체 로그"
+}

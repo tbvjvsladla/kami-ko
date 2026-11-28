@@ -1,8 +1,10 @@
 # 기준 소스와 유지관리
 
-기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
+기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.20.0, commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 이전 기준은 Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이었다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
 
-현재 독립 배포는 `1.15.0-ko.5`다. Windows/Hermes ko.3 및 Ubuntu 컨테이너/Claude Code ko.4 회신에서 확인한 짧은 발표 계약·줄바꿈·권한·Markdown 목록·날짜 눈금 문제를 ko.3 기반에서 교정했다. 현지 ko.4의 전체 소스·패치는 수신되지 않아 그 커밋을 병합한 버전으로 표현하지 않는다. [현지 회신 교정 기록](검증_26100120_현지회신교정.md)에 증거 범위와 재검증 결과를 구분한다. 개발 프로젝트의 연결 스킬·실행기·runtime 소스는 변경하지 않았다.
+현재 독립 배포는 `1.20.0-ko.1`이다. ko.5를 바탕으로 Kami 1.16~1.20의 두 모드 관련 변경을 계승하고 diagram-design 2.6.181의 신규 12종을 더해 52종으로 늘렸으며, runtime 잠금의 알려진 npm advisory 7건을 Puppeteer 25.19.0으로 해소했다. [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)에 단계별 검사와 한계를 적었다.
+
+이전 배포 `1.15.0-ko.5`는 Windows/Hermes ko.3 및 Ubuntu 컨테이너/Claude Code ko.4 회신에서 확인한 짧은 발표 계약·줄바꿈·권한·Markdown 목록·날짜 눈금 문제를 ko.3 기반에서 교정했다. 현지 ko.4의 전체 소스·패치는 수신되지 않아 그 커밋을 병합한 버전으로 표현하지 않는다. [현지 회신 교정 기록](검증_26100120_현지회신교정.md)에 증거 범위와 재검증 결과를 구분한다. 개발 프로젝트의 연결 스킬·실행기·runtime 소스는 변경하지 않았다.
 
 | 항목 | 선택 |
 |---|---|
@@ -25,7 +27,7 @@
 
 Kami `LICENSE` 원문을 보존한다. Pretendard TTF는 수정하지 않으며 `assets/fonts/LICENSE`에 [공식 OFL 원문](https://github.com/orioncactus/pretendard/blob/main/LICENSE)을 둔다. npm·uv의 외부 라이브러리 라이선스는 해당 패키지에서 유지한다. 글꼴 이름·저작권·재배포 조건을 한국어 번역으로 대체하지 않는다.
 
-diagram-design 원본은 commit `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, plugin `2.6.22`다. 40종의 의미·구성 문법을 `references/visuals/`에 재작성했으며 `LICENSE.diagram-design`을 보존한다. 원본의 폰트·팔레트·dark/motion·강제 노드 수·정보 생략 기본값은 가져오지 않았다. 상류 업데이트 시 유형별 의미 문법과 Kami 스타일을 별도로 비교한다. `catalog.json`은 선택 안내이며 자동 유형 선택기가 아니다.
+diagram-design 원본은 commit `795eec47fd376e5dda0b9e056a49520060cd2f13`, plugin `2.6.181`이다. 52종의 의미·구성 문법을 `references/visuals/`에 재작성했으며 `LICENSE.diagram-design`을 보존한다. 원본의 폰트·팔레트·dark/motion·강제 노드 수·정보 생략 기본값은 가져오지 않았다. 이전 기준은 commit `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, plugin `2.6.22`, 40종이었다. 상류 업데이트 시 유형별 의미 문법과 Kami 스타일을 별도로 비교한다. `catalog.json`은 선택 안내이며 자동 유형 선택기가 아니다.
 
 실행: `cargo test --offline --locked -p kami-ko`, `cargo clippy --offline --locked -p kami-ko --all-targets -- -D warnings`. 52종 단위 계약은 `rust/kami-ko/tests/visual_types.rs`, 고정 견본은 `rust/kami-ko/tests/fixtures/visuals/gallery/`다. 견본·예상 기하 검사는 실제 에이전트 선택이나 실물 검수를 대체하지 않는다. 배포 검증에서는 갤러리 양 모드 6형식(`cargo test --offline --locked --test gallery -- --ignored`, 출력 `target/gallery-e2e/{report,slides}`)과 번들 공개 합성 원고의 보고서·슬라이드 E2E를 별도로 수행한다. 갤러리 시험은 52종을 장문·슬라이드로 렌더해 `inspect`·`browser-check`를 실행하고, 장문 쪽수·가로 쪽·DOCX 3구역·슬라이드 노트와 슬라이드 그림 글자 18px 이상을 단정한다. 접촉시트는 사람이 직접 본다. 개발 프로젝트의 비공개 지정 원고 5종은 배포·검증 입력에 포함하지 않는다.
 
@@ -35,7 +37,7 @@ diagram-design 원본은 commit `8d8b2993ee2256ee7dfc0eeb3b5713aba3b60792`, plug
 - Windows Python·Node·Pandoc과 네이티브 DLL 경로, UTF-8, 유한한 프로세스 대기·pipe 소비·트리 종료는 기존 독립 배포 구현을 유지했다.
 - 52종 SVG는 `visual`과 `kami-visual` 계약으로 장문·슬라이드에 공통 삽입한다. A4 가로 블록과 세로 복귀를 PDF·DOCX에 반영한다.
 - `package-path`/`prepare-package`/`report-package`의 산출물 root는 설치 폴더가 아니라 호출 작업 디렉터리의 `Generation_docs`다.
-- 배포판의 Puppeteer 25.10.0과 패키지 내부 모듈 검사, Chromium sandbox 기본 활성 설정을 유지한다. 최신 원본의 고정 Linux 경로·개발 실행 경로로 되돌리지 않는다.
+- 배포판의 Puppeteer 25.19.0과 패키지 내부 모듈 검사, Chromium sandbox 기본 활성 설정을 유지한다. 최신 원본의 고정 Linux 경로·개발 실행 경로로 되돌리지 않는다.
 - `VERSION`, 실행기 도움말, `source-manifest.json`, `PACKAGE_MANIFEST.json`의 버전을 일치시킨다. `manifest`/`verify-package`는 설치 바이너리와 VERSION 불일치도 거절한다.
 
-소스 배포에는 target·venv·Node·node_modules·브라우저·다운로드 캐시를 포함하지 않는다. 변경 시 source-manifest의 파일 hash와 PACKAGE_MANIFEST를 새로 계산하고 배포본에서 실제 렌더·검사를 수행한다. 기존 [배포 검증 기록](verification.md)은 과거 검사이며 현재 결과는 후속 검증 기록으로 연결한다.
+소스 배포에는 target·venv·Node·node_modules·브라우저·다운로드 캐시를 포함하지 않는다. 변경 시 source-manifest의 파일 hash와 PACKAGE_MANIFEST를 새로 계산하고 배포본에서 실제 렌더·검사를 수행한다. 기존 [배포 검증 기록](verification.md)은 과거 검사이며 현재 결과는 후속 검증 기록으로 연결한다. 현재 결과는 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)이다.
