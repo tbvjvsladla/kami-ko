@@ -76,7 +76,7 @@
     {
       "basis": "upstream-sync-1.20.0",
       "path": "README.md",
-      "sha256": "748517b53fa71190169bab29ee30898d3a7267cec8c3be9a3841ee20baeea95c",
+      "sha256": "7b6d208fe95f0d64aff1eefa4322041ede20ce2b4a88883314f94c6b9224fba1",
       "unchanged_from_current_skill": false,
       "unchanged_from_previous_distribution": false,
       "upstream_origin": null
