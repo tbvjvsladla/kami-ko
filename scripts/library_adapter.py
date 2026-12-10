@@ -55,7 +55,7 @@ if mode in ("paths", "doctor"):
     if mode == "doctor":
         import importlib
         result["modules"] = {}
-        for name, dist in [("weasyprint", "weasyprint"), ("pypdf", "pypdf"), ("pptx", "python-pptx"), ("docx", "python-docx"), ("fitz", "pymupdf"), ("PIL", "pillow"), ("lxml", "lxml"), ("jsonschema", "jsonschema"), ("pypandoc", "pypandoc-binary"), ("pygments", "pygments")]:
+        for name, dist in [("weasyprint", "weasyprint"), ("pypdf", "pypdf"), ("pptx", "python-pptx"), ("docx", "python-docx"), ("pymupdf", "pymupdf"), ("PIL", "pillow"), ("lxml", "lxml"), ("jsonschema", "jsonschema"), ("pypandoc", "pypandoc-binary"), ("pygments", "pygments")]:
             module = importlib.import_module(name)
             path = Path(module.__file__).resolve()
             if not path.is_relative_to(runtime):
@@ -134,7 +134,7 @@ elif mode == "render-pdf":
     print(json.dumps({"pages": render_pdf(Path(sys.argv[3]), Path(sys.argv[4]))}))
 elif mode == "toc-pages":
     # PyMuPDF로 목차 링크의 행·번호 글자와 목적지 쪽을 읽는다. 행 대조는 Rust가 맡는다.
-    import fitz
+    import pymupdf
     import unicodedata
     titles = json.load(sys.stdin)
     def normalized(text):
@@ -147,7 +147,7 @@ elif mode == "toc-pages":
         except (UnicodeEncodeError, UnicodeDecodeError):
             return raw
     candidates = []
-    with fitz.open(sys.argv[3]) as doc:
+    with pymupdf.open(sys.argv[3]) as doc:
         names = doc.resolve_names()
         for page in doc:
             destinations = {}
@@ -413,7 +413,7 @@ elif mode == "import-pptx":
     (out / "imported.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
     print(json.dumps({"slides":len(pages),"output":str(out / 'imported.json')},ensure_ascii=False))
 elif mode == "inspect":
-    import fitz
+    import pymupdf
     from PIL import Image, ImageDraw
     from lxml import html
     from docx import Document
@@ -423,14 +423,14 @@ elif mode == "inspect":
     review.mkdir(exist_ok=True)
     result = {"pdf":[],"docx":[],"pptx":[]}
     for file in sorted(base.glob("*.pdf")):
-        pdf = fitz.open(file)
+        pdf = pymupdf.open(file)
         (review / (file.stem + '.pdf-text.txt')).write_text('\n'.join(page.get_text() for page in pdf))
         pages = []
         sheets = {}
         for index, page in enumerate(pdf):
             spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b for line in b["lines"] for s in line["spans"] if s["text"].strip()]
-            outside = [s["text"] for s in spans if not page.rect.contains(fitz.Rect(s["bbox"]))]
-            pix = page.get_pixmap(matrix=fitz.Matrix(1.2,1.2), alpha=False)
+            outside = [s["text"] for s in spans if not page.rect.contains(pymupdf.Rect(s["bbox"]))]
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(1.2,1.2), alpha=False)
             dest = review / f"{file.stem}-{index+1:03}.png"
             pix.save(dest)
             im = Image.open(dest).convert("RGB")

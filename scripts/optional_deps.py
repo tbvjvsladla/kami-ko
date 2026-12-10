@@ -65,10 +65,10 @@ def require_pypdf_writer():
 
 
 def require_pymupdf():
-    """fitz 이름의 PyMuPDF 모듈을 가져온다."""
+    """PyMuPDF 모듈을 가져온다."""
     try:
-        import fitz
-        return fitz
+        import pymupdf
+        return pymupdf
     except ImportError as exc:
         raise MissingDepError(
             f"missing PyMuPDF. {PYMUPDF_INSTALL_HINT}"
