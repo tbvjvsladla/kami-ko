@@ -1,4 +1,5 @@
 //! 실제 라이브러리로 동적 글리프·누락 의존성·coverage 오탐·실패 경계를 검사한다.
+#[path = "support/root.rs"]
 mod support;
 use serde_json::{Value, json};
 use std::{

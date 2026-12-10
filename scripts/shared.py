@@ -87,12 +87,6 @@ COOL_GRAY_BLOCKLIST = {
 }
 
 
-# ---------------------------------------------------------------------------
-# 두 모드 템플릿 등록부
-#
-# Single source of truth for HTML targets used by build.py.
-# 필드의 의미는 TemplateSpec을 참고한다.
-# ---------------------------------------------------------------------------
 HTML_TEMPLATES: dict[str, TemplateSpec] = {
     "long-doc-ko": TemplateSpec("long-doc-ko.html",0),
     "long-doc-en": TemplateSpec("long-doc-en.html",0),

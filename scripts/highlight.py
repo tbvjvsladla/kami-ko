@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html as html_mod
+import importlib
 import re
 import sys
 
@@ -150,7 +151,7 @@ def highlight_code_blocks(html_text: str) -> str:
         return html_text
 
     try:
-        import pygments  # noqa: F401
+        importlib.import_module("pygments")
     except ImportError:
         _warn_missing_pygments()
         return html_text

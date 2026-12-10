@@ -36,10 +36,6 @@ def _load_theme() -> tuple[dict[str, str], str]:
     return dict(_DEFAULT_COLORS), _DEFAULT_FONT_STACK
 
 
-# ---------------------------------------------------------------------------
-# 색상 보조 함수
-# ---------------------------------------------------------------------------
-
 def _parse_hex(value: str) -> tuple[int, int, int]:
     h = value.strip().lstrip("#")
     if len(h) == 3:
@@ -60,10 +56,6 @@ def _mix_srgb(c1: tuple[int, int, int], p1: float,
     w1, w2 = p1 / total, p2 / total
     return tuple(a * w1 + b * w2 for a, b in zip(c1, c2))
 
-
-# ---------------------------------------------------------------------------
-# 중첩 괄호 해석
-# ---------------------------------------------------------------------------
 
 def _match_paren(s: str, open_idx: int) -> int:
     """여는 괄호 위치에 대응하는 닫는 괄호 위치를 찾는다."""
@@ -162,10 +154,6 @@ class _Resolver:
             token = token[: token.rfind(m.group(1) + "%")].strip()
         return self._rgb(token, _seen), pct
 
-
-# ---------------------------------------------------------------------------
-# SVG 변환
-# ---------------------------------------------------------------------------
 
 _STYLE_RE = re.compile(r"<style[^>]*>(.*?)</style>", re.DOTALL)
 _CUSTOM_PROP_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;]*?(?:\([^)]*\)[^;]*?)*);")

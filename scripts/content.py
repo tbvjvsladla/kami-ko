@@ -359,8 +359,6 @@ def validate_content_file(data) -> tuple[str | None, list[str]]:
     return doc_type, issues
 
 
-# ---------- coverage: content values must survive into the filled HTML ----------
-
 def _normalize(text: str, *, cjk: bool) -> str:
     """공백을 정규화한다. 한·영 혼합 문자열은 표시 줄바꿈을 제거하되 Latin 숫자 사이의 의미 있는 공백은 구분한다."""
     if cjk:

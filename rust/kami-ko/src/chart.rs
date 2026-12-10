@@ -156,8 +156,6 @@ impl Lang {
     }
 }
 
-// ------------------------------------------------------------------ 보조 함수
-
 /// 좌표 글자: Kami 단위 값을 배율로 키워 소수 한 자리로 쓰고 끝의 0을 뗀다.
 fn n(value: f64) -> String {
     coordinate(value * SCALE)
@@ -379,8 +377,6 @@ fn canonical(value: &Value) -> String {
         other => other.to_string(),
     }
 }
-
-// ------------------------------------------------------------------ SVG 조립
 
 struct TextStyle<'a> {
     size: f64,
@@ -700,8 +696,6 @@ fn legend(canvas: &mut Canvas, x0: f64, x1: f64, y: f64, entries: &[(&str, &str)
         x = tx + text_width(name, FS_LEGEND) + 32.0;
     }
 }
-
-// --------------------------------------------------------------- bar / line
 
 struct Series {
     name: String,
@@ -1023,8 +1017,6 @@ fn legend_lines(canvas: &mut Canvas, x0: f64, x1: f64, y: f64, series: &[Series]
     }
 }
 
-// --------------------------------------------------------------------- hbar
-
 fn items(spec: &Map<String, Value>, kind: ChartKind) -> ChartResult<Vec<(String, f64)>> {
     let Some(Value::Array(items)) = spec.get("items") else {
         return fail(format!("{}: 'items' 목록이 필요합니다", kind.name()));
@@ -1141,8 +1133,6 @@ fn hbar(spec: &Map<String, Value>, value: &Value, common: &Common<'_>) -> ChartR
         .join(", ");
     Ok(canvas.render(value, &title(spec)?, &desc))
 }
-
-// -------------------------------------------------------------- candlestick
 
 fn short(v: f64) -> String {
     if v.fract() == 0.0 && v.abs() < 1e15 {
@@ -1285,8 +1275,6 @@ fn candlestick(
     );
     Ok(canvas.render(value, &title(spec)?, &desc))
 }
-
-// ---------------------------------------------------------------- waterfall
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Step {
@@ -1499,8 +1487,6 @@ pub fn render(spec: &Value) -> ChartResult<Chart> {
     }
     Ok(chart)
 }
-
-// ------------------------------------------------------------------ drift 검사
 
 /// 글 안의 생성 차트 SVG(`data-kami-chart`가 있는 루트부터 첫 `</svg>`까지).
 pub fn find_charts(text: &str) -> Vec<&str> {
