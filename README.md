@@ -168,10 +168,11 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 ## 검증과 한계 — 확인한 범위만 말합니다
 
-`1.20.0-ko.1`의 검증 기록은 `references/검증_*_1_20_0_ko_1.md`로 따로 둡니다. 현지 회신 분석과 그때의 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
+최신 `1.20.0-ko.2`의 검증 내역은 [1.20.0-ko.2 검증 기록](references/검증_26121018_1_20_0_ko_2.md)에 두고, 직전 [1.20.0-ko.1 검증 기록](references/검증_26112816_1_20_0_ko_1.md)을 보존합니다. 현지 회신 분석과 그때의 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
 
 | 구분 | 이번에 확인한 범위 |
 |---|---|
+| WSL2 / Ubuntu 24.04 x86_64 (1.20.0-ko.2) | 해시 무결성 제거·범위 호환성(`cargo 1.98.1`, `node v24.15.0`, `Python 3.12.3`, `uv 0.12.4`) `setup.sh`·`doctor`·`assets/fonts/.uuid` 부재, Rust 시험 124건(`gallery.rs` 1건 제외), 번들 장문·슬라이드 6형식 및 `03_Report_Gen` 워커 동기화 장문·슬라이드 6형식 E2E(`inspect`·`browser-check`·`check-content`·PPTX 노트). 52종 갤러리 전체 재실행은 미수행 |
 | WSL2 / Ubuntu 24.04 x86_64 (1.20.0-ko.1) | 52종 갤러리의 장문 56쪽·DOCX 그림 52·3구역, 슬라이드 52장·노트 52의 6형식 렌더와 `inspect`·`browser-check`(sandbox 활성, 외부 요청·오류·넘침·누락 0) |
 | WSL2 / Ubuntu 24.04 x86_64 | ko.5 독립 venv·Node 모듈 재설치·doctor·회귀 64건, 시각화 보고서 7쪽·발표 2장·목록 보고서 4쪽의 6형식 렌더 및 브라우저 sandbox 활성 검사. ko.3의 40종 갤러리 검사 기록도 보존 |
 | Windows 11 네이티브 x64 + Hermes | 현지 ko.3(일부 설치 안내·검사 범위 현지 조정)의 설치·실제 skill_view 호출·기본/시각화 6형식 렌더 증거 확인. sandbox 활성. 2장 덱 check-content는 최소 5장 제한으로 실패했으며 ko.5에서 교정 |

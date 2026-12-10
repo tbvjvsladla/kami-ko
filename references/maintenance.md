@@ -2,7 +2,7 @@
 
 기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.20.0, commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 이전 기준은 Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이었다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
 
-현재 독립 배포는 `1.20.0-ko.2`이다. `1.20.0-ko.1`(Kami 1.16~1.20 계승, diagram-design 2.6.181 12종 추가로 52종 확장, Puppeteer 25.19.0 갱신)을 바탕으로 해시 무결성 검증을 전면 제거하고 시스템 Node.js(`>=20`)·Rust(`>=1.85`)·Python(`>=3.12,<3.15`) 범위 호환성, Ubuntu 22.04/24.04+ 설치 트러블슈팅 안내, fontconfig `.uuid` 격리를 반영했다. 직전 배포 결과는 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)에 보존한다.
+현재 독립 배포는 `1.20.0-ko.2`이다. `1.20.0-ko.1`(Kami 1.16~1.20 계승, diagram-design 2.6.181 12종 추가로 52종 확장, Puppeteer 25.19.0 갱신)을 바탕으로 해시 무결성 검증을 전면 제거하고 시스템 Node.js(`>=20`)·Rust(`>=1.85`)·Python(`>=3.12,<3.15`) 범위 호환성, Ubuntu 22.04/24.04+ 설치 트러블슈팅 안내, fontconfig `.uuid` 격리를 반영했다. 이번 배포의 검증 기록은 [1.20.0-ko.2 검증 기록](검증_26121018_1_20_0_ko_2.md)에 두고, 직전 배포 결과는 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)에 보존한다.
 
 이전 배포 `1.15.0-ko.5`는 Windows/Hermes ko.3 및 Ubuntu 컨테이너/Claude Code ko.4 회신에서 확인한 짧은 발표 계약·줄바꿈·권한·Markdown 목록·날짜 눈금 문제를 ko.3 기반에서 교정했다. 현지 ko.4의 전체 소스·패치는 수신되지 않아 그 커밋을 병합한 버전으로 표현하지 않는다. [현지 회신 교정 기록](검증_26100120_현지회신교정.md)에 증거 범위와 재검증 결과를 구분한다. 개발 프로젝트의 연결 스킬·실행기·runtime 소스는 변경하지 않았다.
 
@@ -42,4 +42,4 @@ diagram-design 원본은 commit `795eec47fd376e5dda0b9e056a49520060cd2f13`, plug
 - 배포판의 Puppeteer(`^25.19.0`)와 패키지 내부 모듈 검사, Chromium sandbox 기본 활성 설정을 유지한다. 최신 원본의 고정 Linux 경로·개발 실행 경로로 되돌리지 않는다.
 - `VERSION`과 실행기 `--help`의 버전을 일치시킨다.
 
-소스 배포에는 `target`, `runtime/.venv`, `runtime/node_modules`, `runtime/browser-cache`, `runtime/uv.lock`, `runtime/package-lock.json`, 다운로드 캐시를 포함하지 않는다. 파일 상태와 변경 여부는 별도 해시 매니페스트 대신 Git(`git status --porcelain`, `git diff`)으로 확인하고 배포본에서 실제 렌더·검사를 수행한다. 기존 [배포 검증 기록](verification.md)과 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)은 과거 검사 기록으로 보존한다.
+소스 배포에는 `target`, `runtime/.venv`, `runtime/node_modules`, `runtime/browser-cache`, `runtime/uv.lock`, `runtime/package-lock.json`, 다운로드 캐시를 포함하지 않는다. 파일 상태와 변경 여부는 별도 해시 매니페스트 대신 Git(`git status --porcelain`, `git diff`)으로 확인하고 배포본에서 실제 렌더·검사를 수행한다. 최신 검사 내역은 [1.20.0-ko.2 검증 기록](검증_26121018_1_20_0_ko_2.md)에 두고, 기존 [배포 검증 기록](verification.md)과 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)은 과거 검사 기록으로 보존한다.
