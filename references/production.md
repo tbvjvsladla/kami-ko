@@ -4,7 +4,7 @@
 
 ## 패키지 환경 복원
 
-[OS별 설치 안내](installation.md)에 따라 전체 폴더에서 setup을 실행한다. 의존성 정본은 `runtime/pyproject.toml`, `runtime/uv.lock`, `runtime/package.json`, `runtime/package-lock.json`이다. Python 3.12, Node 24.15.0과 패키지 전용 라이브러리·Chromium을 사용한다. 다른 프로젝트의 설치 환경을 빌려오지 않는다.
+[OS별 설치 안내](installation.md)에 따라 전체 폴더에서 setup을 실행한다. 의존성 정본은 `Cargo.toml`, `Cargo.lock`, `runtime/pyproject.toml`, `runtime/package.json`이다. Python(`>=3.12,<3.15`), 시스템 Node.js(`>=20`: 20 LTS 또는 22+, Puppeteer 25.x는 22.12+ 권장)와 패키지 전용 `runtime/.venv`·`runtime/node_modules`·`runtime/browser-cache`(Chromium)를 사용한다. 다른 프로젝트의 설치 환경을 빌려오지 않는다.
 
 `doctor`는 Python·Node 모듈 경로, 실제 MathJax/Mermaid 렌더, 한글 PDF, Fontconfig, 브라우저 파일을 확인한다. 브라우저 기동·Office 실화면 확인은 별도다. 초기 설치에는 네트워크가 필요하고 생성 HTML은 글꼴·이미지를 포함한다.
 
@@ -56,7 +56,7 @@ Pretendard에 없는 원문의 유니코드 수학 기호·이모지·상자 선
 
 새 도식은 [visuals.md](visuals.md)의 공통 계약으로 삽입한다. `visual` 명령의 SVG 구조·표시 라벨 검사와 타입별 테스트를 통과해도 최종 지면의 의미·가독성을 직접 확인한다. 장문 가로는 A4 크기 반전과 세로 복귀를 PDF·DOCX에서 모두 검사한다.
 
-Windows Office가 있는 WSL 검증 환경에서는 `cargo build --release --offline --locked -p kami-ko --example office_render` 후 `target/release/examples/office_render 문서.docx 검증폴더` 또는 PPTX를 실행할 수 있다. 실제 Word·PowerPoint로 PDF를 만들고 렌더러 버전을 기록한다. 검증 중 번들 폰트를 Windows 임시 폴더에서 세션 등록한 뒤 해제한다. 영구 글꼴 설치나 배포본 설치는 수행하지 않는다. 이 도구는 제작 엔진의 필수 의존성이 아니며 Office 사용 권한·설치 여부는 환경별로 확인한다.
+Windows Office가 있는 WSL 검증 환경에서는 `cargo build --release --offline -p kami-ko --example office_render` 후 `target/release/examples/office_render 문서.docx 검증폴더` 또는 PPTX를 실행할 수 있다. 실제 Word·PowerPoint로 PDF를 만들고 렌더러 버전을 기록한다. 검증 중 번들 폰트를 Windows 임시 폴더에서 세션 등록한 뒤 해제한다. 영구 글꼴 설치나 배포본 설치는 수행하지 않는다. 이 도구는 제작 엔진의 필수 의존성이 아니며 Office 사용 권한·설치 여부는 환경별로 확인한다.
 
 최신 Kami의 DOCX 지침은 SVG를 PNG로 만든 HTML을 Pandoc에 넘기는 방식이다. `report`가 이를 자동화한다. 중첩 SVG는 완전한 바깥 SVG 단위로 옮긴다. DOCX에 A4·Pretendard·제목 스타일·반복 머리행을 적용하지만 웹과 동일한 줄·페이지는 보장하지 않는다.
 

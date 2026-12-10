@@ -13,7 +13,18 @@ fn help_does_not_need_a_runtime_and_bad_root_is_rejected() -> Result<()> {
         .env_remove("KAMI_KO_ROOT")
         .output()?;
     assert!(output.status.success());
-    assert!(String::from_utf8(output.stdout)?.contains("verify-package"));
+    let help = String::from_utf8(output.stdout)?;
+    assert!(help.contains("doctor"));
+    assert!(help.contains("report INPUT.md OUTPUT"));
+    assert!(help.contains("mermaid INPUT.mmd OUTPUT.svg"));
+    assert!(!help.contains("verify-package"));
+    assert!(!help.contains("manifest"));
+    for removed in ["verify-package", "manifest"] {
+        let output = Command::new(support::binary())
+            .args(["--root", &support::root().to_string_lossy(), removed])
+            .output()?;
+        assert!(!output.status.success(), "{removed} should be rejected");
+    }
     let output = Command::new(support::binary())
         .args(["--root", "missing-package", "doctor"])
         .output()?;
@@ -48,93 +59,6 @@ fn bad_report_inputs_fail_in_space_and_korean_paths() -> Result<()> {
     }
     // Only this test-created, exact directory is removed.
     fs::remove_dir_all(&temp)?;
-    Ok(())
-}
-
-#[test]
-fn manifest_detects_changed_bytes_and_extra_files() -> Result<()> {
-    let id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-    let temp = std::env::temp_dir().join(format!("kami-ko manifest {}-{id}", std::process::id()));
-    fs::create_dir(&temp)?;
-    fs::create_dir_all(temp.join("runtime"))?;
-    fs::create_dir_all(temp.join("rust/kami-ko"))?;
-    for name in [
-        "SKILL.md",
-        "runtime/pyproject.toml",
-        "rust/kami-ko/Cargo.toml",
-    ] {
-        fs::write(temp.join(name), "fixture")?;
-    }
-    let invoke = |mode| {
-        Command::new(support::binary())
-            .arg("--root")
-            .arg(&temp)
-            .arg(mode)
-            .output()
-    };
-    fs::write(
-        temp.join("VERSION"),
-        fs::read_to_string(support::root().join("VERSION"))?,
-    )?;
-    assert!(invoke("manifest")?.status.success());
-    assert!(invoke("verify-package")?.status.success());
-    fs::write(temp.join("SKILL.md"), "tampered")?;
-    assert!(!invoke("verify-package")?.status.success());
-    fs::write(temp.join("SKILL.md"), "fixture")?;
-    fs::write(temp.join("extra.txt"), "unlisted")?;
-    assert!(!invoke("verify-package")?.status.success());
-    fs::write(temp.join("VERSION"), "stale-version")?;
-    assert!(!invoke("manifest")?.status.success());
-    assert!(!invoke("verify-package")?.status.success());
-    fs::remove_dir_all(temp)?;
-    Ok(())
-}
-
-#[cfg(unix)]
-#[test]
-fn manifest_ignores_umask_but_rejects_executable_bit_changes() -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    let id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-    let temp = std::env::temp_dir().join(format!("kami-ko mode {}-{id}", std::process::id()));
-    fs::create_dir_all(temp.join("runtime"))?;
-    fs::create_dir_all(temp.join("rust/kami-ko"))?;
-    for name in [
-        "SKILL.md",
-        "runtime/pyproject.toml",
-        "rust/kami-ko/Cargo.toml",
-    ] {
-        fs::write(temp.join(name), "fixture")?;
-        fs::set_permissions(temp.join(name), fs::Permissions::from_mode(0o664))?;
-    }
-    let script = temp.join("setup.sh");
-    fs::write(&script, "#!/bin/sh\nexit 0\n")?;
-    fs::set_permissions(&script, fs::Permissions::from_mode(0o775))?;
-    fs::write(
-        temp.join("VERSION"),
-        fs::read(support::root().join("VERSION"))?,
-    )?;
-    let invoke = |mode| {
-        Command::new(support::binary())
-            .arg("--root")
-            .arg(&temp)
-            .arg(mode)
-            .output()
-    };
-    assert!(invoke("manifest")?.status.success());
-    let manifest: serde_json::Value =
-        serde_json::from_slice(&fs::read(temp.join("PACKAGE_MANIFEST.json"))?)?;
-    assert_eq!(manifest["mode_policy"], "executable-bit-v1");
-    for (text_mode, script_mode) in [(0o644, 0o755), (0o600, 0o700), (0o664, 0o775)] {
-        fs::set_permissions(temp.join("SKILL.md"), fs::Permissions::from_mode(text_mode))?;
-        fs::set_permissions(&script, fs::Permissions::from_mode(script_mode))?;
-        assert!(invoke("verify-package")?.status.success());
-    }
-    fs::set_permissions(&script, fs::Permissions::from_mode(0o644))?;
-    assert!(!invoke("verify-package")?.status.success());
-    fs::set_permissions(&script, fs::Permissions::from_mode(0o755))?;
-    fs::set_permissions(temp.join("SKILL.md"), fs::Permissions::from_mode(0o755))?;
-    assert!(!invoke("verify-package")?.status.success());
-    fs::remove_dir_all(temp)?;
     Ok(())
 }
 

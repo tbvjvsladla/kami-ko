@@ -26,7 +26,7 @@ Tw93의 Kami 1.20.0을 fork하여 두 모드로 집중한 Codex·Claude Code·He
 ./target/release/kami-ko doctor
 ```
 
-실행기는 `runtime/.venv`, 패키지 Node·npm 라이브러리·브라우저를 사용한다. 누락·버전·경로 문제는 [실행·검수 지침](references/production.md)을 따른다. 다른 프로젝트의 설치 환경을 빌려 성공으로 표시하지 않는다.
+실행기는 패키지 내부의 `runtime/.venv`, `runtime/node_modules`, `runtime/browser-cache`와 시스템 Node.js(`>=20`, 또는 `KAMI_NODE`)를 사용한다. 누락·버전·경로 문제는 [실행·검수 지침](references/production.md)을 따른다. 다른 프로젝트의 설치 환경을 빌려 성공으로 표시하지 않는다.
 
 ## 자료에서 문서까지
 

@@ -4,7 +4,7 @@
 >
 > 원본 프로젝트인 [Tw93의 Kami](https://github.com/tw93/Kami)에 [diagram-design](https://github.com/cathrynlavery/diagram-design) 를 함께 혼합하여 시각화 디자인(블록다이어그램)기능을 강화했다.
 >
-> 배포 버전 **1.20.0-ko.1** · Codex / Claude Code / Hermes용 전체 폴더 패키지
+> 배포 버전 **1.20.0-ko.2** · Codex / Claude Code / Hermes용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -57,14 +57,14 @@ Hermes의 기본 홈은 `~/.hermes`이지만 다른 프로필이나 커스텀 �
 
 ## 설치 여정 2 — 문서 제작 환경을 준비합니다
 
-소스와 잠금 파일을 배포하므로 **최초 설치에는 네트워크가 필요**합니다. Rust 1.98.1, uv, OS의 문서 렌더용 라이브러리를 먼저 준비합니다. 설치기는 시스템 패키지나 전역 프로필을 자동 변경하지 않습니다.
+소스와 범위 의존성 매니페스트를 배포하므로 **최초 설치에는 네트워크가 필요**합니다. Rust(1.85+, edition 2024), uv, Node.js(>=20; 20 LTS 또는 22+, Puppeteer 25.x는 22.12+ 권장), OS의 문서 렌더용 라이브러리를 먼저 준비합니다. 설치기는 시스템 패키지나 전역 프로필을 자동 변경하지 않습니다.
 
 | 환경 | 준비와 설치 |
 |---|---|
-| Ubuntu 24.04 계열 Linux / Ubuntu WSL2 | Rust·uv·C 링커, Fontconfig·Pango·librsvg 및 Chromium 공유 라이브러리 준비 후 `bash scripts/setup.sh` |
-| Windows 10/11 네이티브 x64 | Rust MSVC·C++ Build Tools·uv, MSYS2 UCRT64의 Pango·librsvg·Fontconfig 준비 후 `scripts/setup.ps1` |
+| Ubuntu 22.04 / 24.04+ / Debian 계열 Linux · Ubuntu WSL2 | Rust·uv·Node.js(>=20)·unzip·C 링커, Fontconfig·Pango·librsvg 및 Chromium 공유 라이브러리 준비 후 `bash scripts/setup.sh` |
+| Windows 10/11 네이티브 x64 | Rust MSVC·C++ Build Tools·uv·Node.js(>=20), MSYS2 UCRT64의 Pango·librsvg·Fontconfig 준비 후 `scripts/setup.ps1` |
 
-정확한 OS 설치 명령은 [설치 안내](references/installation.md#os-준비)를 따릅니다. Windows 지원을 WSL 설치로 대신하는 안내가 아닙니다. 두 환경의 venv·Node는 서로 공유하지 않습니다. ARM64·macOS 설치기는 제공하지 않습니다.
+정확한 OS 설치 명령은 [설치 안내](references/installation.md#os-준비)를 따릅니다. Windows 지원을 WSL 설치로 대신하는 안내가 아닙니다. 두 환경의 venv·Node 모듈은 서로 공유하지 않습니다. ARM64·macOS 설치기는 제공하지 않습니다.
 
 패키지 root에서 실행합니다:
 
@@ -72,7 +72,6 @@ Hermes의 기본 홈은 `~/.hermes`이지만 다른 프로필이나 커스텀 �
 # Linux / WSL
 bash scripts/setup.sh
 ./target/release/kami-ko doctor
-./target/release/kami-ko verify-package
 ```
 
 ```powershell
@@ -81,7 +80,6 @@ bash scripts/setup.sh
 $env:KAMI_NATIVE_BIN = "C:\msys64\ucrt64\bin"
 $env:WEASYPRINT_DLL_DIRECTORIES = $env:KAMI_NATIVE_BIN
 & .\target\release\kami-ko.exe doctor
-& .\target\release\kami-ko.exe verify-package
 ```
 
 Windows의 두 환경변수는 이후 에이전트를 시작하는 프로세스에도 적용합니다. 전역 설정을 설치기가 대신 바꾸지 않습니다.
@@ -146,14 +144,14 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 <a href="examples/results/report/report.pdf"><img src="examples/results/report/preview.png" width="48%" alt="실제 생성한 합성 보고서의 페이지 미리보기"></a>
 <a href="examples/results/slides/slides.pdf"><img src="examples/results/slides/preview.png" width="48%" alt="실제 생성한 합성 발표자료의 페이지 미리보기"></a>
 
-`1.20.0-ko.1`에서는 52종 견본 전체를 장문과 슬라이드로 한 번씩 렌더해 접촉시트로 확인했습니다. 장문은 56쪽(A4 가로 52쪽)·DOCX 그림 52개·세로→가로→세로 3구역이고, 슬라이드는 52장 모두 발표자 노트를 갖습니다. 그림 속 글자는 슬라이드에서 18px 이상으로 인쇄되도록 맞췄습니다. 회귀는 `cargo test --offline --locked --test gallery -- --ignored`로 다시 실행하며 수치는 [render-checks.json](examples/results/release-1.20.0-ko.1/render-checks.json)에 있습니다.
+`1.20.0-ko.1`에서는 52종 견본 전체를 장문과 슬라이드로 한 번씩 렌더해 접촉시트로 확인했습니다. 장문은 56쪽(A4 가로 52쪽)·DOCX 그림 52개·세로→가로→세로 3구역이고, 슬라이드는 52장 모두 발표자 노트를 갖습니다. 그림 속 글자는 슬라이드에서 18px 이상으로 인쇄되도록 맞췄습니다. 회귀는 `cargo test --offline --test gallery -- --ignored`로 다시 실행하며 수치는 [render-checks.json](examples/results/release-1.20.0-ko.1/render-checks.json)에 있습니다.
 
 <a href="examples/results/release-1.20.0-ko.1/report-contact-02.png"><img src="examples/results/release-1.20.0-ko.1/report-contact-02.png" width="48%" alt="52종 갤러리 장문 PDF의 가로 페이지 접촉시트"></a>
 <a href="examples/results/release-1.20.0-ko.1/gallery-contact-01.png"><img src="examples/results/release-1.20.0-ko.1/gallery-contact-01.png" width="48%" alt="52종 갤러리 발표자료의 슬라이드 접촉시트"></a>
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. 이번 패키지 `1.20.0-ko.1`은 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓힌 버전입니다.
+kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이번 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
 
 | 항목 | Kami에서 이어받은 것 | kami-ko에서 변경한 것 |
 |---|---|---|
@@ -183,7 +181,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 신뢰할 수 있는 로컬 자료만 변환하세요. 렌더러는 보안 격리 서비스가 아니며, 호스트 도구의 권한으로 파일을 읽습니다. 처음 보는 HTML·스크립트를 무검토 실행하지 않습니다. 누락 이미지·잘못된 수식·미지원 Mermaid·필수 의존성 실패가 나면 일부 파일이 있어도 완성 결과로 전달하지 않습니다.
 
-`PACKAGE_MANIFEST.json`은 소스·자산의 파일 집합·크기·실행 비트·SHA-256 목록입니다. ko.5의 `executable-bit-v1` 정책은 실행 파일을 0755, 일반 파일을 0644로 기록하여 Git/archive·umask 차이를 허용하고 실행 여부 변경은 Linux/WSL에서 거부합니다. 자기 자신과 정확히 지정한 설치 생성물만 제외합니다. Windows에서는 POSIX mode를 대조하지 않습니다. 서명이나 출처 인증은 아닙니다. `.gitattributes`가 Git 체크아웃의 텍스트를 LF로 유지하며 `verify-package`로 실제 파일을 대조합니다.
+소스·자산의 변경 여부와 배포 파일 상태는 별도 해시 매니페스트 대신 Git(`git status --porcelain`, `git diff`)으로 확인합니다. `.gitattributes`가 Git 체크아웃의 텍스트를 LF로 유지하고 폰트·그림·Office 바이너리를 그대로 보존합니다.
 
 ## 더 읽을 문서
 
@@ -195,7 +193,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
 | [의미 기반 시각화](references/visuals.md) | 52종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |
-| [유지관리](references/maintenance.md) · [출처](source-manifest.json) | 기반 버전, 선별 변경, 업데이트 경계 |
+| [유지관리](references/maintenance.md) | 기반 버전, 출처·라이선스, 선별 변경, 업데이트 경계 |
 
 ## 감사와 라이선스
 

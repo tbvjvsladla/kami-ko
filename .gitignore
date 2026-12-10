@@ -9,5 +9,9 @@
 /runtime/npm-cache/
 /runtime/downloads/
 /runtime/python/
+/runtime/uv.lock
+/runtime/package-lock.json
+assets/fonts/.uuid
+**/.uuid
 __pycache__/
 *.pyc

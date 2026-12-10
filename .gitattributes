@@ -1,4 +1,4 @@
-# Preserve the SHA-256 inventory when Git checks out on Windows.
+# Keep LF line endings for text files and preserve binary assets on checkout.
 * text=auto eol=lf
 *.ttf -text
 *.png -text

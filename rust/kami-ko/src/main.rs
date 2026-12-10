@@ -31,6 +31,139 @@ pub struct Context {
     pub font_config: PathBuf,
 }
 
+fn is_executable(path: &Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::metadata(path)
+            .map(|meta| meta.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false)
+    }
+    #[cfg(not(unix))]
+    {
+        true
+    }
+}
+
+fn find_in_path(names: &[&str]) -> Option<PathBuf> {
+    let path_var = std::env::var_os("PATH")?;
+    for dir in std::env::split_paths(&path_var) {
+        for name in names {
+            let candidate = dir.join(name);
+            if is_executable(&candidate) {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
+fn find_node(runtime: &Path) -> Result<PathBuf> {
+    let names: &[&str] = if cfg!(windows) {
+        &["node.exe", "node"]
+    } else {
+        &["node"]
+    };
+    if let Some(raw) = std::env::var_os("KAMI_NODE").filter(|v| !v.is_empty()) {
+        let candidate = PathBuf::from(&raw);
+        if is_executable(&candidate) {
+            return Ok(candidate);
+        }
+        let has_sep = candidate.components().count() > 1 || candidate.is_absolute();
+        let path_match = if has_sep {
+            None
+        } else {
+            candidate.to_str().and_then(|name| find_in_path(&[name]))
+        };
+        if let Some(found) = path_match {
+            return Ok(found);
+        }
+        return Err(format!(
+            "KAMI_NODE 경로가 실행 가능한 node가 아닙니다: {}",
+            candidate.display()
+        )
+        .into());
+    }
+    if let Some(found) = find_in_path(names) {
+        return Ok(found);
+    }
+    let legacy = runtime.join(if cfg!(windows) {
+        "node/node.exe"
+    } else {
+        "node/bin/node"
+    });
+    if is_executable(&legacy) {
+        return Ok(legacy);
+    }
+    Err(
+        "node (>=20) 실행 파일을 찾지 못했습니다. Node.js 20+를 설치하거나 KAMI_NODE를 지정한 뒤 scripts/setup.sh 또는 setup.ps1을 실행하세요."
+            .into(),
+    )
+}
+
+fn find_npm(node: &Path) -> Result<PathBuf> {
+    let names: &[&str] = if cfg!(windows) {
+        &["npm.cmd", "npm.exe", "npm"]
+    } else {
+        &["npm"]
+    };
+    if let Some(dir) = node.parent() {
+        for name in names {
+            let candidate = dir.join(name);
+            if is_executable(&candidate) {
+                return Ok(candidate);
+            }
+        }
+    }
+    find_in_path(names).ok_or_else(|| {
+        "npm 실행 파일을 찾지 못했습니다. Node.js/npm 설치 상태를 확인하세요.".into()
+    })
+}
+
+#[cfg(unix)]
+fn stage_fonts(source_fonts: &Path, staged_fonts: &Path) -> Result<()> {
+    use std::io::ErrorKind;
+    use std::os::unix::fs::symlink;
+
+    fs::create_dir_all(staged_fonts)?;
+    for item in fs::read_dir(source_fonts)? {
+        let item = item?;
+        let src = item.path();
+        let is_ttf = src
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("ttf"));
+        if !is_ttf || !src.is_file() {
+            continue;
+        }
+        let dst = staged_fonts.join(item.file_name());
+        let needs_link = match fs::symlink_metadata(&dst) {
+            Ok(meta) if meta.file_type().is_symlink() => fs::read_link(&dst)
+                .map(|target| target != src)
+                .unwrap_or(true),
+            Ok(_) => true,
+            Err(err) if err.kind() == ErrorKind::NotFound => true,
+            Err(err) => return Err(err.into()),
+        };
+        if needs_link {
+            match fs::remove_file(&dst) {
+                Ok(()) => {}
+                Err(err) if err.kind() == ErrorKind::NotFound => {}
+                Err(err) => return Err(err.into()),
+            }
+            match symlink(&src, &dst) {
+                Ok(()) => {}
+                Err(err) if err.kind() == ErrorKind::AlreadyExists => {}
+                Err(err) => return Err(err.into()),
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Context {
     fn new() -> Result<Self> {
         let project = inventory::root()?;
@@ -41,17 +174,13 @@ impl Context {
         } else {
             ".venv/bin/python"
         });
-        let node = runtime.join(if cfg!(windows) {
-            "node/node.exe"
-        } else {
-            "node/bin/node"
-        });
-        if !python.is_file() || !node.is_file() {
+        if !python.is_file() {
             return Err(
-                "패키지 runtime이 없습니다. README의 scripts/setup.sh 또는 setup.ps1을 실행하세요."
+                "패키지 Python runtime(.venv)이 없습니다. README의 scripts/setup.sh 또는 setup.ps1을 실행하세요."
                     .into(),
             );
         }
+        let node = find_node(&runtime)?;
         let cache = runtime.join("cache");
         fs::create_dir_all(cache.join("fontconfig"))?;
         let font_config = cache.join("fonts.conf");
@@ -63,16 +192,28 @@ impl Context {
         } else {
             PathBuf::from("/etc/fonts/fonts.conf")
         };
+        let font_dir = {
+            #[cfg(unix)]
+            {
+                let staged = cache.join("fonts");
+                stage_fonts(&skill.join("assets/fonts"), &staged)?;
+                staged
+            }
+            #[cfg(not(unix))]
+            {
+                skill.join("assets/fonts")
+            }
+        };
         let font_path = |p: &Path| esc(&p.to_string_lossy().replace('\\', "/"));
-        fs::write(
-            &font_config,
-            format!(
-                "<?xml version=\"1.0\"?><!DOCTYPE fontconfig SYSTEM \"fonts.dtd\"><fontconfig><include ignore_missing=\"yes\">{}</include><dir>{}</dir><cachedir>{}</cachedir><alias><family>sans-serif</family><prefer><family>Pretendard</family></prefer></alias></fontconfig>",
-                font_path(&system_config),
-                font_path(&skill.join("assets/fonts")),
-                font_path(&cache.join("fontconfig"))
-            ),
-        )?;
+        let font_conf_xml = format!(
+            "<?xml version=\"1.0\"?><!DOCTYPE fontconfig SYSTEM \"fonts.dtd\"><fontconfig><include ignore_missing=\"yes\">{}</include><dir>{}</dir><cachedir>{}</cachedir><alias><family>sans-serif</family><prefer><family>Pretendard</family></prefer></alias></fontconfig>",
+            font_path(&system_config),
+            font_path(&font_dir),
+            font_path(&cache.join("fontconfig"))
+        );
+        if fs::read_to_string(&font_config).ok().as_deref() != Some(font_conf_xml.as_str()) {
+            fs::write(&font_config, &font_conf_xml)?;
+        }
         Ok(Self {
             project,
             runtime,
@@ -167,14 +308,10 @@ impl Context {
                 .arg(self.skill.join("scripts/runtime_probe.mjs")),
             None,
         )?)?;
-        let npm = self.runtime.join(if cfg!(windows) {
-            "node/node_modules/npm/bin/npm-cli.js"
-        } else {
-            "node/lib/node_modules/npm/bin/npm-cli.js"
-        });
+        let npm = find_npm(&self.node)?;
         node["npm"] = json!({
             "path": npm,
-            "version": call(self.command(&self.node, 20).arg(&npm).arg("--version"), None)?.trim()
+            "version": call(self.command(&npm, 20).arg("--version"), None)?.trim()
         });
         let mut native = serde_json::Map::new();
         for (name, command, arg) in [
@@ -218,17 +355,9 @@ fn main() -> Result<()> {
         inventory::set_root(PathBuf::from(root))?;
         args.drain(..2);
     }
-    if args
-        .first()
-        .is_some_and(|s| s == "manifest" || s == "verify-package")
-    {
-        let value = inventory::manifest(args[0] == "manifest")?;
-        println!("{}", serde_json::to_string_pretty(&value)?);
-        return Ok(());
-    }
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg | verify-package",
+            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
             VERSION.trim()
         );
         return Ok(());

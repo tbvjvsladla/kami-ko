@@ -1,9 +1,13 @@
 // 실제 해석된 Node 모듈·브라우저 경로와 두 렌더러를 확인한다.
 import {existsSync, realpathSync} from 'node:fs';
 import {join, relative, isAbsolute, sep} from 'node:path';
-const inside = (root, path) => { const rel = relative(root,path); return rel !== '..' && !rel.startsWith('..'+sep) && !isAbsolute(rel); };
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
+const inside = (root, path) => { const rel = relative(root,path); return rel !== '..' && !rel.startsWith('..'+sep) && !isAbsolute(rel); };
+const major = Number.parseInt(process.versions.node.split('.')[0], 10);
+if (!Number.isInteger(major) || major < 20 || major === 21) {
+  throw Error(`지원하지 않는 Node.js 버전: ${process.versions.node} (Node 20 LTS 또는 22+ 필요)`);
+}
 const root = realpathSync(process.env.KAMI_RUNTIME_ROOT);
 const require = createRequire(pathToFileURL(join(root,'package.json')));
 const paths = {};
