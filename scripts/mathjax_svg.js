@@ -60,10 +60,45 @@ const packages = [
   "unicode", "units", "upgreek",
 ];
 
+function parseSemver(version) {
+  if (typeof version !== "string") {
+    return null;
+  }
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
+  if (!match) {
+    return null;
+  }
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function satisfiesRange(installedVersion, requiredSpec) {
+  const installed = parseSemver(installedVersion);
+  if (!installed || typeof requiredSpec !== "string") {
+    return false;
+  }
+  const isCaret = requiredSpec.startsWith("^");
+  const required = parseSemver(isCaret ? requiredSpec.slice(1) : requiredSpec);
+  if (!required) {
+    return false;
+  }
+  const [major, minor, patch] = installed;
+  const [reqMajor, reqMinor, reqPatch] = required;
+  if (!isCaret) {
+    return major === reqMajor && minor === reqMinor && patch === reqPatch;
+  }
+  if (reqMajor > 0) {
+    return major === reqMajor && (minor > reqMinor || (minor === reqMinor && patch >= reqPatch));
+  }
+  if (reqMinor > 0) {
+    return major === 0 && minor === reqMinor && patch >= reqPatch;
+  }
+  return major === 0 && minor === 0 && patch === reqPatch;
+}
+
 // 추가 글리프 로더와 Promise API가 모두 필요하다. 단순한 x만으로 검사하지 않는다.
 async function main() {
   const installed = load("@mathjax/src/package.json");
-  if (installed.version !== mathJaxVersion) {
+  if (!satisfiesRange(installed.version, mathJaxVersion)) {
     throw new Error(`expected @mathjax/src ${mathJaxVersion}, found ${installed.version}`);
   }
   const { mathjax } = load("@mathjax/src/js/mathjax.js");
