@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, fs, path::Path};
 
 mod contract;
 
-/// 계약할 수 있는 고정 52종(diagram-design 유형 문법의 Kami 재작성). candlestick은 생성 차트 전용 예외다.
+/// 계약할 수 있는 54종(diagram-design 유형 문법의 Kami 재작성). candlestick은 생성 차트 전용 예외다.
 pub const TYPES: &[&str] = &[
     "architecture",
     "it-state",
@@ -59,6 +59,8 @@ pub const TYPES: &[&str] = &[
     "sbgn",
     "exploded",
     "axonometric-plan",
+    "packet-structure",
+    "procedure-chart",
 ];
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -126,14 +128,15 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
     if source.extension().and_then(|s| s.to_str()) != Some("svg") {
         return Err("시각자료 자산에는 SVG를 지정하세요".into());
     }
-    check_generated(&visual.kind, &fs::read_to_string(&source)?)?;
+    let svg = fs::read_to_string(&source)?;
+    check_generated(&visual.kind, &svg).map_err(|e| format!("{}: {e}", source.display()))?;
     let info: serde_json::Value = serde_json::from_str(&ctx.adapter(
         "visual-check",
         &[&source],
         Some(&serde_json::to_string(&visual.labels)?),
     )?)?;
-    // 공통 구조를 통과한 SVG만 유형 계약(신규 12종)으로 의미 선언과 좌표를 대조한다.
-    contract::check(&visual.kind, &fs::read_to_string(&source)?)?;
+    // 공통 구조를 통과한 SVG만 유형 계약으로 의미 선언과 좌표를 대조한다.
+    contract::check(&visual.kind, &svg)?;
     let width = info["width"].as_f64().ok_or("SVG 너비 없음")?;
     let height = info["height"].as_f64().ok_or("SVG 높이 없음")?;
     fs::copy(&source, dest)?;
@@ -164,6 +167,9 @@ fn check_generated(kind: &str, svg: &str) -> Result<()> {
     let (count, issues) = chart::check_text(svg);
     if !issues.is_empty() {
         return Err(issues.join("\n").into());
+    }
+    if count == 0 && (kind == "candlestick" || svg.contains("data-kami-spec=")) {
+        return Err("생성 차트 표식이 필요합니다".into());
     }
     if count > 0 {
         for generated in chart::find_charts(svg) {

@@ -1,4 +1,4 @@
-//! diagram-design 2.6.181에서 들여온 12종의 유형 계약. SVG의 `data-*` 선언을 실제 좌표·채움과 대조한다.
+//! 14종의 유형 계약. SVG의 `data-*` 선언을 실제 좌표·채움과 대조한다.
 //!
 //! 공통 `visual-check`(문서 구조·글꼴·외부 참조)를 통과한 SVG에만 적용한다. 계약이 없는
 //! 기존 40종과 candlestick은 그대로 통과한다. 검사는 선언과 그림의 일관성을 보며, 원고의
@@ -10,6 +10,8 @@ mod exploded;
 mod git_graph;
 mod heatmap;
 mod iso;
+mod packet;
+mod procedure;
 mod requirement_traceability;
 mod sbgn;
 mod schedule_network;
@@ -43,6 +45,8 @@ pub fn check(kind: &str, svg: &str) -> Result<(), String> {
         "sbgn" => sbgn::check,
         "schedule-network" => schedule_network::check,
         "service-blueprint" => service_blueprint::check,
+        "packet-structure" => packet::check,
+        "procedure-chart" => procedure::check,
         "steps" => steps::check,
         "unit-grid" => unit_grid::check,
         _ => return Ok(()),
@@ -581,6 +585,27 @@ pub(super) mod fixture {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packet_and_procedure_examples_bind_text_to_geometry() {
+        for (kind, svg, old, invalid) in [
+            (
+                "packet-structure",
+                include_str!("../../../../assets/visuals/packet-structure.svg"),
+                "4–15 / 12b",
+                "4–16 / 12b",
+            ),
+            (
+                "procedure-chart",
+                include_str!("../../../../assets/visuals/procedure-chart.svg"),
+                "합계 15분",
+                "합계 14분",
+            ),
+        ] {
+            check(kind, svg).expect("배포 예제");
+            assert!(check(kind, &svg.replace(old, invalid)).is_err());
+        }
+    }
 
     #[test]
     fn paths_keep_one_absolute_subpath() {

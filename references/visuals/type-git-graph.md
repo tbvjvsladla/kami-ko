@@ -40,3 +40,5 @@ SVG에는 다음 선언을 단다. `kami-ko visual`이 이 선언과 실제 좌�
 ## 검증 견본
 
 [Kami SVG 예제](../../assets/visuals/git-graph.svg)는 출력 검증용 가상 자료다. 실제 원고에 사용할 때는 해당 원고의 의미·수치로 새로 작성한다.
+
+Mermaid gitGraph에서 c2 뒤 branch feature로 갈라져 f1을 만들고 checkout main에서 c3, feature에서 f2를 만든다. main의 merge feature로 m1을 만들고 tag v1.0을 붙인다. 예제의 c2 → f1, c3 → m1, f2 → m1과 태그 위치를 대조한다. 부모나 현재 브랜치가 모호하면 추정하지 않는다.

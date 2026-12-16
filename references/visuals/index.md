@@ -1,6 +1,6 @@
 # 시각 유형 선택
 
-원문의 핵심 의미에 맞는 지침만 읽는다. 공통 스타일·보존 계약은 [visuals.md](../visuals.md)에 있다. 아래 52종은 diagram-design의 유형 문법을 Kami 문서에 맞춰 재작성했다. 마지막 12종(heatmap~axonometric-plan)은 diagram-design 2.6.181에서 들여왔으며 `kami-ko visual`이 유형 계약으로 의미 선언과 좌표를 대조한다.
+원문의 핵심 의미에 맞는 지침만 읽는다. 공통 스타일·보존 계약은 [visuals.md](../visuals.md)에 있다. 아래 54종은 diagram-design의 유형 문법을 Kami 문서에 맞춰 재작성했다. 기존 12종(heatmap~axonometric-plan)은 diagram-design 2.6.181에서 들여왔으며 `kami-ko visual`이 유형 계약으로 의미 선언과 좌표를 대조한다.
 
 | 유형 | 사용 목적 |
 |---|---|
@@ -56,3 +56,7 @@
 | [sbgn · 생화학 공정도](type-sbgn.md) | 종과 공정의 소비·생성·조절 관계를 SBGN 문법으로 보여 준다. |
 | [exploded · 분해 축측도](type-exploded.md) | 한 물체의 부품 층과 조립 관계를 수직으로 분리한 축측도로 보여 준다. |
 | [axonometric-plan · 축측 평면도](type-axonometric-plan.md) | 한 층이나 한 부지의 공간 배치와 이름을 위에서 비스듬히 본 평면으로 보여 준다. |
+| [packet-structure · 패킷 구조](type-packet-structure.md) | 고정 폭 헤더의 비트 위치와 길이를 비교한다. |
+| [procedure-chart · 서류 절차](type-procedure-chart.md) | 부서별 서류 인계·검사·지연·보관을 추적한다. |
+
+[문제 조사 예](../visuals.md#문제-조사)에서는 의존성과 가설을 별도로 그린다.

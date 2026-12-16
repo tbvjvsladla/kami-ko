@@ -1,0 +1,19 @@
+{
+  "kind": "packet-structure",
+  "svg": "packet-structure.svg",
+  "caption": "예시 헤더의 비트 배치",
+  "reason": "버전 4비트 다음에 길이 12비트가 온다.",
+  "labels": [
+    "버전",
+    "길이",
+    "예약",
+    "유형"
+  ],
+  "facts": [
+    {
+      "source": "합성 예시",
+      "statement": "버전 4비트 다음에 길이 12비트가 온다.",
+      "represented_at": "그림"
+    }
+  ]
+}

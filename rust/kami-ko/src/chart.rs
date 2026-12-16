@@ -1488,6 +1488,19 @@ pub fn render(spec: &Value) -> ChartResult<Chart> {
     Ok(chart)
 }
 
+fn tag_end(tag: &str) -> Option<usize> {
+    let mut quote = None;
+    for (i, ch) in tag.char_indices() {
+        match quote {
+            Some(q) if ch == q => quote = None,
+            None if matches!(ch, '\'' | '"') => quote = Some(ch),
+            None if ch == '>' => return Some(i),
+            _ => {}
+        }
+    }
+    None
+}
+
 /// 글 안의 생성 차트 SVG(`data-kami-chart`가 있는 루트부터 첫 `</svg>`까지).
 pub fn find_charts(text: &str) -> Vec<&str> {
     let lower = text.to_ascii_lowercase();
@@ -1500,7 +1513,7 @@ pub fn find_charts(text: &str) -> Vec<&str> {
             .chars()
             .next()
             .is_none_or(|c| !(c.is_alphanumeric() || c == '_'));
-        let Some(open_end) = lower[cursor..].find('>').map(|p| cursor + p + 1) else {
+        let Some(open_end) = tag_end(&lower[cursor..]).map(|p| cursor + p + 1) else {
             break;
         };
         let open = &lower[start..open_end];
@@ -1538,7 +1551,7 @@ fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
 
 /// 그린 내용만 비교한다. 문서에 넣으며 루트 태그 속성은 바뀔 수 있지만 표식은 바뀌면 안 된다.
 fn inner(svg: &str) -> String {
-    let start = svg.find('>').map_or(0, |p| p + 1);
+    let start = tag_end(svg).map_or(0, |p| p + 1);
     let end = svg.rfind("</svg>").unwrap_or(svg.len()).max(start);
     let body = &svg[start..end];
     let mut out = String::with_capacity(body.len());
@@ -1557,12 +1570,12 @@ fn inner(svg: &str) -> String {
 
 /// 생성 차트의 루트 `data-kami-chart` 값.
 pub fn chart_kind(svg: &str) -> Option<&str> {
-    attribute(&svg[..svg.find('>')? + 1], "data-kami-chart")
+    attribute(&svg[..tag_end(svg)? + 1], "data-kami-chart")
 }
 
 /// 생성 차트 루트의 내장 스펙 JSON 원문(문자 참조를 푼 값). 없으면 빈 문자열.
 pub fn spec_text(svg: &str) -> String {
-    let root = &svg[..svg.find('>').map_or(svg.len(), |p| p + 1)];
+    let root = &svg[..tag_end(svg).map_or(svg.len(), |p| p + 1)];
     attribute(root, "data-kami-spec")
         .map(unescape)
         .unwrap_or_default()
@@ -1570,7 +1583,7 @@ pub fn spec_text(svg: &str) -> String {
 
 /// 그린 차트가 내장 스펙과 같으면 `None`, 다르면 그 이유.
 pub fn compare(svg: &str) -> Option<String> {
-    let root = &svg[..svg.find('>').map_or(svg.len(), |p| p + 1)];
+    let root = &svg[..tag_end(svg).map_or(svg.len(), |p| p + 1)];
     let Some(raw) = attribute(root, "data-kami-spec") else {
         return Some("차트 루트에 data-kami-spec이 없습니다".into());
     };

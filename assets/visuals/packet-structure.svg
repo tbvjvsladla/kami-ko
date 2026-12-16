@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" font-family="Pretendard, sans-serif" font-size="22" text-anchor="middle" fill="#141413">
+<title id="title">예시 헤더의 비트 배치</title><desc id="desc">버전 4비트 다음에 길이 12비트가 온다.</desc>
+<rect width="900" height="420" fill="#f5f4ed"/>
+<text x="450" y="40" fill="#1B365D">예시 헤더 · 16비트 단위</text>
+<g data-packet-axis="16" data-packet-source="예시 헤더">
+<line x1="120" x2="840" y1="100" y2="100" stroke="#504e49"/>
+<line x1="120" x2="120" y1="90" y2="110" stroke="#504e49"/><text data-bit-boundary="0" x="120" y="83">0</text>
+<line x1="300" x2="300" y1="90" y2="110" stroke="#504e49"/><text data-bit-boundary="4" x="300" y="83">4</text>
+<line x1="480" x2="480" y1="90" y2="110" stroke="#504e49"/><text data-bit-boundary="8" x="480" y="83">8</text>
+<line x1="660" x2="660" y1="90" y2="110" stroke="#504e49"/><text data-bit-boundary="12" x="660" y="83">12</text>
+<line x1="840" x2="840" y1="90" y2="110" stroke="#504e49"/><text data-bit-boundary="16" x="840" y="83">16</text>
+</g>
+<g data-packet-row="0"><text data-packet-row-label="true" x="60" y="180">0</text>
+<g data-packet-field="f0" data-field-name="버전" data-bit-offset="0" data-bit-width="4">
+<rect x="120" y="115" width="180" height="120" fill="#e8e6dc" stroke="#1B365D"/>
+<text x="210" y="163">버전</text><text x="210" y="202">0–3 / 4b</text></g>
+<g data-packet-field="f4" data-field-name="길이" data-bit-offset="4" data-bit-width="12">
+<rect x="300" y="115" width="540" height="120" fill="#faf9f5" stroke="#1B365D"/>
+<text x="570" y="163">길이</text><text x="570" y="202">4–15 / 12b</text></g>
+</g>
+<g data-packet-row="16"><text data-packet-row-label="true" x="60" y="315">16</text>
+<g data-packet-field="f16" data-field-name="예약" data-bit-offset="16" data-bit-width="8">
+<rect x="120" y="250" width="360" height="120" fill="#faf9f5" stroke="#1B365D"/>
+<text x="300" y="298">예약</text><text x="300" y="337">16–23 / 8b</text></g>
+<g data-packet-field="f24" data-field-name="유형" data-bit-offset="24" data-bit-width="8">
+<rect x="480" y="250" width="360" height="120" fill="#faf9f5" stroke="#1B365D"/>
+<text x="660" y="298">유형</text><text x="660" y="337">24–31 / 8b</text></g>
+</g>
+</svg>

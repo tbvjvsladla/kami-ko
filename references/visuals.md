@@ -52,7 +52,7 @@ figures/review.json
 
 ## 데이터 차트
 
-bar·line·waterfall과 52종 밖의 추가 유형인 candlestick은 손으로 좌표를 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart 스펙.json 출력.svg`로 SVG를 생성한 뒤 위 계약의 `svg`로 참조한다. 계약 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같아야 한다. 스펙 필드·한도·크기는 [데이터 차트](diagrams.md)에 있다.
+bar·line·waterfall과 54종 밖의 추가 유형인 candlestick은 손으로 좌표를 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart 스펙.json 출력.svg`로 SVG를 생성한 뒤 위 계약의 `svg`로 참조한다. 계약 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같아야 한다. 스펙 필드·한도·크기는 [데이터 차트](diagrams.md)에 있다.
 
 - 반 폭 슬라이드나 두 차트를 나란히 놓는 자리는 SVG를 축소하지 않고 스펙에 `"size": "compact"`를 쓴다.
 - 생성한 SVG를 손으로 고치지 않는다. `visual`과 `report`는 내장 스펙으로 다시 그려 라벨·막대·표식의 차이를 실패로 처리한다. 수치는 스펙에서 고치고 다시 생성한다.
@@ -67,6 +67,7 @@ bar·line·waterfall과 52종 밖의 추가 유형인 candlestick은 손으로 �
 | `data-node="ID"` | `rect` | 노드 상자 |
 | `data-edge="ID"`, `data-from="NODE"`, `data-to="NODE"` | 선의 몸통인 `line`·`polyline` | 연결선. 화살촉이나 `path`에는 달지 않는다. |
 | `data-label-for="EDGE_ID"` | `rect` | 연결선 라벨의 배경 마스크 |
+| `data-label-box="ID"` | `rect` | 독립 라벨 영역. 연결선 ID가 필요 없다. |
 
 - 한 요소에는 비어 있지 않은 표식 하나만 단다. 범례·경계 틀·화살촉은 노드로 표시하지 않는다.
 - 표식 요소와 그 조상에는 `transform`·`style`을 두지 않는다. 좌표는 숫자 사용자 좌표로 쓴다.
@@ -79,13 +80,25 @@ ID는 문구나 위치가 바뀌어도 유지한다. 라벨이 마스크에 맞�
 
 ## 유형 계약
 
-heatmap·unit-grid·steps·git-graph·schedule-network·event-modeling·requirement-traceability·service-blueprint·architecture-delta·sbgn·exploded·axonometric-plan 12종은 유형 지침의 `data-*` 선언을 SVG에 단다. `kami-ko visual`은 공통 구조 검사 뒤 계약 `kind`의 선언을 실제 좌표·채움과 대조한다. 예를 들어 heatmap은 칸 수·램프 단조성·램프 범위·포컬 수를, schedule-network는 CPM 재계산 값을, architecture-delta는 상태와 변경 목록의 일치를 본다. 위반이 하나라도 있으면 SVG·PNG를 만들지 않는다.
+heatmap·unit-grid·steps·git-graph·schedule-network·event-modeling·requirement-traceability·service-blueprint·architecture-delta·sbgn·exploded·axonometric-plan·packet-structure·procedure-chart 14종은 유형 지침의 `data-*` 선언을 SVG에 단다. `kami-ko visual`은 공통 구조 검사 뒤 계약 `kind`의 선언을 실제 좌표·채움과 대조한다. 예를 들어 heatmap은 칸 수·램프 단조성·램프 범위·포컬 수를, schedule-network는 CPM 재계산 값을, architecture-delta는 상태와 변경 목록의 일치를 본다. 위반이 하나라도 있으면 SVG·PNG를 만들지 않는다.
 
 - 선언은 그림의 의미를 적은 것이다. 검사를 통과하려고 선언을 지우거나 사실과 다르게 바꾸지 않는다.
-- 이 12종에는 위 구성도 기하 표식을 달지 않는다. 같은 `data-from`·`data-to` 이름을 유형 고유의 뜻으로 쓴다.
+- 이 14종에는 위 구성도 기하 표식을 달지 않는다. 같은 `data-from`·`data-to` 이름을 유형 고유의 뜻으로 쓴다.
 - 검증 요소와 조상에 `transform`을 두지 않는다(architecture-delta 스냅숏의 `translate`만 예외).
 - 계약은 선언과 그림의 일관성만 본다. 원고 사실과의 대응, 글자 겹침, 실제 지면 가독성은 아래 검수에서 확인한다.
 
 ## 검수
 
 원문과 사실·수치·조건·관계를 대조한다. 각 형식의 실제 지면에서 글꼴, 라벨·범례, 연결 방향, 단위·축·척도, 한글 줄바꿈, 겹침·잘림·축소를 확인한다. 숫자가 맞아도 도형 길이·면적·위치가 거짓이면 실패다. 구조 검사와 실제 시각 검수는 별도 기록한다. Office XML에 그림이 있다는 사실만으로 Office 렌더를 확인했다고 보고하지 않는다.
+
+## 지면과 원문 대조
+
+패킷은 장문에서 눈금 사이 8px 이상을 남기고 긴 필드명은 별도 설명으로 옮긴다. 슬라이드는 행 단위로 나누고 절대 오프셋과 눈금을 반복한다. 절차도는 장문에서 담당자 열과 부서 열을 유지하며 폭이 부족하면 가로 지면을 쓴다. 슬라이드에서는 인계 전후를 함께 두고 서류별로 분할한다. 두 예제의 900×420 지면에 22단위 글자를 쓰면 폭 150mm에서 10.4pt, 높이 410px에서 21.5px다. 실제 출력에서 다시 잰다.
+
+상태도 `Ready --> Done %% 검수`에서 도착 ID는 Done이다. 인용문 안의 %%는 보존한다. classDiagram의 `Base <|-- Child`는 Child가 Base를 상속하므로 빈 삼각형을 Base 쪽에 그린다. `Order "1" *-- "1..*" Item`은 Order 쪽에 채운 마름모를 두고 양쪽 다중성을 그대로 쓴다. [Sankey](visuals/type-sankey.md)와 [Git 이력](visuals/type-git-graph.md)은 원문을 읽고 수동 재작성한다.
+
+구성도에서 독립 라벨은 글자 전체를 덮는 투명 사각형으로 표시한다. 프레임은 표식 없이 둔다. 직교선의 marker-end는 그룹에서 상속될 수 있다. auto 방향이고 별도 viewBox가 없는 화살표의 경계 상자와 다른 노드의 충돌을 검사한다. 회전·대각선과 실제 글리프 범위는 지면에서 확인한다.
+
+## 문제 조사
+
+예를 들어 주문 API가 결제 큐에 의존한다면 dependency에 주문 API → 결제 큐를 그린다. 타임아웃 원인 후보는 fishbone에 ‘큐 지연’으로 적는다. 관측 로그에 재시도만 있다면 큐 지연은 미확인 가설로 남긴다. 승인 성공은 완료로, 실패는 재시도로 보내는 flowchart를 원문과 대조한다. 재시도 → 승인 반복선, 각 조건과 의존선이 빠지면 보완하고 지연 시간 기록 없이 결론을 확정하지 않는다.

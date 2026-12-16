@@ -4,7 +4,7 @@
 //! 마스크와 line/polyline 연결선은 SVG 사용자 좌표를 그대로 쓴다.
 //! 상류 Kami 1.20.0 `scripts/diagram_geometry.py`의 외부 동작을 옮겼다.
 
-const MARKS: [&str; 3] = ["data-node", "data-edge", "data-label-for"];
+const MARKS: [&str; 4] = ["data-node", "data-edge", "data-label-for", "data-label-box"];
 
 /// (왼쪽, 위, 오른쪽, 아래).
 type Rect = [f64; 4];
@@ -20,6 +20,7 @@ pub struct Issue {
 struct Edge {
     line: u32,
     points: Vec<Point>,
+    arrow: Option<Rect>,
     from: Option<String>,
     to: Option<String>,
 }
@@ -29,6 +30,7 @@ struct Scope {
     nodes: Vec<(String, u32, Rect)>,
     edges: Vec<(String, Edge)>,
     labels: Vec<(String, u32, Rect)>,
+    standalone: Vec<String>,
     unmarked_edges: Vec<u32>,
 }
 
@@ -151,6 +153,60 @@ fn endpoint_ok(point: Point, other: Point, rect: &Rect) -> bool {
         .any(|(distance, within, (nx, ny))| *distance <= 8.0 && *within && dx * nx + dy * ny > 0.0)
 }
 
+/// 직교 연결선의 auto 마커 경계를 끝점 기준으로 사용자 좌표에 투영한다.
+fn arrow_box(node: roxmltree::Node<'_, '_>, points: &[Point]) -> Result<Option<Rect>, String> {
+    let inherited = |key| node.ancestors().find_map(|n| n.attribute(key));
+    let Some(id) = inherited("marker-end")
+        .and_then(|v| v.strip_prefix("url(#"))
+        .and_then(|v| v.strip_suffix(')'))
+    else {
+        return Ok(None);
+    };
+    let marker = node
+        .document()
+        .descendants()
+        .find(|m| m.has_tag_name("marker") && m.attribute("id") == Some(id))
+        .ok_or_else(|| format!("화살표 {id} 누락"))?;
+    if marker.attribute("orient") != Some("auto") || marker.has_attribute("viewBox") {
+        return Ok(None);
+    }
+    let scale = if marker.attribute("markerUnits") == Some("userSpaceOnUse") {
+        1.
+    } else {
+        inherited("stroke-width")
+            .unwrap_or("1")
+            .parse::<f64>()
+            .map_err(|_| "화살표 선 두께 오류")?
+    };
+    let (x, y) = points[points.len() - 1];
+    let (px, py) = points[points.len() - 2];
+    if x != px && y != py {
+        return Ok(None);
+    }
+    let w = if marker.has_attribute("markerWidth") {
+        scalar(marker, "markerWidth")?
+    } else {
+        3.
+    };
+    let h = if marker.has_attribute("markerHeight") {
+        scalar(marker, "markerHeight")?
+    } else {
+        3.
+    };
+    let a = -scalar(marker, "refX")? * scale;
+    let b = -scalar(marker, "refY")? * scale;
+    let (c, d) = (a + w * scale, b + h * scale);
+    Ok(Some(if x > px {
+        [x + a, y + b, x + c, y + d]
+    } else if x < px {
+        [x - c, y - d, x - a, y - b]
+    } else if y > py {
+        [x - d, y + a, x - b, y + c]
+    } else {
+        [x + b, y - c, x + d, y - a]
+    }))
+}
+
 struct Scanner<'a> {
     doc: &'a roxmltree::Document<'a>,
     scopes: Vec<Scope>,
@@ -244,6 +300,7 @@ impl Scanner<'_> {
                 id.into(),
                 Edge {
                     line,
+                    arrow: arrow_box(node, &points)?,
                     points,
                     from: node.attribute("data-from").map(str::to_owned),
                     to: node.attribute("data-to").map(str::to_owned),
@@ -263,6 +320,9 @@ impl Scanner<'_> {
         if *kind == "data-node" {
             scope.nodes.push(entry);
         } else {
+            if *kind == "data-label-box" {
+                scope.standalone.push(id.to_owned());
+            }
             scope.labels.push(entry);
         }
         Ok(())
@@ -280,13 +340,18 @@ impl Scanner<'_> {
                 for (i, (name, line, rect)) in group.iter().enumerate() {
                     for (other, _, other_rect) in &group[i + 1..] {
                         if overlaps(rect, other_rect) {
-                            push(*line, format!("{kind} '{name}'와 '{other}'가 겹칩니다"));
+                            push(
+                                *line,
+                                format!(
+                                    "{kind} '{name}'와 '{other}'가 겹칩니다 {rect:?} / {other_rect:?}. 간격을 늘리세요"
+                                ),
+                            );
                         }
                     }
                 }
             }
             for (name, line, rect) in &scope.labels {
-                if !scope.edges.iter().any(|e| &e.0 == name) {
+                if !scope.standalone.contains(name) && !scope.edges.iter().any(|e| &e.0 == name) {
                     push(
                         *line,
                         format!("라벨 마스크 '{name}'에 맞는 연결선이 없습니다"),
@@ -296,7 +361,9 @@ impl Scanner<'_> {
                     if overlaps(rect, node_rect) {
                         push(
                             *line,
-                            format!("라벨 마스크 '{name}'가 노드 '{node}'와 겹칩니다"),
+                            format!(
+                                "라벨 마스크 '{name}'가 노드 '{node}'와 겹칩니다 {rect:?} / {node_rect:?}. 라벨을 옮기세요"
+                            ),
                         );
                     }
                 }
@@ -335,17 +402,25 @@ impl Scanner<'_> {
                 }
                 let crosses_rect = |rect: &Rect| p.windows(2).any(|w| crosses(w[0], w[1], rect));
                 for (node, _, rect) in &scope.nodes {
+                    if node != target.0 && edge.arrow.is_some_and(|arrow| overlaps(&arrow, rect)) {
+                        push(
+                            edge.line,
+                            format!(
+                                "연결선 '{name}' 화살표가 노드 '{node}'와 충돌합니다 {rect:?}. 경로를 옮기세요"
+                            ),
+                        );
+                    }
                     if crosses_rect(rect) {
                         push(
                             edge.line,
                             format!(
-                                "연결선 '{name}'가 노드 '{node}'를 가로지릅니다. 경로나 노드를 옮기세요"
+                                "연결선 '{name}'가 노드 '{node}'를 가로지릅니다 {p:?} / {rect:?}. 경로나 노드를 옮기세요"
                             ),
                         );
                     }
                 }
                 for (label, _, rect) in &scope.labels {
-                    if label != name && crosses_rect(rect) {
+                    if (label != name || scope.standalone.contains(label)) && crosses_rect(rect) {
                         push(
                             edge.line,
                             format!(
@@ -361,7 +436,7 @@ impl Scanner<'_> {
 
 /// SVG 문서에 기하 표식이 하나라도 있는가.
 pub fn has_marks(svg: &str) -> bool {
-    MARKS.iter().any(|mark| svg.contains(&format!("{mark}=")))
+    MARKS.iter().any(|mark| svg.contains(mark))
 }
 
 /// 독립 SVG 문서의 표식 기하를 검사한다. XML 해석 실패는 오류다.
@@ -416,7 +491,10 @@ mod tests {
         );
         let found = messages(&svg);
         assert!(
-            found.iter().any(|m| m.contains("'b'와 'c'가 겹칩니다")),
+            found
+                .iter()
+                .any(|m| m
+                    .contains("'b'와 'c'가 겹칩니다 {rect:?} / {other_rect:?}. 간격을 늘리세요")),
             "{found:?}"
         );
         assert!(

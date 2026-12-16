@@ -92,8 +92,16 @@ elif mode == "visual-check":
     dims = [float(v) for v in root.get("viewBox", "").split()]
     if len(dims) != 4 or not all(math.isfinite(v) for v in dims) or dims[2] <= 0 or dims[3] <= 0:
         raise ValueError("유한한 양수 SVG viewBox가 필요합니다")
+    for key in ("width", "height"):
+        if key in root.attrib and float(root.get(key)) <= 0:
+            raise ValueError("SVG 크기는 양수여야 합니다")
     if root.find(ns + "title") is None or root.find(ns + "desc") is None:
         raise ValueError("SVG title과 desc가 필요합니다")
+    for tag, key in (("title", "aria-labelledby"), ("desc", "aria-describedby")):
+        el = root.find(ns + tag)
+        refs = root.get(key, root.get("aria-labelledby", "")).split()
+        if not "".join(el.itertext()).strip() or el.get("id") not in refs:
+            raise ValueError("SVG 접근성 참조 누락: " + tag)
     ids = [el.get("id") for el in root.iter() if el.get("id")]
     if len(ids) != len(set(ids)):
         raise ValueError("SVG ID 중복")
@@ -118,7 +126,17 @@ elif mode == "visual-check":
                 if not math.isfinite(numeric) or (key in ("width", "height", "r", "rx", "ry", "stroke-width") and numeric < 0):
                     raise ValueError("SVG 기하 수치가 유효하지 않습니다: " + key)
     text_nodes = root.findall(".//" + ns + "text")
-    visible = ["".join(el.itertext()) for el in text_nodes]
+    visible = []
+    for el in text_nodes:
+        chain = [el, *el.iterancestors()]
+        if any(p.tag == ns + "defs" or p.get("display") == "none" or
+               p.get("visibility") == "hidden" or float(p.get("opacity", "1")) == 0 for p in chain):
+            continue
+        if not any(p.get("transform") for p in chain):
+            x, y = float(el.get("x", "0")), float(el.get("y", "0"))
+            if not (dims[0] <= x <= dims[0]+dims[2] and dims[1] <= y <= dims[1]+dims[3]):
+                raise ValueError(f"SVG viewBox 밖 라벨 {el.sourceline}행 ({x}, {y}) 위치를 옮기세요")
+        visible.append("".join(el.itertext()))
     labels = json.load(sys.stdin)
     for label in labels:
         if not any(label in text for text in visible):
