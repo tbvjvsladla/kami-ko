@@ -34,7 +34,43 @@ try {
         document.querySelectorAll('details.notes').forEach(e=>e.open=true);
         const notes=[...document.querySelectorAll('details.notes')].map(e=>({open:e.open,text:e.querySelector('pre').textContent}));
         document.querySelectorAll('details.notes').forEach(e=>e.open=false);
-        return {overflow,missing,fonts,notes,slides:document.querySelectorAll('.slide').length,tables:document.querySelectorAll('table').length};
+        const typography = selector => {
+          const element = document.querySelector(selector);
+          if (!element) return null;
+          const style = getComputedStyle(element);
+          return [parseFloat(style.fontSize), parseFloat(style.lineHeight)/parseFloat(style.fontSize)];
+        };
+        const grids = [...document.querySelectorAll('svg.kami-grid')].map(svg => {
+          const view = svg.viewBox.baseVal;
+          const rows = [...svg.querySelectorAll('g[role=row]')].map(row =>
+            [...row.querySelectorAll('g[data-col]')].map(cell => {
+              const left = Number(cell.dataset.left), right = Number(cell.dataset.right);
+              const lines = [...cell.querySelectorAll('text')].map(t => {
+                const {x,y,width,height} = t.getBBox();
+                const style = getComputedStyle(t);
+                const box = t.getBoundingClientRect(), frame = svg.getBoundingClientRect();
+                const scale = frame.width / view.width;
+                if (t.textContent.trim() && (x < left-1 || x+width > right+1 || y < -1 ||
+                    y+height > view.height+1 || box.left < frame.left+left*scale-1 ||
+                    box.right > frame.left+right*scale+1 || box.top < frame.top-1 || box.bottom > frame.bottom+1 ||
+                    !width || !height || style.fill==='none' || parseFloat(style.fillOpacity) <= 0 ||
+                    !t.checkVisibility({opacityProperty:true,visibilityProperty:true}))) {
+                  overflow.push(t.textContent);
+                }
+                return {text:t.textContent,x,y,width,height,size:parseFloat(style.fontSize),
+                        weight:Number(style.fontWeight),anchor:style.textAnchor};
+              });
+              return {left,right,lines};
+            }));
+          const rect = svg.getBoundingClientRect();
+          const slide = svg.closest('.slide')?.getBoundingClientRect();
+          if (!rect.width || !rect.height || (slide && (rect.right>slide.right+1 || rect.bottom>slide.bottom+1))) {
+            overflow.push(svg.getAttribute('aria-label'));
+          }
+          return {label:svg.getAttribute('aria-label'),rows};
+        });
+        return {overflow,missing,fonts,notes,grids,body:typography('body'),meta:typography('.cover-meta'),
+                slides:document.querySelectorAll('.slide').length,tables:document.querySelectorAll('table').length+grids.length};
       });
       views.push({width,...state});
     }
@@ -42,7 +78,7 @@ try {
     await fs.mkdir(review,{recursive:true});
     await page.setViewport({width:1400,height:900});
     await page.screenshot({path:path.join(review,name+'.browser.png')});
-    const elements=await page.$$('.slide, figure.kami-visual');
+    const elements=await page.$$('.slide, figure.kami-visual, main svg.kami-grid');
     const figures=[];
     for(let index=0;index<elements.length;index++){
       const file=name+'.item-'+String(index+1).padStart(3,'0')+'.png';

@@ -95,6 +95,35 @@ function satisfiesRange(installedVersion, requiredSpec) {
   return major === 0 && minor === 0 && patch === reqPatch;
 }
 
+// MathJax positions the equation and its tag in two browser-sized viewports.
+// Map their alignment points into the minimum intrinsic width for print.
+function fixTaggedLayout(adaptor, node) {
+  for (const root of adaptor.childNodes(node)) {
+    if (adaptor.kind(root) !== "svg") continue;
+    const box = adaptor.getAttribute(root, "data-mjx-viewBox");
+    if (!box) continue;
+    const width = Number(box.split(" ")[2]);
+    const layers = adaptor.tags(root, "svg").filter(el =>
+      adaptor.hasAttribute(el, "data-table") || adaptor.hasAttribute(el, "data-labels"));
+    if (layers.length !== 2 || !(width > 0)) throw Error("unsupported responsive math layout");
+    adaptor.setAttribute(root, "viewBox", box);
+    adaptor.removeAttribute(root, "data-mjx-viewBox");
+    adaptor.setAttribute(root, "width", adaptor.getStyle(root, "min-width"));
+    adaptor.setAttribute(adaptor.firstChild(root), "transform", "scale(1,-1)");
+    const group = adaptor.parent(layers[0]);
+    adaptor.removeAttribute(group, "transform");
+    for (const layer of layers) {
+      const align = adaptor.getAttribute(layer, "preserveAspectRatio");
+      const anchor = {xMinYMid: 0, xMidYMid: width / 2, xMaxYMid: width}[align];
+      const offset = Number(adaptor.getAttribute(layer, "viewBox").split(" ")[0]);
+      if (!Number.isFinite(anchor - offset)) throw Error("invalid math alignment");
+      const inner = adaptor.firstChild(layer);
+      adaptor.setAttribute(inner, "transform", `translate(${anchor - offset},0)`);
+      adaptor.replace(inner, layer);
+    }
+  }
+}
+
 // 추가 글리프 로더와 Promise API가 모두 필요하다. 단순한 x만으로 검사하지 않는다.
 async function main() {
   const installed = load("@mathjax/src/package.json");
@@ -154,6 +183,8 @@ async function main() {
       throw new Error(`formula ${index + 1} must contain string tex and boolean display`);
     }
     const node = await doc.convertPromise(source, { display });
+    if (tex.parseOptions.tags.redo) throw Error(`formula ${index + 1}: unresolved reference`);
+    fixTaggedLayout(adaptor, node);
     // 수학 기호 path는 유지하고 SVG의 한·영 텍스트 fallback은 Pretendard로 지정한다.
     const output = adaptor.outerHTML(node).replace(/font-family="[^"]*"/g, 'font-family="Pretendard, sans-serif"');
     if (output.includes("data-mjx-error") || output.includes("<merror")) {

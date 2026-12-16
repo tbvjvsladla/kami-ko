@@ -86,6 +86,18 @@ struct Slide {
     image: String,
     #[serde(default)]
     rows: Vec<Vec<String>>,
+    #[serde(default)]
+    emphasis_rows: Vec<usize>,
+}
+#[derive(Deserialize, Serialize)]
+struct TablePage {
+    #[serde(skip_serializing)]
+    svg: String,
+    #[serde(skip_serializing)]
+    rows: Vec<Vec<String>>,
+    heights: Vec<f64>,
+    right: Vec<bool>,
+    bold: Vec<Vec<bool>>,
 }
 #[derive(Serialize)]
 struct Element {
@@ -107,7 +119,10 @@ struct Element {
     visual_type: String,
 }
 #[derive(Serialize)]
-struct Scene {
+struct Scene<'a> {
+    source_number: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    table_layout: Option<&'a TablePage>,
     number: usize,
     title: String,
     notes: String,
@@ -254,6 +269,7 @@ fn source_details(source: &SourceSlide) -> String {
 pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
     let dir = fs::canonicalize(dir)?;
     let font_dir = ctx.skill.join("assets/fonts");
+    let facts = fs::read_to_string(dir.join("facts.json"));
     let deck: Deck = serde_json::from_str(&fs::read_to_string(dir.join("deck.json"))?)?;
     let sources: Vec<SourceSlide> =
         serde_json::from_str(&fs::read_to_string(dir.join("source-slides.json"))?)?;
@@ -271,6 +287,32 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         .any(|ext| dir.join(format!("{}.{ext}", deck.name)).exists())
     {
         return Err("최종 산출물이 이미 있습니다. 새 출력 폴더를 사용하세요.".into());
+    }
+    let mut pages = Vec::new();
+    for (i, (s, source)) in deck.slides.iter().zip(&sources).enumerate() {
+        if source.number != i + 1 {
+            return Err("원고 슬라이드 번호 불연속".into());
+        }
+        if s.layout != "table" {
+            pages.push((s, source, None));
+            continue;
+        }
+        let title = if s.display_title.is_empty() {
+            &source.title
+        } else {
+            &s.display_title
+        };
+        let mut limit = TAKEAWAY_BOTTOM - 16. - 70. - text_height(title, TITLE, 1160.) - 24.;
+        if !s.lead.is_empty() {
+            limit -= 12. + text_height(&s.lead, LEAD, 1160.);
+        }
+        if !s.conclusion.is_empty() {
+            limit -= 10. + text_height(&s.conclusion, TAKEAWAY, 1125.);
+        }
+        let input = json!({"rows":s.rows, "limit":limit, "emphasis":s.emphasis_rows});
+        let parts: Vec<TablePage> =
+            serde_json::from_str(&ctx.adapter("slide-tables", &[], Some(&input.to_string()))?)?;
+        pages.extend(parts.into_iter().map(|page| (s, source, Some(page))));
     }
     let assets = dir.join("assets");
     fs::create_dir_all(&assets)?;
@@ -290,15 +332,12 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         "<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"Kami-ko\"><style>{css}</style></head><body><div class=\"toolbar\"><span>{}장 · 각 장 아래에서 발표자 노트 열기</span><button onclick=\"window.print()\">인쇄 / PDF</button></div>",
         deck.lang,
         esc(&sources[0].title),
-        sources.len()
+        pages.len()
     );
     let mut scenes = Vec::new();
     let mut charts = 0;
-    for (i, (s, source)) in deck.slides.iter().zip(&sources).enumerate() {
+    for (i, (s, source, table)) in pages.iter().enumerate() {
         let n = i + 1;
-        if source.number != n {
-            return Err("원고 슬라이드 번호 불연속".into());
-        }
         let mut e = Vec::new();
         if s.layout == "cover" {
             // 표지 제목과 부제를 한 덩어리로 세로 가운데에 둔다.
@@ -457,23 +496,20 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                     }
                 }
                 "table" => {
-                    let cols = s.rows.first().map_or(0, Vec::len);
-                    if cols == 0 || s.rows.len() < 2 || s.rows.iter().any(|r| r.len() != cols) {
-                        return Err("표에는 같은 열 개수의 머리행과 본문행이 필요합니다".into());
-                    }
+                    let part = table.as_ref().ok_or("표 조판 정보 없음")?;
                     e.push(Element {
                         kind: "table".into(),
                         x: 60.,
                         y: content_top,
                         w: 1160.,
-                        h: (content_bottom - content_top).max(80.),
+                        h: part.heights.iter().sum(),
                         size: BODY,
                         weight: 400,
                         color: "#141413".into(),
                         align: "left".into(),
                         text: String::new(),
                         asset: String::new(),
-                        rows: s.rows.clone(),
+                        rows: part.rows.clone(),
                         visual_type: String::new(),
                     });
                 }
@@ -614,19 +650,8 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
                     html.push_str(&format!("<img class=\"el\"{visual_type} alt=\"{}\" style=\"{geometry}\" src=\"data:{mime};base64,{}\">",if item.kind=="svg" {"원고 요약 흐름도"} else {"원고 시각자료"},ctx.base64(&asset)?));
                 },
                 "table" => {
-                    html.push_str(&format!("<table class=\"el\" style=\"{geometry}border-collapse:collapse;table-layout:fixed;font-size:{}px\">",item.size));
-                    for (ri,row) in item.rows.iter().enumerate() {
-                        html.push_str("<tr>");
-                        for (ci,cell) in row.iter().enumerate() {
-                            let tag=if ri==0 {"th"} else {"td"};
-                            // 바깥 열은 제목·본문 가장자리에 맞춘다.
-                            let left=if ci==0 {0} else {12};
-                            let right=if ci+1==row.len() {0} else {12};
-                            html.push_str(&format!("<{tag} style=\"padding:10px {right}px 10px {left}px;border-bottom:1px solid #d8d6cd;text-align:left;overflow-wrap:anywhere\">{}</{tag}>",esc(cell)));
-                        }
-                        html.push_str("</tr>");
-                    }
-                    html.push_str("</table>");
+                    let part = table.as_ref().ok_or("표 조판 정보 없음")?;
+                    html.push_str(&format!("<div class=\"el\" style=\"{geometry}\">{}</div>",part.svg));
                 }, _=>return Err("알 수 없는 요소".into()),
             }
         }
@@ -646,6 +671,8 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         }
         html.push_str("</details></div>");
         scenes.push(Scene {
+            source_number: source.number,
+            table_layout: table.as_ref(),
             number: n,
             title: source.title.clone(),
             notes,
@@ -677,11 +704,11 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
             &serde_json::json!({"name":deck.name,"source":deck.source,"lang":deck.lang,"width":1280,"height":720,"font":"Pretendard","slides":scenes}),
         )?,
     )?;
-    let contracts:Vec<_>=deck.slides.iter().zip(&sources).map(|(s,src)|serde_json::json!({"layout":if s.layout=="cover" {"cover"} else {"content"},"title":if s.display_title.is_empty() {&src.title} else {&s.display_title},"cap":s.lead})).collect();
+    let contracts:Vec<_>=pages.iter().map(|(s,src,_)|serde_json::json!({"layout":if s.layout=="cover" {"cover"} else {"content"},"title":if s.display_title.is_empty() {&src.title} else {&s.display_title},"cap":s.lead})).collect();
     fs::write(
-        dir.join("content.json"),
+        assets.join("composed-content.json"),
         serde_json::to_string_pretty(
-            &serde_json::json!({"type":"slides","lang":deck.lang,"brief":{"audience":"프로젝트 이해관계자 및 기술 검토자","job":"원고를 발표 화면과 노트로 구성","template":format!("slides-weasy-{}",deck.lang),"formats":["html","pdf","pptx"],"page_target":sources.len(),"acceptance_checks":["본편 페이지 수","발표자 노트 보존","Pretendard와 16:9","페이지 넘침 및 가독성 확인"]},"content":{"title":sources[0].title,"audience":"프로젝트 이해관계자 및 기술 검토자","slides":contracts}}),
+            &serde_json::json!({"type":"slides","lang":deck.lang,"brief":{"audience":"프로젝트 이해관계자 및 기술 검토자","job":"원고를 발표 화면과 노트로 구성","template":format!("slides-weasy-{}",deck.lang),"formats":["html","pdf","pptx"],"page_target":pages.len(),"acceptance_checks":["본편 페이지 수","발표자 노트 보존","Pretendard와 16:9","페이지 넘침 및 가독성 확인"]},"content":{"title":sources[0].title,"audience":"프로젝트 이해관계자 및 기술 검토자","slides":contracts}}),
         )?,
     )?;
     let report = crate::call(
@@ -700,8 +727,9 @@ pub fn build(ctx: &Context, dir: &Path) -> Result<Value, Box<dyn Error>> {
         ctx,
         &html,
         &html_path,
-        &dir.join("content.json"),
+        &assets.join("composed-content.json"),
         &result,
+        &facts,
         charts,
     );
     Ok(result)
@@ -714,6 +742,7 @@ fn deliver(
     html_path: &Path,
     content: &Path,
     rendered: &Value,
+    facts: &std::io::Result<String>,
     charts: usize,
 ) -> Value {
     use crate::deliver::{Delivery, Status};
@@ -733,17 +762,25 @@ fn deliver(
             rendered["slides"], rendered["pdf_pages"]
         ),
     );
-    match ctx.adapter("check-content", &[content, html_path], None) {
-        Ok(raw) => delivery.line(
-            Status::Ok,
-            "content coverage",
-            raw.trim().chars().take(300).collect::<String>(),
-        ),
-        Err(error) => delivery.line(
-            Status::Error,
-            "content coverage",
-            crate::deliver::failure_summary(&error.to_string()),
-        ),
+    let original = html_path.with_file_name("content.json");
+    let mut contracts = vec![(content, "content coverage")];
+    if original.exists() {
+        contracts.push((&original, "original content coverage"));
     }
+    for (path, check) in contracts {
+        match ctx.adapter("check-content", &[path, html_path], None) {
+            Ok(raw) => delivery.line(
+                Status::Ok,
+                check,
+                raw.trim().chars().take(300).collect::<String>(),
+            ),
+            Err(error) => delivery.line(
+                Status::Error,
+                check,
+                crate::deliver::failure_summary(&error.to_string()),
+            ),
+        }
+    }
+    delivery.facts(ctx, facts, html_path, "slides");
     delivery.finish()
 }

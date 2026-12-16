@@ -10,7 +10,7 @@ fn one<'a, 'b>(node: Node<'a, 'b>, key: &str) -> Result<Node<'a, 'b>, String> {
 
 fn printed(node: Node<'_, '_>, value: &str, x: f64, y: f64) -> Result<(), String> {
     if !node.has_tag_name("text")
-        || text(node) != value
+        || required_text(node)? != value
         || !near(number(node, "x")?, x, EPS)
         || !near(number(node, "y")?, y, EPS)
     {
@@ -25,7 +25,7 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
     let root = doc.root_element();
     let artifact = attr(root, "data-proc-document")?;
     let staff = one(root, "data-proc-personnel")?;
-    if !staff.has_tag_name("text") || text(staff).is_empty() {
+    if !staff.has_tag_name("text") || required_text(staff)?.is_empty() {
         return Err("담당자 열 제목 필요".into());
     }
     let staff_x = number(staff, "x")?;
@@ -36,7 +36,7 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
         let x = number(column, "x")?;
         if !column.has_tag_name("text")
             || x <= prev_x
-            || text(column) != id
+            || required_text(column)? != id
             || columns.insert(id, x).is_some()
         {
             return Err("부서 열 순서·이름 오류".into());
@@ -95,11 +95,21 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
             let dest = *columns.get(receiver).ok_or("미등록 수신처")?;
             let line = one(row, "data-handoff")?;
             let to = attr(steps[i + 1], "data-proc-step")?;
+            require_visible(line)?;
+            let marker = attr(line, "marker-end")?
+                .strip_prefix("url(#")
+                .and_then(|v| v.strip_suffix(')'))
+                .ok_or("인계 화살촉 참조 오류")?;
+            if !doc.descendants().any(|el| {
+                el.has_tag_name(("http://www.w3.org/2000/svg", "marker"))
+                    && el.attribute("id") == Some(marker)
+            }) {
+                return Err("인계 화살촉 참조 오류".into());
+            }
             if !line.has_tag_name("line")
                 || attr(line, "data-handoff")? != artifact
                 || attr(line, "data-from")? != id
                 || attr(line, "data-to")? != to
-                || !attr(line, "marker-end")?.starts_with("url(#")
                 || !near(number(line, "x1")?, x, EPS)
                 || !near(number(line, "x2")?, dest, EPS)
                 || !near(number(line, "y1")?, y + 44., EPS)
@@ -124,7 +134,7 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
     let sum = one(root, "data-total")?;
     if !sum.has_tag_name("text")
         || index(sum, "data-total")? != total
-        || text(sum) != format!("합계 {total}분")
+        || required_text(sum)? != format!("합계 {total}분")
     {
         return Err("시간 합계 오류".into());
     }

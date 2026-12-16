@@ -8,7 +8,7 @@ const {renderMermaidSVG} = await import(pathToFileURL(join(root,'node_modules/be
 let source = readFileSync(0, 'utf8');
 if (/^\s*stateDiagram(?:-v2)?\s*$/m.test(source)) {
   // 상태 ID 뒤 주석만 제거한다. 설명과 인용 문자열의 %%는 보존한다.
-  source = source.replace(/^(\s*(?:\[\*\]|[\w.-]+)\s*-->\s*(?:\[\*\]|[\w.-]+))[ \t]*%%.*$/gm, '$1');
+  source = source.replace(/^(\s*(?:\[\*\]|[\w\p{L}-]+)\s*-->\s*(?:\[\*\]|[\w\p{L}-]+))[ \t]*%%.*$/gmu, '$1');
 }
 const svg = renderMermaidSVG(source, {
   bg:'#f5f4ed',fg:'#141413',line:'#504e49',accent:'#1B365D',muted:'#6b6a64',surface:'#faf9f5',border:'#e8e6dc',

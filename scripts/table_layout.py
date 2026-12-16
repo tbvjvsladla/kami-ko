@@ -1,0 +1,215 @@
+"""Measure ordinary tables once for SVG pagination and editable Office cells."""
+from html import escape
+from itertools import accumulate
+from pathlib import Path
+import re
+
+from lxml import html
+from PIL import ImageFont
+
+
+def total(row):
+    return row[0].strip().casefold() in {"합계", "총계", "소계", "total", "subtotal", "grand total"}
+
+
+def numeric_columns(rows, header_count=1):
+    def number(value):
+        return bool(re.match(r"^[+−–(₩$€-]*\s*\d", value.strip()))
+
+    return [i > 0 and any(number(v) for v in column[header_count:])
+            and all(number(v) or v.strip() in {"", "-", "—", "–", "N/A"} for v in column[header_count:])
+            for i, column in enumerate(zip(*rows))]
+
+
+def wrap(value, font, available):
+    # Keep whitespace at the end of a wrapped word so inspection recovers the cell.
+    lines = []
+    for part in value.split("\n"):
+        line = ""
+        for word in re.findall(r"\S+\s*|\s+", part):
+            if line and font.getlength(line + word) > available:
+                lines.append(line)
+                line = ""
+            if font.getlength(line + word) <= available:
+                line += word
+                continue
+            for char in word:
+                if line and font.getlength(line + char) > available:
+                    lines.append(line)
+                    line = ""
+                if font.getlength(char) > available:
+                    raise ValueError("표 열 폭이 한 글자보다 좁습니다")
+                line += char
+        lines.append(line)
+    return lines
+
+
+def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=None, right=None):
+    scale = 1 if slide else 96 / 72
+    size = 21 if slide else (8 if compact else 9.5) * scale
+    leading = size * (1.3 if slide else 1.4 if compact else 1.45)
+    gap = 12 if slide else (6 if compact else 8) * scale
+    # Measure at 4x resolution and reserve 5% for renderer rounding.
+    fonts = [ImageFont.truetype(Path(__file__).resolve().parents[1] / "assets/fonts"
+                               / f"Pretendard-{name}.ttf", round(size * 4))
+             for name in ("Regular", "SemiBold")]
+    count = len(rows[0])
+    widths = [width / count] * count
+    if weights:
+        weight_sum = sum(weights)
+        widths = [width * w / weight_sum for w in weights]
+        # Reserve space for the widest single glyph before wrapping long identifiers.
+        minimum = []
+        for j, column in enumerate(zip(*rows)):
+            chars = set("".join(column)) - {"\n"}
+            glyph = max((font.getlength(ch) for font in fonts for ch in chars), default=0)
+            minimum.append(gap * ((j > 0) + (j < count-1)) + glyph / (4 * .95) + .01)
+        spare = [max(0, w - m) for w, m in zip(widths, minimum)]
+        remaining = width - sum(minimum)
+        if remaining < 0:
+            raise ValueError("표 열 폭이 한 글자보다 좁습니다")
+        if any(w < m for w, m in zip(widths, minimum)):
+            surplus = sum(spare)
+            widths = [m + remaining * extra / surplus for m, extra in zip(minimum, spare)]
+    right = right or numeric_columns(rows)
+    measured = []
+    for i, row in enumerate(rows):
+        pad = 10 if slide else ((3 if not i else 2.5) if compact else (6 if not i else 5)) * scale
+        bold = [not i or total(row) or (i, j) in strong for j in range(count)]
+        lines = [wrap(value, fonts[bold[j]], (widths[j] - gap * ((j > 0) + (j < count-1))) * 4 * .95)
+                 for j, value in enumerate(row)]
+        height = max(map(len, lines)) * leading + 2 * pad
+        measured.append((row, lines, bold, pad, height))
+
+    def render(group):
+        height = sum(item[-1] for item in group)
+        label = escape(" · ".join(rows[0]).strip(" ·") or "Table")
+        out = [f'<svg xmlns="http://www.w3.org/2000/svg" role="table" aria-label="{label}" '
+               f'class="kami-grid" width="{width}" height="{height}" viewBox="0 0 {width} {height}">']
+        y = 0
+        for ri, (row, lines, bold, pad, h) in enumerate(group):
+            out.append('<g role="row">')
+            for j, edge in enumerate(accumulate(widths)):
+                role = "columnheader" if ri == 0 else "cell"
+                x = edge - (gap if j < count-1 else 0) if right[j] else edge - widths[j] + (gap if j else 0)
+                anchor = "end" if right[j] else "start"
+                out.append(f'<g role="{role}" data-col="{j}" data-left="{edge-widths[j]}" data-right="{edge}">')
+                for k, line in enumerate(lines[j]):
+                    baseline = y + pad + leading * (k + .5) + size * .35
+                    out.append(f'<text x="{x}" y="{baseline}" font-family="Pretendard" '
+                               f'font-size="{size}" font-weight="{600 if bold[j] else 400}" '
+                               f'text-anchor="{anchor}" fill="#141413" style="letter-spacing:normal;font-variant-numeric:tabular-nums;white-space:pre">'
+                               f'{escape(line)}</text>')
+                out.append('</g>')
+            y += h
+            above_total = ri+1 < len(group) and total(group[ri+1][0])
+            stroke = (.6 if not ri or above_total else .25) * scale
+            out.append(f'<path d="M0 {y-stroke/2} H{width}" stroke="#e8e6dc" stroke-width="{stroke}"/></g>')
+        out.append("</svg>")
+        return dict(svg="".join(out), rows=[r[0] for r in group], heights=[r[-1] for r in group],
+                    bold=[r[2] for r in group], right=right)
+
+    group = [measured[0]]
+    used = measured[0][-1]
+    for entry in measured[1:]:
+        if measured[0][-1] + entry[-1] > limit:
+            raise ValueError("머리와 본문 한 행이 한 면을 넘습니다. 원고를 의미별로 분할하세요.")
+        if used + entry[-1] > limit:
+            yield render(group)
+            group = [measured[0]]
+            used = measured[0][-1]
+        group.append(entry)
+        used += entry[-1]
+    yield render(group)
+
+
+def slide_tables(rows, limit, emphasis):
+    if not rows or not rows[0] or len(rows) < 2 or any(len(row) != len(rows[0]) for row in rows):
+        raise ValueError("표에는 같은 열 개수의 머리행과 본문행이 필요합니다")
+    if not any(v.strip() for v in rows[0]) or not any(v.strip() for row in rows[1:] for v in row):
+        raise ValueError("빈 표 머리 또는 본문")
+    if any(i < 1 or i >= len(rows) for i in emphasis):
+        raise ValueError("강조 행이 본문 범위를 벗어났습니다")
+    for start in range(1, max(2, len(rows[0])), 4):
+        part = [[row[0], *row[start:start+4]] for row in rows]
+        strong = {(i, j) for i in emphasis for j in range(len(part[0]))}
+        yield from pages(part, 1160, limit, slide=True, strong=strong)
+
+
+def report_tables(document):
+    # Preserve MathJax SVG, anchors and surrounding markup byte-for-byte.
+    office, screen = [], []
+    end = 0
+    landscape = False
+    for match in re.finditer(r"<!--kami-landscape-(?:start|end)-->|<table\b[^>]*>.*?</table>", document, re.S):
+        for output in (office, screen):
+            output.append(document[end:match.start()])
+        end = match.end()
+        raw = match.group()
+        if raw.startswith("<!--"):
+            landscape = "start" in raw
+            office.append(raw)
+            screen.append(raw)
+            continue
+        table = html.fromstring(raw)
+        cells = [tr.xpath("./th|./td") for tr in table.xpath(".//tr")]
+        headers = table.xpath("./thead/tr")
+        if not cells or not cells[0] or len(cells) <= len(headers):
+            raise ValueError("표 머리와 본문이 필요합니다")
+        rich = table.xpath(".//*[@rowspan or @colspan] | .//svg | .//img | .//a | .//br | .//ul | .//ol | .//sup | .//sub | .//del | .//em | .//td[p[2]]")
+        partial = table.xpath(
+            ".//*[self::td or self::th][.//strong or .//b]"
+            "[.//text()[normalize-space() and not(ancestor::strong or ancestor::b)]]"
+        )
+        rows = [[" ".join(c.text_content().split()) for c in row] for row in cells]
+        n = len(rows[0])
+        if not rich and len(headers) == 1 and any(len(row) != n for row in rows):
+            raise ValueError("표 열 개수 불일치")
+        auto = n >= 7 and not landscape
+        wide = landscape or auto
+        if auto:
+            office.append('<!--kami-landscape-start-->')
+            screen.append('<div class="kami-landscape">')
+        office.append(raw)
+        right = numeric_columns(rows, len(headers))
+        if rich or partial or len(headers) != 1:
+            reason = ("expected one header row" if len(headers) != 1 else
+                      "partial emphasis" if partial else "rich or merged cells")
+            screen.append(f"<!-- SVG exception: {reason}, preserving native HTML table semantics -->")
+            if partial and any(right) and not table.xpath(".//*[@rowspan or @colspan]"):
+                for row in cells:
+                    for cell, align in zip(row, right):
+                        if align:
+                            style = cell.get("style", "").rstrip("; ")
+                            cell.set("style", (style + "; " if style else "") + "text-align: right")
+                raw = html.tostring(table, encoding="unicode")
+            screen.append(raw)
+        else:
+            caption = table.find("caption")
+            ident = f' id="{escape(table.get("id"))}"' if table.get("id") else ""
+            screen.append(f'<div class="kami-table-pages"{ident}>')
+            if caption is not None:
+                screen.append(html.tostring(caption, encoding="unicode").replace("<caption", "<p").replace("</caption>", "</p>"))
+            strong = {(i, j) for i, row in enumerate(cells) for j, c in enumerate(row) if c.xpath(".//strong|.//b")}
+            weights = [float(w) for w in re.findall(r"width:\s*([\d.]+)%", raw.split("</colgroup>")[0])]
+            if len(weights) != n or min(weights) <= 0:
+                weights = None
+            compact = n >= 5 or len(rows) > 8
+            for j, c in enumerate(cells[0]):
+                right[j] |= "text-align: right" in c.get("style", "")
+            for page in pages(rows, (253 if wide else 166)*96/25.4, (150 if wide else 237)*96/25.4,
+                              compact=compact, strong=strong, weights=weights, right=right):
+                screen.append(page["svg"])
+            screen.append("</div>")
+        if auto:
+            office.append('<!--kami-landscape-end-->')
+            screen.append("</div>")
+    return "".join(screen) + document[end:], "".join(office) + document[end:]
+
+
+def inspect_tables(tree):
+    for table in tree.xpath("//table|//svg[@role='table']"):
+        if table.tag == "table":
+            yield [[" ".join(c.itertext()).strip() for c in row.xpath("./th|./td")] for row in table.xpath(".//tr")]
+        else:
+            yield [["".join(cell.itertext()) for cell in row.xpath("./g")] for row in table.xpath("./g[@role='row']")]

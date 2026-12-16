@@ -1,0 +1,15 @@
+{
+  "type": "hbar",
+  "title": "월간 처리량",
+  "unit": "건",
+  "items": [
+    {
+      "label": "Alpha",
+      "value": 110
+    },
+    {
+      "label": "Beta",
+      "value": 75
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "origin": "독립 합성 원자료. tables의 행과 열은 머리행을 포함해 0부터 센다.",
+  "tables": {
+    "rates": [
+      [
+        "조건",
+        "기간/집단",
+        "성공",
+        "분모",
+        "성공률"
+      ],
+      [
+        "Baseline",
+        "봄/A",
+        "72",
+        "100",
+        "72%"
+      ],
+      [
+        "Candidate",
+        "봄/A",
+        "84",
+        "100",
+        "84%"
+      ],
+      [
+        "Candidate",
+        "여름/B",
+        "75",
+        "100",
+        "75%"
+      ]
+    ],
+    "audit": [
+      [
+        "실험 ID",
+        "건수"
+      ],
+      [
+        "Audit001",
+        "121"
+      ],
+      [
+        "Audit002",
+        "122"
+      ],
+      [
+        "Audit003",
+        "123"
+      ],
+      [
+        "Audit004",
+        "124"
+      ],
+      [
+        "Audit005",
+        "125"
+      ],
+      [
+        "Audit006",
+        "126"
+      ],
+      [
+        "Audit007",
+        "127"
+      ],
+      [
+        "Audit008",
+        "128"
+      ],
+      [
+        "Audit009",
+        "129"
+      ],
+      [
+        "Audit010",
+        "130"
+      ],
+      [
+        "Audit011",
+        "131"
+      ],
+      [
+        "Audit012",
+        "132"
+      ],
+      [
+        "Audit013",
+        "133"
+      ],
+      [
+        "Audit014",
+        "134"
+      ],
+      [
+        "Audit015",
+        "135"
+      ],
+      [
+        "Audit016",
+        "136"
+      ],
+      [
+        "Audit017",
+        "137"
+      ],
+      [
+        "Audit018",
+        "138"
+      ],
+      [
+        "Audit019",
+        "139"
+      ],
+      [
+        "Audit020",
+        "140"
+      ],
+      [
+        "Audit021",
+        "141"
+      ],
+      [
+        "Audit022",
+        "142"
+      ],
+      [
+        "Audit023",
+        "143"
+      ],
+      [
+        "Audit024",
+        "144"
+      ],
+      [
+        "Audit025",
+        "145"
+      ],
+      [
+        "Audit026",
+        "146"
+      ],
+      [
+        "Audit027",
+        "147"
+      ],
+      [
+        "Audit028",
+        "148"
+      ],
+      [
+        "Audit029",
+        "149"
+      ],
+      [
+        "Audit030",
+        "150"
+      ],
+      [
+        "Audit031",
+        "151"
+      ],
+      [
+        "Audit032",
+        "152"
+      ],
+      [
+        "Audit033",
+        "153"
+      ],
+      [
+        "Audit034",
+        "154"
+      ],
+      [
+        "Audit035",
+        "155"
+      ],
+      [
+        "Audit036",
+        "156"
+      ],
+      [
+        "Audit037",
+        "157"
+      ],
+      [
+        "Audit038",
+        "158"
+      ],
+      [
+        "Audit039",
+        "159"
+      ],
+      [
+        "Audit040",
+        "160"
+      ],
+      [
+        "Audit041",
+        "161"
+      ],
+      [
+        "Audit042",
+        "162"
+      ],
+      [
+        "Audit043",
+        "163"
+      ],
+      [
+        "Audit044",
+        "164"
+      ],
+      [
+        "Audit045",
+        "165"
+      ],
+      [
+        "Audit046",
+        "166"
+      ],
+      [
+        "Audit047",
+        "167"
+      ],
+      [
+        "Audit048",
+        "168"
+      ]
+    ]
+  },
+  "calculations": {
+    "rate": {
+      "operation": "percent",
+      "raw": "0.84",
+      "places": 0,
+      "rounding": "half-up"
+    },
+    "delta": {
+      "operation": "difference_pp",
+      "table": "rates",
+      "cells": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "places": 0,
+      "rounding": "half-up"
+    },
+    "rounded": {
+      "operation": "round",
+      "raw": "84.45",
+      "unit": "%",
+      "places": 1,
+      "rounding": "half-up"
+    }
+  },
+  "visuals": {
+    "bar": {
+      "chart": {
+        "type": "hbar",
+        "title": "월간 처리량",
+        "unit": "건",
+        "items": [
+          {
+            "label": "Alpha",
+            "value": 110
+          },
+          {
+            "label": "Beta",
+            "value": 75
+          }
+        ]
+      }
+    },
+    "heat": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"120 50 790 500\" role=\"img\" aria-labelledby=\"heatmap-title heatmap-desc\" font-family=\"Pretendard, sans-serif\" font-size=\"24\"><title id=\"heatmap-title\">heatmap · 서비스별 월간 장애 건수</title><desc id=\"heatmap-desc\">검증용 예제: heatmap · 서비스별 월간 장애 건수</desc><rect x=\"0\" y=\"0\" width=\"936\" height=\"554\" fill=\"#f5f4ed\"/><text data-col=\"1월\" x=\"285\" y=\"90\" text-anchor=\"middle\" fill=\"#504e49\">1월</text><text data-col=\"2월\" x=\"459\" y=\"90\" text-anchor=\"middle\" fill=\"#504e49\">2월</text><text data-col=\"3월\" x=\"633\" y=\"90\" text-anchor=\"middle\" fill=\"#504e49\">3월</text><text data-col=\"4월\" x=\"807\" y=\"90\" text-anchor=\"middle\" fill=\"#504e49\">4월</text><text data-row-label=\"검색\" x=\"184\" y=\"153\" text-anchor=\"end\" fill=\"#504e49\">검색</text><rect x=\"200\" y=\"110\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect id=\"cell-0-0\" data-row=\"검색\" data-col=\"1월\" data-value=\"2\" x=\"200\" y=\"110\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.12\"/><text x=\"285\" y=\"153\" text-anchor=\"middle\" fill=\"#141413\">2</text><rect x=\"374\" y=\"110\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"검색\" data-col=\"2월\" data-value=\"4\" x=\"374\" y=\"110\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.18\"/><text x=\"459\" y=\"153\" text-anchor=\"middle\" fill=\"#141413\">4</text><rect x=\"548\" y=\"110\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"검색\" data-col=\"3월\" data-value=\"3\" x=\"548\" y=\"110\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.15\"/><text x=\"633\" y=\"153\" text-anchor=\"middle\" fill=\"#141413\">3</text><rect x=\"722\" y=\"110\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"검색\" data-col=\"4월\" data-value=\"5\" x=\"722\" y=\"110\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.22\"/><text x=\"807\" y=\"153\" text-anchor=\"middle\" fill=\"#141413\">5</text><text data-row-label=\"결제\" x=\"184\" y=\"229\" text-anchor=\"end\" fill=\"#504e49\">결제</text><rect x=\"200\" y=\"186\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"결제\" data-col=\"1월\" data-value=\"6\" x=\"200\" y=\"186\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.25\"/><text x=\"285\" y=\"229\" text-anchor=\"middle\" fill=\"#141413\">6</text><rect x=\"374\" y=\"186\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect id=\"cell-1-1\" data-row=\"결제\" data-col=\"2월\" data-value=\"9\" x=\"374\" y=\"186\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.35\"/><text x=\"459\" y=\"229\" text-anchor=\"middle\" fill=\"#141413\">9</text><rect x=\"548\" y=\"186\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"결제\" data-col=\"3월\" data-value=\"47\" data-focal=\"true\" x=\"548\" y=\"186\" width=\"170\" height=\"72\" fill=\"#1B365D\" stroke=\"#1B365D\" stroke-width=\"3\"/><text x=\"633\" y=\"229\" font-weight=\"600\" text-anchor=\"middle\" fill=\"#faf9f5\">47 포컬</text><rect x=\"722\" y=\"186\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"결제\" data-col=\"4월\" data-value=\"12\" x=\"722\" y=\"186\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.45\"/><text x=\"807\" y=\"229\" text-anchor=\"middle\" fill=\"#faf9f5\">12</text><text data-row-label=\"인증\" x=\"184\" y=\"305\" text-anchor=\"end\" fill=\"#504e49\">인증</text><rect x=\"200\" y=\"262\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"인증\" data-col=\"1월\" data-value=\"3\" x=\"200\" y=\"262\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.15\"/><text x=\"285\" y=\"305\" text-anchor=\"middle\" fill=\"#141413\">3</text><rect x=\"374\" y=\"262\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"인증\" data-col=\"2월\" data-value=\"3\" x=\"374\" y=\"262\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.15\"/><text x=\"459\" y=\"305\" text-anchor=\"middle\" fill=\"#141413\">3</text><rect x=\"548\" y=\"262\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"인증\" data-col=\"3월\" data-value=\"8\" x=\"548\" y=\"262\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.32\"/><text x=\"633\" y=\"305\" text-anchor=\"middle\" fill=\"#141413\">8</text><rect x=\"722\" y=\"262\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"인증\" data-col=\"4월\" data-value=\"18\" x=\"722\" y=\"262\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.65\"/><text x=\"807\" y=\"305\" text-anchor=\"middle\" fill=\"#faf9f5\">18</text><text data-row-label=\"알림\" x=\"184\" y=\"381\" text-anchor=\"end\" fill=\"#504e49\">알림</text><rect x=\"200\" y=\"338\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"알림\" data-col=\"1월\" data-value=\"1\" x=\"200\" y=\"338\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.08\"/><text x=\"285\" y=\"381\" text-anchor=\"middle\" fill=\"#141413\">1</text><rect x=\"374\" y=\"338\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"알림\" data-col=\"2월\" data-value=\"2\" x=\"374\" y=\"338\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.12\"/><text x=\"459\" y=\"381\" text-anchor=\"middle\" fill=\"#141413\">2</text><rect x=\"548\" y=\"338\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"알림\" data-col=\"3월\" data-value=\"2\" x=\"548\" y=\"338\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.12\"/><text x=\"633\" y=\"381\" text-anchor=\"middle\" fill=\"#141413\">2</text><rect x=\"722\" y=\"338\" width=\"170\" height=\"72\" fill=\"#f5f4ed\"/><rect data-row=\"알림\" data-col=\"4월\" data-value=\"4\" x=\"722\" y=\"338\" width=\"170\" height=\"72\" fill=\"#141413\" fill-opacity=\"0.18\"/><text x=\"807\" y=\"381\" text-anchor=\"middle\" fill=\"#141413\">4</text><text data-ramp=\"min\" x=\"200\" y=\"454\" font-size=\"22\" fill=\"#6b6a64\">최저 1</text><rect x=\"290\" y=\"436\" width=\"40\" height=\"24\" fill=\"#141413\" fill-opacity=\"0.05\"/><rect x=\"334\" y=\"436\" width=\"40\" height=\"24\" fill=\"#141413\" fill-opacity=\"0.20\"/><rect x=\"378\" y=\"436\" width=\"40\" height=\"24\" fill=\"#141413\" fill-opacity=\"0.35\"/><rect x=\"422\" y=\"436\" width=\"40\" height=\"24\" fill=\"#141413\" fill-opacity=\"0.50\"/><rect x=\"466\" y=\"436\" width=\"40\" height=\"24\" fill=\"#141413\" fill-opacity=\"0.65\"/><text data-ramp=\"max\" x=\"520\" y=\"454\" font-size=\"22\" fill=\"#6b6a64\">최고 18</text><text data-focal-note=\"true\" x=\"200\" y=\"494\" font-size=\"22\" fill=\"#3d3d3a\">포컬: 결제 3월 47건(램프 척도에서 제외)</text><text x=\"200\" y=\"526\" font-size=\"22\" fill=\"#6b6a64\">행·열 전체 표기, 제외 항목 없음 · 검증용 가상 자료</text></svg>"
+    }
+  },
+  "report": [
+    {
+      "text": [
+        "봄 실험에서 Candidate 성공률은 {rate}",
+        "검증팀",
+        "결과 비교",
+        "봄 A 집단의 성공 건수와 분모",
+        "Baseline 대비 차이는 {delta}",
+        "동일한 조건에서 진행한 합성 실험의 결과를 비교했다. 원자료와 표시값을 구별하고 정해진 자리에서 반올림한 별도 관측치의 성공 비율은 {rounded}로 기록했다.",
+        "처리량과 장애",
+        "Alpha 처리량 110건",
+        "heatmap · 서비스별 월간 장애 건수",
+        "반복 측정",
+        "SyntheticExperimentControlGroupIdentifier"
+      ],
+      "tables": [
+        "rates",
+        "audit"
+      ],
+      "visuals": [
+        "bar",
+        "heat"
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "text": [
+        "합성 실험 보고",
+        "검증팀"
+      ],
+      "tables": [],
+      "visuals": [],
+      "folio": false,
+      "notes": "설명용 가상 자료입니다.\n\n[원고 상세와 근거 — 발표 화면에서 축약한 내용]"
+    },
+    {
+      "text": [
+        "SYNTHETIC",
+        "봄 실험에서 Candidate 성공률은 {rate}",
+        "봄 A 집단의 성공 건수와 분모",
+        "Baseline 대비 차이는 {delta}"
+      ],
+      "tables": [
+        "rates"
+      ],
+      "visuals": [],
+      "folio": true,
+      "notes": "Baseline 72/100과 Candidate 84/100을 비교합니다.\n\n[원고 상세와 근거 — 발표 화면에서 축약한 내용]"
+    },
+    {
+      "text": [
+        "SYNTHETIC",
+        "월간 처리량을 비교했다",
+        "Alpha 처리량 110건"
+      ],
+      "tables": [],
+      "visuals": [
+        "bar"
+      ],
+      "folio": true,
+      "notes": "Alpha는 110건입니다.\n\n[원고 상세와 근거 — 발표 화면에서 축약한 내용]"
+    },
+    {
+      "text": [
+        "SYNTHETIC",
+        "서비스별 장애 빈도",
+        "heatmap · 서비스별 월간 장애 건수"
+      ],
+      "tables": [],
+      "visuals": [
+        "heat"
+      ],
+      "folio": true,
+      "notes": "짙은 칸을 확인합니다.\n\n[원고 상세와 근거 — 발표 화면에서 축약한 내용]"
+    },
+    {
+      "text": [
+        "SYNTHETIC",
+        "반복 측정 기록",
+        "SyntheticExperimentControlGroupIdentifier"
+      ],
+      "tables": [
+        "audit"
+      ],
+      "visuals": [],
+      "folio": true,
+      "notes": "식별자별로 읽습니다.\n\n[원고 상세와 근거 — 발표 화면에서 축약한 내용]"
+    }
+  ]
+}

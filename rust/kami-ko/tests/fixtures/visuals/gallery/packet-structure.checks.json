@@ -1,0 +1,17 @@
+[
+  {
+    "id": "version",
+    "attribute": "width",
+    "expected": 180
+  },
+  {
+    "id": "length",
+    "attribute": "x",
+    "expected": 300
+  },
+  {
+    "id": "length",
+    "attribute": "width",
+    "expected": 540
+  }
+]

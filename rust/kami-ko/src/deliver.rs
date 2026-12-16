@@ -45,6 +45,20 @@ pub struct Delivery {
     gaps: Vec<String>,
 }
 
+fn facts_input(raw: &str) -> crate::Result<String> {
+    let source: Value = serde_json::from_str(raw)?;
+    let mut charts = serde_json::Map::new();
+    if let Some(visuals) = source["visuals"].as_object() {
+        for (key, visual) in visuals {
+            if let Some(spec) = visual.get("chart") {
+                let chart = crate::chart::render(spec)?;
+                charts.insert(key.clone(), Value::String(chart.svg));
+            }
+        }
+    }
+    Ok(json!({"raw": raw, "charts": charts}).to_string())
+}
+
 impl Delivery {
     pub fn line(&mut self, status: Status, check: &str, detail: impl Into<String>) {
         self.checks.push(Check {
@@ -76,6 +90,37 @@ impl Delivery {
             );
         }
         self.gaps = gaps(html);
+    }
+
+    pub fn facts(
+        &mut self,
+        ctx: &crate::Context,
+        source: &std::io::Result<String>,
+        html: &std::path::Path,
+        mode: &str,
+    ) {
+        let raw = match source {
+            Ok(raw) => raw,
+            Err(error) => {
+                self.line(
+                    Status::Error,
+                    "source facts",
+                    format!("facts.json 미검증: {error}"),
+                );
+                return;
+            }
+        };
+        let result = facts_input(raw).and_then(|input| {
+            ctx.adapter("facts", &[html, std::path::Path::new(mode)], Some(&input))
+        });
+        match result {
+            Ok(raw) => self.line(Status::Ok, "source facts", raw.trim()),
+            Err(error) => self.line(
+                Status::Error,
+                "source facts",
+                failure_summary(&error.to_string()),
+            ),
+        }
     }
 
     pub fn finish(self) -> Value {

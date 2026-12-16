@@ -1,8 +1,8 @@
-//! 고정 52종 견본 전체를 장문(HTML·PDF·DOCX)과 슬라이드(HTML·PDF·PPTX)로 렌더하고 검사한다.
+//! 고정 54종 견본 전체를 장문(HTML·PDF·DOCX)과 슬라이드(HTML·PDF·PPTX)로 렌더하고 검사한다.
 //!
 //! 실제 패키지 runtime으로 수 분이 걸리므로 `#[ignore]`로 두고 배포 전에
 //! `cargo test --test gallery -- --ignored`로 실행한다. 산출물은
-//! `target/gallery-e2e/report/`와 `target/gallery-e2e/slides/`에만 쓴다.
+//! `target/gallery-e2e/<run>/report/`와 `target/gallery-e2e/<run>/slides/`에만 쓴다.
 //! 기계 검사는 접촉시트의 육안 검수를 대체하지 않는다.
 mod support;
 use serde_json::{Value, json};
@@ -338,7 +338,8 @@ fn render_slides(root: &Path, fixtures: &Path, kinds: &[String], dir: &Path) -> 
         .skip(1)
         .filter_map(|rest| rest.split('"').next())
         .collect();
-    assert_eq!(types.len(), kinds.len(), "슬라이드 HTML의 시각화 종류");
+    let expected: BTreeSet<&str> = kinds.iter().map(String::as_str).collect();
+    assert_eq!(types, expected, "슬라이드 HTML의 시각화 종류");
     let mut small = Vec::new();
     for (kind, width) in slide_widths(&html)? {
         let (size, view_width) =
@@ -372,7 +373,7 @@ fn render_slides(root: &Path, fixtures: &Path, kinds: &[String], dir: &Path) -> 
 }
 
 #[test]
-#[ignore = "실제 runtime으로 52종 두 모드를 렌더한다. 배포 전 --ignored로 실행"]
+#[ignore = "실제 runtime으로 54종 두 모드를 렌더한다. 배포 전 --ignored로 실행"]
 fn gallery_renders_every_visual_in_both_modes() -> Result<()> {
     let root = support::root();
     let fixtures = root.join("rust/kami-ko/tests/fixtures/visuals/gallery");
@@ -380,6 +381,8 @@ fn gallery_renders_every_visual_in_both_modes() -> Result<()> {
     let catalog: Value = serde_json::from_str(&fs::read_to_string(
         root.join("references/visuals/catalog.json"),
     )?)?;
+    assert_eq!(kinds.len(), 54);
+    assert_eq!(catalog.as_array().map(Vec::len), Some(54));
     let catalog: BTreeSet<&str> = catalog
         .as_array()
         .ok_or("catalog 배열 필요")?
@@ -398,11 +401,14 @@ fn gallery_renders_every_visual_in_both_modes() -> Result<()> {
         );
     }
 
-    let out: PathBuf = root.join("target/gallery-e2e");
-    // 이 시험이 만든 출력 폴더만 비운다. 산출물이 있으면 report·slides가 거절한다.
-    if out.exists() {
-        fs::remove_dir_all(&out)?;
-    }
+    let runs = root.join("target/gallery-e2e");
+    fs::create_dir_all(&runs)?;
+    let run = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_nanos();
+    let out: PathBuf = runs.join(run.to_string());
+    fs::create_dir(&out)?;
+    eprintln!("gallery output: {}", out.display());
     render_report(&root, &fixtures, &kinds, &out.join("report"))?;
     render_slides(&root, &fixtures, &kinds, &out.join("slides"))?;
     Ok(())

@@ -469,6 +469,19 @@ mod tests {
     const HEAD: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">"#;
 
     #[test]
+    fn sibling_figures_have_independent_node_scopes() {
+        let card = r#"<rect data-node="a" x="20" y="20" width="100" height="60"/>"#;
+        let other = r#"<rect data-node="b" x="110" y="30" width="60" height="30"/>"#;
+        let page =
+            |extra: &str| format!("<body>\n{HEAD}{card}</svg>\n{HEAD}{card}{extra}</svg>\n</body>");
+        assert!(scan(&page("")).unwrap().is_empty());
+        let issues = scan(&page(other)).unwrap();
+        assert_eq!(issues.len(), 1);
+        assert_eq!(issues[0].line, 3);
+        assert!(issues[0].message.contains("노드 'a'와 'b'가 겹칩니다"));
+    }
+
+    #[test]
     fn attached_edges_between_separate_nodes_pass() {
         let svg = format!(
             "{HEAD}<rect data-node=\"a\" x=\"10\" y=\"50\" width=\"100\" height=\"60\"/>\
@@ -490,13 +503,11 @@ mod tests {
              <line data-from=\"a\" data-to=\"b\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"/></svg>"
         );
         let found = messages(&svg);
-        assert!(
-            found
-                .iter()
-                .any(|m| m
-                    .contains("'b'와 'c'가 겹칩니다 {rect:?} / {other_rect:?}. 간격을 늘리세요")),
-            "{found:?}"
+        let overlap = concat!(
+            "노드 'b'와 'c'가 겹칩니다 [250.0, 50.0, 350.0, 110.0] / ",
+            "[300.0, 90.0, 350.0, 140.0]. 간격을 늘리세요"
         );
+        assert!(found.iter().any(|m| m == overlap), "{found:?}");
         assert!(
             found.iter().any(|m| m.contains("노드 'a'의 바깥쪽")),
             "{found:?}"

@@ -378,6 +378,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
         return Err("최종 산출물이 이미 있습니다. 새 출력 폴더를 사용하세요.".into());
     }
     let source_dir = source.parent().ok_or("입력 디렉터리 없음")?;
+    let facts = fs::read_to_string(source_dir.join("facts.json"));
     let markdown = fs::read_to_string(&source)?;
     fs::write(output.join("source.md"), &markdown)?;
     let mut ast: Value = serde_json::from_str(&ctx.pandoc(
@@ -505,6 +506,11 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
             .arg(&html_path),
         None,
     )?;
+    let office_source = if assets.tables > 0 {
+        ctx.adapter("report-tables", &[&html_path], None)?
+    } else {
+        fs::read_to_string(&html_path)?
+    };
     let html = fs::read_to_string(&html_path)?;
     // WeasyPrint는 keep-all을 무시하므로 PDF 전용 사본에만 한글 어절 결합 문자를 넣는다.
     let pdf_source = output.join("assets/report.pdf-source.html");
@@ -514,7 +520,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
         &[&pdf_source, &output.join("report.pdf")],
         None,
     )?)?;
-    let docx_html = office_html(ctx, &html, &output, &assets.docx_replacements)?;
+    let docx_html = office_html(ctx, &office_source, &output, &assets.docx_replacements)?;
     // HTML의 목차 UI는 Word 본문에서 중복시키지 않는다. 실제 제목·본문은 같은 HTML이다.
     let docx_html = if let (Some(a), Some(b)) = (docx_html.find("<nav "), docx_html.find("</nav>"))
     {
@@ -559,6 +565,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
             charts: assets.charts,
             math: assets.math,
             toc_rows: &toc_rows,
+            facts,
             content: source_dir.join("content.json"),
         },
     );
@@ -578,6 +585,7 @@ struct DeliverInputs<'a> {
     charts: usize,
     math: usize,
     toc_rows: &'a [(String, String)],
+    facts: std::io::Result<String>,
     content: PathBuf,
 }
 
@@ -670,6 +678,7 @@ fn deliver(ctx: &Context, inputs: &DeliverInputs<'_>) -> Value {
             "입력 옆에 content.json 없음",
         );
     }
+    delivery.facts(ctx, &inputs.facts, inputs.html_path, "report");
     delivery.finish()
 }
 

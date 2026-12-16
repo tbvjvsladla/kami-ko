@@ -15,9 +15,9 @@ print_os_hint() {
     os_ver="$(awk -F= '$1=="VERSION_ID"{gsub(/"/,"",$2); print $2; exit}' /etc/os-release)"
   fi
   if [ "$os_id" = "ubuntu" ] && [ "${os_ver%%.*}" = "22" ]; then
-    echo "Ubuntu 22.04 hint: install build-essential unzip fontconfig librsvg2-bin libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libharfbuzz0b libasound2 libatk-bridge2.0-0 libnss3 libgbm1 and Node.js >=20." >&2
+    echo "Ubuntu 22.04 hint: install build-essential unzip fontconfig librsvg2-bin libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libharfbuzz0b libasound2 libatk-bridge2.0-0 libnss3 libgbm1 and Node.js 20 or 22+." >&2
   else
-    echo "Ubuntu 24.04+/Debian hint: install build-essential unzip fontconfig librsvg2-bin libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libharfbuzz-subset0 libasound2t64 libatk-bridge2.0-0 libnss3 libgbm1 and Node.js >=20." >&2
+    echo "Ubuntu 24.04+/Debian hint: install build-essential unzip fontconfig librsvg2-bin libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libharfbuzz-subset0 libasound2t64 libatk-bridge2.0-0 libnss3 libgbm1 and Node.js 20 or 22+." >&2
   fi
   echo "Read references/installation.md for OS-specific commands." >&2
 }
@@ -65,7 +65,7 @@ elif resolved_npm="$(type -P npm 2>/dev/null)" && [ -f "$resolved_npm" ] && [ -x
 fi
 
 missing=()
-for tool in cargo uv unzip rsvg-convert fc-match; do
+for tool in cargo rustc cc uv unzip rsvg-convert fc-match; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     missing+=("$tool")
   fi
@@ -97,6 +97,13 @@ if ! [[ "$NODE_MAJOR" =~ ^[0-9]+$ ]] || [ "$NODE_MAJOR" -lt 20 ] || [ "$NODE_MAJ
   exit 1
 fi
 
+rust_version="$(rustc --version)"
+if ! [[ "$rust_version" =~ ^rustc\ ([0-9]+)\.([0-9]+)\. ]] ||
+   (( BASH_REMATCH[1] < 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] < 85) )); then
+  echo "Unsupported rustc: $rust_version. Install Rust 1.85+ and check PATH." >&2
+  exit 1
+fi
+
 export CARGO_TARGET_DIR="$KAMI_PACKAGE/target"
 export UV_CACHE_DIR="$KAMI_PACKAGE/runtime/uv-cache"
 export UV_PYTHON_INSTALL_DIR="$KAMI_PACKAGE/runtime/python"
@@ -104,8 +111,13 @@ export UV_PYTHON_PREFERENCE=managed
 export PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
 export PUPPETEER_CACHE_DIR="$KAMI_PACKAGE/runtime/browser-cache"
 
+export UV_PROJECT_ENVIRONMENT="$KAMI_PACKAGE/runtime/.venv"
 uv sync --project runtime
-PUPPETEER_SKIP_DOWNLOAD=true "$NPM_BIN" install --prefix runtime --cache runtime/npm-cache
+unset PUPPETEER_SKIP_DOWNLOAD
+PUPPETEER_SKIP_DOWNLOAD=true "$NPM_BIN" install --prefix runtime --cache runtime/npm-cache || {
+  echo "npm install failed. Check network and runtime/npm-cache, then rerun scripts/setup.sh." >&2
+  exit 1
+}
 if ! "$NODE_BIN" runtime/node_modules/puppeteer/install.mjs; then
   echo "Puppeteer browser install failed. Inspect runtime/browser-cache, move any incomplete cache aside, confirm unzip and network access, then rerun scripts/setup.sh. See references/installation.md." >&2
   exit 1
@@ -115,5 +127,9 @@ if ! "$NODE_BIN" --input-type=module -e "import {existsSync} from 'node:fs'; imp
   exit 1
 fi
 cargo build --release --manifest-path Cargo.toml
-target/release/kami-ko doctor
+target/release/kami-ko --root "$KAMI_PACKAGE" doctor || {
+  echo "doctor failed. Check native libraries, fonts and Puppeteer runtime/browser-cache, then rerun scripts/setup.sh." >&2
+  print_os_hint
+  exit 1
+}
 echo "Setup complete. Executable: $KAMI_PACKAGE/target/release/kami-ko" >&2

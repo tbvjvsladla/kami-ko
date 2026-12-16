@@ -6,11 +6,18 @@
 
 `SKILL.md`만 복사하면 실행기·라이브러리 계약·폰트가 빠진다. 받은 **전체 폴더를 최종 위치에 먼저 복사**한 뒤 그곳에서 설치한다. 같은 이름의 기존 폴더가 있으면 덮어쓰지 말고 중단한다. 설치 후 이동하면 Python 가상환경과 빌드 결과는 재생성이 필요할 수 있다.
 
-| 에이전트 | 개인 설치 위치 | 확인·호출 |
+### 호스트별 발견과 호출
+
+사용자가 명시한 호스트를 우선한다. 지정이 없으면 현재 세션과 실제 스킬 경로를 확인한다. 자동 탐지로 후보를 하나로 좁힐 수 없으면 사용자에게 호스트와 설치 위치를 묻는다. 공유 폴더 이름만으로 실행 중인 제품을 결정하지 않는다.
+
+| 에이전트 | 설치 위치 | 새 세션에서 확인·호출 |
 |---|---|---|
 | Codex | 사용자 홈의 `.agents/skills/kami-ko` | 새 세션에서 스킬 목록 확인, `$kami-ko`로 요청 |
 | Claude Code | 사용자 홈의 `.claude/skills/kami-ko` | 새 세션에서 `/kami-ko` 또는 자연어 요청 |
 | Hermes | 사용할 실제 프로필 홈의 `skills/kami-ko` | 같은 프로필의 `hermes skills list`, 세션에서 `/kami-ko` 또는 자연어 요청 |
+| Antigravity CLI (agy) | 프로젝트의 `.agents/skills/kami-ko` (Codex와 공유 가능) | 프로젝트에서 `/skills` 확인 후 “kami-ko로 이 자료를 보고서로 만들어 줘”라고 요청 |
+
+각 호스트의 새 세션에서 실제 호출로 읽은 `SKILL.md`의 상위 폴더와 실행기 위치를 대조한다. 해당 폴더의 실행기로 `--root PACKAGE doctor`를 실행한다. PACKAGE는 그 폴더의 절대 경로로 바꾼다. 목록 노출, 실제 호출, 렌더 성공을 각각 기록한다.
 
 Codex는 프로젝트 `.agents/skills`, Claude Code는 프로젝트 `.claude/skills`에도 둘 수 있다. 두 위치에 같은 이름을 중복 배치하지 않는다. Hermes 기본 홈은 `~/.hermes`이지만 named profile·`HERMES_HOME` 설정을 쓰면 실제 홈을 확인한다. Windows 네이티브와 WSL은 별도 설치 환경이다. Windows의 venv·Node를 WSL에서 재사용하지 않는다.
 
@@ -123,3 +130,45 @@ Git 배포에는 `.gitattributes`를 함께 포함한다. 텍스트는 LF로 체
 - **폴더 이동 뒤 venv 오류**: 기존 의존성 폴더를 다른 프로젝트에서 빌려오지 말고 `runtime/.venv`를 따로 보존한 뒤 setup으로 재생성한다.
 
 setup 성공 후 `doctor`, 예제 렌더, `inspect`, `browser-check`를 순서대로 확인한다.
+
+## 설치 채널 확인과 갱신
+
+1. 개발용 Git 저장소, 받은 배포 폴더, 호스트가 실제로 읽은 설치 폴더를 구분한다. 개발 저장소에서는 `git status --porcelain`과 `git diff HEAD`로 수정·신규 파일을 확인한다. 배포본에는 소스와 runtime의 package.json·pyproject.toml만 포함하고 .git, target, 설치된 의존성·캐시는 옮기지 않는다. 호스트가 개발 저장소나 공유 링크를 가리키거나 설치 소유자가 불명확하면 교체를 중단한다.
+2. Codex와 agy는 실제 선택된 .agents 경로와 공유 사용자를, Claude Code는 .claude 경로를, Hermes는 현재 프로젝트 또는 활성 프로필의 발견 경로를 확인한다. 예를 들어 Codex의 `/home/me/.agents/skills/kami-ko`, Claude Code의 `/home/me/.claude/skills/kami-ko`, agy의 `/work/demo/.agents/skills/kami-ko`, Hermes의 `C:\work\demo\.hermes\skills\kami-ko`가 각각 최종 위치일 수 있다.
+3. 진단 전에 소유자와 설치 경로의 각 구성 요소를 확인한다. 링크를 따라가지 않고 하위 항목도 조사한다. runtime 자체와 runtime/cache/fonts.conf를 포함해 예상 밖 심볼릭 링크·정션·하드 링크가 있으면 중단한다. 이전 배포 원본과 설치 파일을 비교한다. Git 관리본은 원래 ref와 상태를 확인하고 일반 폴더는 원본과 파일 목록 및 내용을 직접 비교한다(Linux의 `diff -r --no-dereference`, Windows의 `Get-ChildItem -Force -Recurse`와 파일별 `fc.exe /b`). target과 runtime 아래에서 설치 기록으로 확인한 생성물만 구분하고 두 매니페스트와 사용자 추가 파일을 빠짐없이 확인한다. 원본 부재, 사용자 수정·추가·누락, 소유권 불일치 또는 캐시·링크의 출처가 불명확하면 보존하고 중단한다. 새 후보도 별도 폴더에서 이전 배포본과 비교한다.
+
+   비교를 통과한 뒤에만 해당 폴더에서 VERSION과 doctor 출력을 보관한다. doctor는 폰트 캐시와 설정을 쓸 수 있다. `skill`과 `project`가 모두 이 절대 경로여야 한다. 다른 곳을 가리키면 KAMI_KO_ROOT와 실행기 위치부터 확인한다.
+4. 해당 설치를 쓰는 프로세스를 종료한다. 같은 볼륨의 스킬 검색 범위 밖에 빈 보관 폴더를 만들고 기존 설치 전체를 그 안의 사용하지 않은 이름으로 이동한다. Linux는 `mv -T -n -- "$KAMI_DEST" "$SAVE/previous"` 후 원래 위치가 비었는지 확인한다. PowerShell은 `[IO.Directory]::Move($KamiDest, "$Save\previous")`를 쓴다. 위 신규 복사 절차로 최종 위치에 후보를 놓고 해당 OS의 setup, 새 셸의 doctor, 예제 렌더와 새 호스트 세션 호출을 확인한다. VERSION과 실제 경로를 다시 대조한다. 재설치도 같은 절차를 따른다.
+5. 실패하면 이번 후보만 같은 방법으로 보관 폴더의 새 이름 failed로 이동한다. 원래 위치가 비었을 때만 Linux에서 `mv -T -n -- "$SAVE/previous" "$KAMI_DEST"` 또는 PowerShell에서 `[IO.Directory]::Move("$Save\previous", $KamiDest)`로 복구한다. 이전 VERSION과 doctor를 다시 확인한다. 실패 로그와 이전 배포 원본을 보존한다.
+
+## 기동과 복구 예시
+
+Ubuntu 두 버전에서 위 apt 목록을 각각 적용하고 Rust 1.85 이상과 uv, Node 20 또는 22 이상을 PATH에 둔다. 설치기에서 cc와 rustc도 검사한다. Chromium 공유 라이브러리 오류가 나면 실제 doctor의 node.browser 경로를 BROWSER에 넣고 `ldd "$BROWSER" | grep 'not found'`로 확인한다. 최소 환경에서는 관리자가 `sudo apt-get install -y libx11-6 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libxkbcommon0 libdrm2 libcups2`를 검토한다(24.04는 libcups2t64). 이 패키지는 Puppeteer로 브라우저를 받는다. Playwright 전역 설치는 필요 없다.
+
+doctor에서 python.prefix는 설치 폴더 아래 runtime/.venv, python.native_pdf_pages는 1 이상, python.mathjax.status는 available, node.mermaid_rendered는 true, node.browser는 runtime/browser-cache 아래여야 한다. native.fontconfig에서 Pretendard를 확인한다. 브라우저 기동은 browser-check로 확인한다.
+
+```bash
+rustc --version && cargo --version && uv --version && node --version && npm --version
+FONTCONFIG_FILE="$PWD/runtime/cache/fonts.conf" fc-match Pretendard
+OUT="$(mktemp -d)/report"
+./target/release/kami-ko report examples/report.md "$OUT" &&
+  ./target/release/kami-ko inspect "$OUT" &&
+  ./target/release/kami-ko browser-check "$OUT"
+```
+
+캐시 또는 가상환경이 손상된 경우에만 사용을 중지하고 해당 줄을 골라 실행한다. 보관 이름이 이미 있으면 새 이름을 정한다. npm 오류는 네트워크와 runtime/npm-cache를 먼저 확인한다.
+
+```bash
+mv -T -n runtime/browser-cache runtime/browser-cache.previous
+mv -T -n runtime/.venv runtime/.venv.previous
+bash scripts/setup.sh && ./target/release/kami-ko doctor
+```
+
+```powershell
+Rename-Item -LiteralPath runtime\browser-cache -NewName browser-cache.previous -ErrorAction Stop
+Rename-Item -LiteralPath runtime\.venv -NewName .venv.previous -ErrorAction Stop
+$env:KAMI_NATIVE_BIN = "C:\msys64\ucrt64\bin"
+$env:WEASYPRINT_DLL_DIRECTORIES = $env:KAMI_NATIVE_BIN
+& .\scripts\setup.ps1 -NativeBin $env:KAMI_NATIVE_BIN
+& .\target\release\kami-ko.exe doctor
+```

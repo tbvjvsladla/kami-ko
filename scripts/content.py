@@ -366,12 +366,81 @@ def _normalize(text: str, *, cjk: bool) -> str:
     return " ".join(text.split())
 
 
-def _contains_atomic(haystack: str, needle: str) -> bool:
+def _join_point_units(text: str) -> str:
+    # 줄 단위 검색 전에 분리된 단위를 붙여 %만 남은 줄이 일치하지 않게 한다.
+    # 붙여 쓴 %p와 달리 분리된 P는 P&L, P‑value 등의 첫 글자일 수 있다.
+    # 마침표는 문장 끝과 P.M. 같은 약어를 구별한다.
+    # 공백은 문장 경계다. 단, 분리된 P가 통계 비교식을 시작하면
+    # 우변에도 퍼센트포인트 단위가 있는 경우에만 앞의 %와 결합한다.
+    # 유니코드 유사·등호·부등호와 공백으로 나뉜 복합 기호를 함께 읽는다.
+    operator = (
+        r"(?:[!！]\s*[=＝]|[=＝<>＜＞~～〜∼-≚≜-≹⩽⩾﹤﹥﹦]"
+        r"(?:\s*[=＝<>＜＞~～≈])?)"
+    )
+    number = r"(?:[+＋−－-]\s*)?(?:\d+(?:[.．,，]\d+)*|[.．]\d+)(?:[eE][+−-]?\d+)?"
+    # 통계 조건절 뒤의 수량은 비교식의 우변에 포함하지 않는다.
+    label = r"(?:[^\W\d]\w*\s+)*"
+    quantity = re.compile(rf"{label}{number}\s*(?P<percent>%)")
+    subtraction = re.compile(rf"\s*[-−－–]\s*{label}{number}\s*%")
+    comparison = re.compile(rf"\s*{operator}[\ufe0e\ufe0f]?\s*")
+    scalar = re.compile(number)
+    # 정의가 따라오는 첨자 변수와 일반 지표명(예: α_rate)을 구별한다.
+    symbol = r"(?:[αβ][0-9₀-₉]*|threshold)"
+    indexed = rf"{symbol}_[a-zA-Z0-9_]+"
+    condition = re.compile(rf"(?:{symbol}|{indexed})(?:인\s+경우|일\s+때|이면)\b")
+    defined = rf"(?P<name>{indexed})\s*[(（]\s*(?P=name)\s*[=＝]"
+    # 서술이 이어지면 한글 어절 전체를 읽는다. 단독 복합명사는 지표명으로 남긴다.
+    korean_suffix = (
+        r"(?:[가-힣]+(?=\s+[가-힣])|[은는이가을를와과도만의]|(?:으로|로|에서|에|보다|까지|부터|처럼)[는도만]?"
+        r"|인|일|일수록|입니다|이(?:다|면|고|며|므로|지만|거나)|이?라(?:고|면|는)?)"
+    )
+    statistic = re.compile(rf"{defined}|{indexed}{korean_suffix}\b|{symbol}(?:{korean_suffix})?\b")
+    trend = r"[←-⇿⟰-⟿⤀-⥿⬀-⬑➔-➾⭅⭆⭠-⭯▲△▴▵▼▽▾▿🔺🔻🔼🔽]"
+    transition = (
+        r"[~～〜∼∽≈≃≅≒∓±+＋﹢−﹣－‐‑‒–—―﹘⸺⸻﹏﹋﹌〰⁓∿=＝<>＜＞≤≥≦≧≠×÷/／-]"
+        rf"[\ufe0e\ufe0f]?[>＞]?\s*{number}"
+    )
+    boundary = re.compile(
+        r"(?=$|\s|[가-힣一-鿿ぁ-ヿ]|[,;:!?，；：！？。、…()\[\]{}（）「」『』“”\"]"
+        r"|['’](?=$|\s|[.,;:!?])"
+        rf"|(?:{trend}(?![\ufe0e\ufe0f]?[A-Za-z_])|{transition})"
+        r"|[.．](?=$|\s|[)\]}）”’\"])(?!\s*[A-Za-z][.．]))"
+    )
+    candidate = re.compile(
+        r"%(?:[\s\u2060\xad]*포\s*인\s*트"
+        r"|[pP](?![A-Za-z0-9_]|[-/.][A-Za-z])"
+        r"|(?P<separated>[\s\u2060\xad]+[pP]))"
+    )
+    # 연속 비교도 오른쪽부터 한 번씩 판정해 우변의 실제 단위 판정을 재사용한다.
+    parts = []
+    end = len(text)  # 오른쪽에서 가장 가까운 확정 단위의 % 위치
+    for unit in reversed(list(candidate.finditer(text))):
+        if unit["separated"]:
+            op = comparison.match(text, unit.end())
+            if op and condition.match(text, op.end()):
+                continue
+            amount = quantity.match(text, op.end()) if op else None
+            if amount:
+                if amount.start("percent") != end and not subtraction.match(text, amount.end()):
+                    continue
+            elif op and (scalar.match(text, op.end()) or statistic.match(text, op.end())):
+                continue
+            elif not boundary.match(text, unit.end()):
+                continue
+        parts.extend((text[unit.end():end], "%p"))
+        end = unit.start()
+    parts.append(text[:end])
+    return "".join(reversed(parts))
+
+
+def _contains_atomic(haystack: str, needle: str, *, required_fact: bool = False) -> bool:
     """더 큰 토큰의 일부를 잘못된 일치로 인정하지 않고 원자 값을 찾는다."""
     if not needle:
         return True
     left = r"(?<![A-Za-z0-9_])" if re.match(r"[A-Za-z0-9_]", needle[0]) else ""
     right = r"(?![A-Za-z0-9_])" if re.match(r"[A-Za-z0-9_]", needle[-1]) else ""
+    if required_fact and needle.endswith("%"):
+        right = r"(?![pP])"
     return re.search(left + re.escape(needle) + right, haystack) is not None
 
 
@@ -450,10 +519,27 @@ def coverage_issues(
     force_assets: bool = False,
 ) -> tuple[list[str], int, int]:
     """내용 계약과 HTML 표시 텍스트의 누락·검사·생략 수를 반환한다. 긴 산문은 재서술 가능하므로 원자 사실과 자산을 중심으로 확인한다."""
+    required_fact = root_path == "brief.required_facts"
+    if required_fact:
+        html_text = _join_point_units(html_text)
     plain = _normalize(html_text, cjk=False)
-    plain_cjk = _normalize(html_text, cjk=True)
+
+    def normalize(text: str, *, cjk: bool) -> str:
+        if not cjk or not required_fact or "%" not in text:
+            return _normalize(text, cjk=cjk)
+        # 단위 결합 후 남은 경계는 공백 제거 검색에서도 유지한다 (예: % p-value, %p growth).
+        return re.sub(
+            r"((?<=%)\s+(?=[pP])|(?<=%p)\s+(?=[A-Za-z0-9_]))|\s+",
+            lambda m: " " if m.group(1) else "",
+            text,
+        )
+
+    plain_cjk = normalize(html_text, cjk=True)
     issues: list[str] = []
     checked = skipped = 0
+
+    def contains(text, value):
+        return _contains_atomic(text, value, required_fact=required_fact)
 
     for index, (path, value) in enumerate(_leaf_values(content, root_path)):
         if index >= MAX_COVERAGE_VALUES:
@@ -487,24 +573,26 @@ def coverage_issues(
                     if not _asset_present(needle, html_attributes):
                         issues.append(f"{path}: asset not found in document attributes: {needle!r}")
                 continue
-            if len(needle) > COVERAGE_MAX_LEN:
+            if len(needle) > COVERAGE_MAX_LEN and not re.search(r"\d", needle) and root_path != "brief.required_facts":
                 skipped += 1
                 continue
         checked += 1
+        if required_fact:
+            needle = _join_point_units(needle)
         cjk = bool(_CJK.search(needle))
-        normalized = _normalize(needle, cjk=cjk)
+        normalized = normalize(needle, cjk=cjk)
         # 블록 경계를 보존한 비교로 영문 eyebrow와 한영 제목의 오결합을 피한다.
-        present = _contains_atomic(plain, _normalize(needle, cjk=False))
+        present = contains(plain, _normalize(needle, cjk=False))
         if not present:
-            present = any(_contains_atomic(_normalize(line, cjk=cjk), normalized) for line in html_text.splitlines())
+            present = any(contains(normalize(line, cjk=cjk), normalized) for line in html_text.splitlines())
         if not present:
-            present = _contains_atomic(plain_cjk if cjk else plain, normalized)
+            present = contains(plain_cjk if cjk else plain, normalized)
         # Whitespace-stripped fallback: markup can split a compact value across
         # sibling nodes ("<span>62</span><span>%</span>" extracts as "62\n%"),
         # which whitespace collapse alone cannot rejoin. Do not apply this to
         # space-separated Latin values: `12 34` is not the same fact as `1234`.
         if not present and (cjk or not re.search(r"\s", needle)):
-            present = _contains_atomic(plain_cjk, _normalize(needle, cjk=True))
+            present = contains(plain_cjk, normalize(needle, cjk=True))
         if not present:
             issues.append(f"{path}: value not found in document text: {needle!r}")
 

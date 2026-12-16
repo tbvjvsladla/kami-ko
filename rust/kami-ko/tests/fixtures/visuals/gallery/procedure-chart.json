@@ -1,0 +1,20 @@
+{
+  "kind": "procedure-chart",
+  "svg": "procedure-chart.svg",
+  "caption": "신청서 인계와 보관",
+  "reason": "접수팀에서 심사팀으로 신청서 A를 보내 검사 후 보관한다.",
+  "labels": [
+    "접수팀",
+    "심사팀",
+    "검사",
+    "보관"
+  ],
+  "facts": [
+    {
+      "source": "합성 예시",
+      "statement": "접수팀에서 심사팀으로 신청서 A를 보내 검사 후 보관한다.",
+      "represented_at": "그림"
+    }
+  ],
+  "landscape": true
+}

@@ -1,4 +1,4 @@
-//! 고정 52종의 의미별 기하 계약과 실패 변형을 검사한다. 실물 검수를 대체하지 않는다.
+//! 고정 54종의 의미별 기하 계약과 실패 변형을 검사한다. 실물 검수를 대체하지 않는다.
 use roxmltree::Document;
 use serde::Deserialize;
 use serde_json::Value;
@@ -162,11 +162,12 @@ cases! {
     deployment=>"deployment",dependency=>"dependency",uml_class=>"uml-class",story_map=>"story-map",db_schema=>"db-schema",
     heatmap=>"heatmap",unit_grid=>"unit-grid",steps=>"steps",git_graph=>"git-graph",schedule_network=>"schedule-network",
     event_modeling=>"event-modeling",requirement_traceability=>"requirement-traceability",service_blueprint=>"service-blueprint",
-    architecture_delta=>"architecture-delta",sbgn=>"sbgn",exploded=>"exploded",axonometric_plan=>"axonometric-plan"
+    architecture_delta=>"architecture-delta",sbgn=>"sbgn",exploded=>"exploded",axonometric_plan=>"axonometric-plan",
+    packet_structure=>"packet-structure",procedure_chart=>"procedure-chart"
 }
 
-/// diagram-design 2.6.181에서 들여온 12종. 유형 계약(`visual` 명령)이 의미 선언과 좌표를 대조한다.
-const CONTRACT_TYPES: [&str; 12] = [
+/// diagram-design에서 들여온 14종. 유형 계약(`visual` 명령)이 의미 선언과 좌표를 대조한다.
+const CONTRACT_TYPES: [&str; 14] = [
     "heatmap",
     "unit-grid",
     "steps",
@@ -179,6 +180,8 @@ const CONTRACT_TYPES: [&str; 12] = [
     "sbgn",
     "exploded",
     "axonometric-plan",
+    "packet-structure",
+    "procedure-chart",
 ];
 
 fn visual_cli(

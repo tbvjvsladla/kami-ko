@@ -53,6 +53,24 @@ pub fn check(kind: &str, svg: &str) -> Result<(), String> {
     };
     let document =
         Document::parse(svg).map_err(|e| format!("{kind} 유형 계약: SVG 해석 실패: {e}"))?;
+    // 문서 밖 스타일이나 ID로 지정한 애니메이션도 라벨을 바꿀 수 있다.
+    if matches!(kind, "packet-structure" | "procedure-chart")
+        && document.descendants().any(|n| {
+            n.pi().is_some_and(|pi| pi.target == "xml-stylesheet")
+                || matches!(
+                    n.tag_name().name(),
+                    "style"
+                        | "animate"
+                        | "animateMotion"
+                        | "animateTransform"
+                        | "animateColor"
+                        | "set"
+                        | "discard"
+                )
+        })
+    {
+        return Err(format!("{kind}: 필수 표시 요소는 정적 SVG로 작성하세요"));
+    }
     let mut findings = Findings::default();
     if let Err(reason) = rule(&document, &mut findings) {
         findings.push(reason);
@@ -162,6 +180,106 @@ pub(super) fn text(node: Node<'_, '_>) -> String {
         .collect::<String>()
         .trim()
         .to_owned()
+}
+
+fn require_visible(node: Node<'_, '_>) -> Result<(), String> {
+    for el in node.ancestors().filter(Node::is_element) {
+        if matches!(
+            el.tag_name().name(),
+            "defs"
+                | "symbol"
+                | "marker"
+                | "clipPath"
+                | "mask"
+                | "pattern"
+                | "title"
+                | "desc"
+                | "metadata"
+        ) || el.attribute("display").map(str::trim) == Some("none")
+            || matches!(
+                el.attribute("visibility").map(str::trim),
+                Some("hidden" | "collapse")
+            )
+            || (el.has_attribute("opacity") && number(el, "opacity")? <= 0.)
+        {
+            return Err(format!("{}: 필수 표시 요소 숨김", describe(el)));
+        }
+    }
+    Ok(())
+}
+
+// 검사한 text 기준점에서 그대로 이어 쓰는 tspan만 허용한다.
+// 위치·가시성에 영향을 줄 수 있는 미지원 속성은 추측하지 않는다.
+fn label_attributes(el: Node<'_, '_>) -> Result<(), String> {
+    for a in el.attributes() {
+        let value = a.value().trim();
+        let supported = match a.name() {
+            name if name.starts_with("data-") || name.starts_with("aria-") => true,
+            "id" | "role" | "class" | "lang" | "space" | "font-weight" | "font-style"
+            | "text-anchor" | "fill" | "stroke" | "stroke-width" | "stroke-opacity" => true,
+            "width" | "height" | "viewBox" | "preserveAspectRatio" | "version" => {
+                el == el.document().root_element()
+            }
+            "x" | "y" => el.has_tag_name("text"),
+            "visibility" => value.eq_ignore_ascii_case("visible"),
+            "display" => matches!(value, "inline" | "block"),
+            "opacity" | "fill-opacity" => value.parse::<f64>().is_ok_and(|v| v > 0. && v <= 1.),
+            "font-size" | "font-family" => true,
+            _ => false,
+        };
+        if !supported {
+            return Err(format!(
+                "{}: 필수 표시 요소 검증 불가 {}={value}",
+                describe(el),
+                a.name()
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn required_text(node: Node<'_, '_>) -> Result<String, String> {
+    const SVG: &str = "http://www.w3.org/2000/svg";
+    if !node.has_tag_name((SVG, "text")) {
+        return Err(format!("{}: SVG text 필요", describe(node)));
+    }
+    require_visible(node)?;
+    for parent in node.ancestors().skip(1).filter(Node::is_element) {
+        if parent != node.document().root_element() && !parent.has_tag_name((SVG, "g")) {
+            return Err(format!(
+                "{}: 필수 표시 요소 상위 구조 오류",
+                describe(parent)
+            ));
+        }
+        label_attributes(parent)?;
+    }
+    for part in node.descendants().filter(Node::is_element) {
+        if part != node && !part.has_tag_name((SVG, "tspan")) {
+            return Err(format!(
+                "{}: 필수 표시 요소에는 tspan만 허용",
+                describe(part)
+            ));
+        }
+        require_visible(part)?;
+        label_attributes(part)?;
+        if !part.children().any(|c| c.is_text()) {
+            continue;
+        }
+        let inherited = |key: &str| part.ancestors().find_map(|n| n.attribute(key));
+        let size = inherited("font-size").and_then(|v| v.trim().parse::<f64>().ok());
+        if !size.is_some_and(|v| v.is_finite() && v >= 16.)
+            || !inherited("font-family").is_some_and(|v| v.contains("Pretendard"))
+        {
+            return Err(format!(
+                "{}: 필수 표시 요소는 Pretendard 및 font-size 16 이상 필요",
+                describe(part)
+            ));
+        }
+        if fill(part)?.1 <= 0. {
+            return Err(format!("{}: 필수 표시 요소 숨김", describe(part)));
+        }
+    }
+    Ok(text(node))
 }
 
 pub(super) fn is_focal(node: Node<'_, '_>) -> bool {

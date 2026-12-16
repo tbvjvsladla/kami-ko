@@ -2,7 +2,7 @@ use super::*;
 use std::collections::HashSet;
 
 fn label(node: Node<'_, '_>, expected: &str) -> Result<(), String> {
-    if !node.has_tag_name("text") || text(node) != expected {
+    if !node.has_tag_name("text") || required_text(node)? != expected {
         return Err(format!("{}: 표시값 {expected} 필요", describe(node)));
     }
     Ok(())
@@ -43,11 +43,16 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
         prev = Some(bit);
     }
     let mut ids = HashSet::new();
-    let mut offset = 0;
+    let rows = tagged(doc, "data-packet-row");
+    let first_row = rows.first().ok_or("행 안에 필드를 선언하세요")?;
+    let mut offset = index(*first_row, "data-packet-row")?;
+    if offset % bits != 0 {
+        return Err("행 오프셋 정렬 오류".into());
+    }
     let mut bottom = view_box(doc)?.top;
-    for row in tagged(doc, "data-packet-row") {
+    for row in rows {
         let start = index(row, "data-packet-row")?;
-        if start != offset {
+        if start != offset || start.checked_add(bits).is_none() {
             return Err("행 오프셋 오류".into());
         }
         let labels = tagged_in(row, "data-packet-row-label");
@@ -70,6 +75,7 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
             let [rect, name, range] = children.as_slice() else {
                 return Err(format!("{id} 사각형·이름·범위 필요"));
             };
+            require_visible(*rect)?;
             let r = Rect::of(*rect)?;
             if !r.within(&view_box(doc)?, EPS)
                 || r.width <= 0.
@@ -97,9 +103,12 @@ pub(super) fn check(doc: &Document<'_>, out: &mut Findings) -> Result<(), String
         }
         if let Some((y, h)) = band {
             bottom = y + h;
+            if !(y..=bottom).contains(&number(*row_label, "y")?) {
+                return Err("행 시작 표시 위치 오류".into());
+            }
         }
     }
-    if offset == 0 || ids.len() != tagged(doc, "data-packet-field").len() {
+    if ids.len() != tagged(doc, "data-packet-field").len() {
         return Err("행 안에 필드를 선언하세요".into());
     }
     Ok(())

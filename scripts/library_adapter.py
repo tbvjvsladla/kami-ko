@@ -46,7 +46,15 @@ def font_xml(properties, prefix="w"):
             properties.append(node)
 
 
-if mode in ("paths", "doctor"):
+if mode == "report-tables":
+    from table_layout import report_tables
+    screen, office = report_tables(Path(sys.argv[3]).read_text(encoding="utf-8"))
+    Path(sys.argv[3]).write_text(screen, encoding="utf-8")
+    print(office, end="")
+elif mode == "slide-tables":
+    from table_layout import slide_tables
+    print(json.dumps(list(slide_tables(**json.load(sys.stdin))), ensure_ascii=False))
+elif mode in ("paths", "doctor"):
     import pypandoc
     pandoc = Path(pypandoc.__file__).parent / "files" / ("pandoc.exe" if os.name == "nt" else "pandoc")
     result = {"python": sys.executable, "prefix": sys.prefix, "pandoc": str(pandoc)}
@@ -182,13 +190,28 @@ elif mode == "toc-pages":
                     outer = min(containers, key=lambda link: link["from"].get_area())
                     candidates.append({"dest": dest, "row": normalized(page.get_textbox(outer["from"])), "number": normalized(page.get_textbox(rect)), "page": (numeral["page"] if "page" in numeral else names.get(dest, {}).get("page", -2)) + 1})
     print(json.dumps({"titles": [normalized(t) for t in titles], "candidates": candidates}, ensure_ascii=False))
+elif mode == "facts":
+    from facts import verify
+    request = json.load(sys.stdin)
+    print(verify(request["raw"], request["charts"], Path(sys.argv[3]).resolve(), sys.argv[4]))
 elif mode == "check-content":
+    from content import html_resource_attributes
     from content import validate_content_file, coverage_issues
     from html_visibility import visible_html_text
     contract = json.loads(Path(sys.argv[3]).read_text())
     kind, issues = validate_content_file(contract)
     raw = Path(sys.argv[4]).read_text()
-    coverage, checked, skipped = coverage_issues(contract["content"], visible_html_text(raw))
+    attrs = html_resource_attributes(raw)
+    visible = visible_html_text(raw)
+    coverage, checked, skipped = coverage_issues(contract["content"], visible, attrs)
+    missing, count, _ = coverage_issues((contract.get("brief") or {}).get("required_assets", []),
+                                        "", attrs, force_assets=True, root_path="brief.required_assets")
+    required, facts_checked, _ = coverage_issues((contract.get("brief") or {}).get("required_facts", []),
+                                                 visible, attrs, root_path="brief.required_facts")
+    coverage.extend(required)
+    checked += facts_checked
+    coverage.extend(missing)
+    checked += count
     print(json.dumps({"type": kind, "structure": issues, "coverage": coverage, "checked": checked, "skipped": skipped}, ensure_ascii=False))
     if issues or coverage:
         raise RuntimeError("content 구조 또는 coverage 검사 실패")
@@ -277,7 +300,7 @@ elif mode == "docx-format":
     normal = doc.styles["Normal"]
     normal.font.size = Pt(10.5)
     normal.font.color.rgb = RGBColor.from_string("141413")
-    normal.paragraph_format.line_spacing = 1.45
+    normal.paragraph_format.line_spacing = 1.55
     normal.paragraph_format.space_after = Pt(7)
     for element in doc.styles.element.xpath(".//w:rPr"):
         font_xml(element)
@@ -305,15 +328,44 @@ elif mode == "docx-format":
         if previous is not None:
             properties.remove(previous)
         properties.append(borders)
-        if table.rows:
-            repeat = OxmlElement("w:tblHeader")
-            table.rows[0]._tr.get_or_add_trPr().append(repeat)
-        for row in table.rows:
-            for cell in row.cells:
+        # Pandoc marks repeating header rows and sets tblLook from thead.
+        header_count = len(table._tbl.xpath("./w:tr[w:trPr/w:tblHeader]"))
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        from table_layout import numeric_columns, total
+        rows = [[c.text for c in row.cells] for row in table.rows]
+        right = numeric_columns(rows, header_count)
+        compact = len(rows) > 8 or len(right) >= 5
+        for ri, row in enumerate(table.rows):
+            header = ri < header_count
+            row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+            for ci, cell in enumerate(row.cells):
+                properties = cell._tc.get_or_add_tcPr()
+                margins = OxmlElement("w:tcMar")
+                vertical = (3 if header else 2.5) if compact else (6 if header else 5)
+                side = 6 if compact else 8
+                for edge, points in (("top", vertical), ("bottom", vertical),
+                                     ("left", side if ci else 0), ("right", side if ci+1 < len(right) else 0)):
+                    margin = OxmlElement("w:" + edge)
+                    margin.set(qn("w:w"), str(int(points * 20)))
+                    margin.set(qn("w:type"), "dxa")
+                    margins.append(margin)
+                if header or total(rows[ri]):
+                    lines = OxmlElement("w:tcBorders")
+                    line = OxmlElement("w:bottom" if header else "w:top")
+                    for key, value in (("val", "single"), ("sz", "5"), ("color", "E8E6DC")):
+                        line.set(qn("w:" + key), value)
+                    lines.append(line)
+                    properties.append(lines)
+                properties.append(margins)
                 for para in cell.paragraphs:
-                    para.paragraph_format.space_after = Pt(4)
+                    para.paragraph_format.space_after = Pt(0)
+                    para.paragraph_format.line_spacing = 1.4 if compact else 1.45
+                    if right[ci]:
+                        para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                     for run in para.runs:
-                        run.font.size = Pt(9.5)
+                        run.font.size = Pt(8 if compact else 9.5)
+                        if header or total(rows[ri]):
+                            run.bold = True
                         font_xml(run._r.get_or_add_rPr())
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)
@@ -360,22 +412,39 @@ elif mode == "render-slides":
             elif el["kind"] == "table":
                 rows = el["rows"]
                 table = slide.shapes.add_table(len(rows), len(rows[0]), x, y, w, h).table
+                from pptx.oxml.xmlchemy import OxmlElement
+                from table_layout import total
+                layout = page["table_layout"]
+                table.first_row = table.horz_banding = False
                 for ri, row in enumerate(rows):
+                    table.rows[ri].height = Inches(layout["heights"][ri] / 96)
                     for ci, value in enumerate(row):
                         cell = table.cell(ri, ci)
                         cell.text = str(value)
-                        # 바깥 열은 제목·본문 가장자리에 맞춘다(HTML 장면과 같음).
-                        if ci == 0:
-                            cell.margin_left = 0
-                        if ci == len(row) - 1:
-                            cell.margin_right = 0
+                        cell.margin_left = Pt(9 if ci else 0)
+                        cell.margin_right = Pt(9 if ci+1 < len(row) else 0)
+                        cell.margin_top = cell.margin_bottom = Pt(7.5)
+                        for edge in ("L", "R", "T", "B"):
+                            line = OxmlElement("a:ln" + edge)
+                            if edge == "B" or (edge == "T" and total(row)):
+                                line.set("w", str(int(Pt(.6 if not ri or edge == "T" else .25))))
+                                fill = OxmlElement("a:solidFill")
+                                color = OxmlElement("a:srgbClr")
+                                color.set("val", "E8E6DC")
+                                fill.append(color)
+                                line.append(fill)
+                            else:
+                                line.append(OxmlElement("a:noFill"))
+                            cell._tc.get_or_add_tcPr().append(line)
                         cell.fill.solid()
                         cell.fill.fore_color.rgb = RGBColor.from_string("F5F4ED")
                         for para in cell.text_frame.paragraphs:
+                            para.alignment = PP_ALIGN.RIGHT if layout["right"][ci] else PP_ALIGN.LEFT
+                            para.line_spacing = 1.3
                             for run in para.runs:
                                 run.font.name = "Pretendard"
                                 run.font.size = Pt(el["size"] * .75)
-                                run.font.bold = ri == 0
+                                run.font.bold = layout["bold"][ri][ci]
                                 run.font.color.rgb = RGBColor.from_string("141413")
                                 font_xml(run._r.get_or_add_rPr(), "a")
             else:
@@ -476,7 +545,8 @@ elif mode == "inspect":
         if file.name.endswith(".docx-source.html"):
             continue
         tree = html.fromstring(file.read_text(), parser=html.HTMLParser(huge_tree=True))
-        result.setdefault("html", []).append({"file":file.name,"tables":[[[" ".join(cell.itertext()).strip() for cell in row.xpath("./th|./td")] for row in table.xpath(".//tr")] for table in tree.xpath("//table")],"headings":[" ".join(h.itertext()) for h in tree.xpath("//h1|//h2|//h3")],"images":len(tree.xpath("//img|//*[local-name()='svg']"))})
+        from table_layout import inspect_tables
+        result.setdefault("html", []).append({"file":file.name,"tables":list(inspect_tables(tree)),"headings":[" ".join(h.itertext()) for h in tree.xpath("//h1|//h2|//h3")],"images":len(tree.xpath("//img|//*[local-name()='svg']"))})
     (review / "inspection.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
     print(json.dumps({"inspection":str(review/'inspection.json'),"pdf_pages":sum(len(p['pages']) for p in result['pdf']),"outside":sum(len(p['outside']) for pdf in result['pdf'] for p in pdf['pages'])},ensure_ascii=False))
 elif mode == "contact-images":

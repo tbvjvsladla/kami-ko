@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="title desc" font-family="Pretendard, sans-serif" font-size="22" text-anchor="middle" fill="#141413" data-proc-document="A">
+<title id="title">신청서 인계와 보관</title><desc id="desc">접수팀에서 심사팀으로 신청서 A를 보내 검사 후 보관한다.</desc>
+<rect width="900" height="420" fill="#f5f4ed"/>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1B365D"/></marker></defs>
+<text x="230" y="36" fill="#1B365D">신청서 A · 원본 한 부</text><text x="748" y="36" id="total" data-total="5">합계 5분</text>
+<g fill="#504e49"><text data-proc-personnel="true" x="125" y="85">담당자</text>
+<text data-proc-column="접수팀" x="390" y="85">접수팀</text><text data-proc-column="심사팀" x="710" y="85">심사팀</text></g>
+<path d="M30 100H870M250 60V396M550 60V165M550 235V396" stroke="#504e49"/>
+<path d="M710 206V244M710 268V300M710 324V358" stroke="#1B365D" stroke-width="2"/>
+<g data-proc-step="S1" data-proc-role="접수팀" data-proc-artifact="A" data-minutes="0" data-action="move">
+<text data-person="true" x="125" y="162">S1 · 접수팀</text>
+<text data-paper="true" x="390" y="162">↓ 이동 A · 0분</text>
+<text data-transfer="true" x="550" y="198" fill="#1B365D">A 접수팀 → 심사팀</text>
+<line data-handoff="A" data-from="S1" data-to="S2" x1="390" y1="206" x2="710" y2="206" stroke="#1B365D" stroke-width="2" marker-end="url(#tip)"/>
+</g>
+<g data-proc-step="S2" data-proc-role="심사팀" data-proc-artifact="A" data-minutes="5" data-action="inspection">
+<text data-person="true" x="125" y="264">S2 · 심사팀</text>
+<text data-paper="true" x="710" y="264">◇ 검사 A · 5분</text>
+</g>
+<g id="delay" data-proc-step="S3" data-proc-role="심사팀" data-proc-artifact="A" data-minutes="0" data-action="delay">
+<text data-person="true" x="125" y="322">S3 · 심사팀</text>
+<text data-paper="true" x="710" y="322">D 지연 A · 0분</text>
+</g>
+<g data-proc-step="S4" data-proc-role="심사팀" data-proc-artifact="A" data-minutes="0" data-action="file">
+<text data-person="true" x="125" y="380">S4 · 심사팀</text>
+<text data-paper="true" x="710" y="380">▽ 보관 A · 0분</text>
+</g>
+</svg>

@@ -192,24 +192,23 @@ impl Context {
         } else {
             PathBuf::from("/etc/fonts/fonts.conf")
         };
-        let font_dir = {
-            #[cfg(unix)]
-            {
-                let staged = cache.join("fonts");
-                stage_fonts(&skill.join("assets/fonts"), &staged)?;
-                staged
-            }
-            #[cfg(not(unix))]
-            {
-                skill.join("assets/fonts")
-            }
-        };
         let font_path = |p: &Path| esc(&p.to_string_lossy().replace('\\', "/"));
+        #[cfg(unix)]
+        let directories = {
+            let staged = cache.join("fonts");
+            stage_fonts(&skill.join("assets/fonts"), &staged)?;
+            format!(
+                "<dir>{}</dir><cachedir>{}</cachedir>",
+                font_path(&staged),
+                font_path(&cache.join("fontconfig"))
+            )
+        };
+        // Let Windows Fontconfig resolve the package path in its native encoding.
+        #[cfg(windows)]
+        let directories = r#"<dir prefix="relative">../../assets/fonts</dir><cachedir prefix="xdg">fontconfig</cachedir>"#;
         let font_conf_xml = format!(
-            "<?xml version=\"1.0\"?><!DOCTYPE fontconfig SYSTEM \"fonts.dtd\"><fontconfig><include ignore_missing=\"yes\">{}</include><dir>{}</dir><cachedir>{}</cachedir><alias><family>sans-serif</family><prefer><family>Pretendard</family></prefer></alias></fontconfig>",
-            font_path(&system_config),
-            font_path(&font_dir),
-            font_path(&cache.join("fontconfig"))
+            r#"<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">{}</include>{directories}<alias><family>sans-serif</family><prefer><family>Pretendard</family></prefer></alias></fontconfig>"#,
+            font_path(&system_config)
         );
         if fs::read_to_string(&font_config).ok().as_deref() != Some(font_conf_xml.as_str()) {
             fs::write(&font_config, &font_conf_xml)?;
@@ -357,7 +356,7 @@ fn main() -> Result<()> {
     }
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
+            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
             VERSION.trim()
         );
         return Ok(());
@@ -392,6 +391,13 @@ fn main() -> Result<()> {
         Some("fixture-pptx") if args.len() == 3 => serde_json::from_str(&ctx.adapter("import-fixture", &[Path::new(&args[1]),Path::new(&args[2])], None)?)?,
         Some("inspect") if args.len() == 2 => serde_json::from_str(&ctx.adapter("inspect", &[Path::new(&args[1])], None)?)?,
         Some("browser-check") if args.len()>=2 => {let mut reports=Vec::<Value>::new(); for dir in &args[1..]{reports.push(serde_json::from_str(&call(ctx.command(&ctx.node,300).arg(ctx.skill.join("scripts/browser_check.mjs")).arg(dir),None)?)?);}json!(reports)},
+        Some("check-facts") if args.len() == 4 && matches!(args[1].as_str(), "report" | "slides") => {
+            let html = Path::new(&args[3]);
+            let mut checks = deliver::Delivery::default();
+            checks.scan_html(&fs::read_to_string(html)?);
+            checks.facts(&ctx, &fs::read_to_string(&args[2]), html, &args[1]);
+            json!({"scope":"facts","deliver":checks.finish()})
+        },
         Some("check-content") if args.len() == 3 => serde_json::from_str(&ctx.adapter("check-content", &[Path::new(&args[1]), Path::new(&args[2])], None)?)?,
         Some("mermaid") if args.len() == 3 => { ctx.mermaid(&fs::read_to_string(&args[1])?, Path::new(&args[2]))?; json!({"svg":args[2]}) },
         Some("visual") if args.len() == 3 => { let (v,w,h)=visual::prepare(&ctx,Path::new(&args[1]),Path::new(&args[2]))?; json!({"kind":v.kind,"width":w,"height":h,"svg":args[2]}) },

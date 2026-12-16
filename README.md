@@ -4,7 +4,7 @@
 >
 > 원본 프로젝트인 [Tw93의 Kami](https://github.com/tw93/Kami)에 [diagram-design](https://github.com/cathrynlavery/diagram-design) 를 함께 혼합하여 시각화 디자인(블록다이어그램)기능을 강화했다.
 >
-> 배포 버전 **1.20.0-ko.2** · Codex / Claude Code / Hermes용 전체 폴더 패키지
+> 배포 버전 **1.21.0-ko.1** · 호스트 에이전트용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -18,7 +18,7 @@ kami-ko는 **내용 구성, 일관된 조판, 실제 결과 검수**를 한 흐�
 
 ## 큰 그림 — 두 가지 읽기 방식, 각각 세 가지 파일
 
-<img src="./assets/workflow.svg" width="100%" alt="사용자 자료를 Codex·Claude Code·Hermes가 구성하고 장문 보고서 또는 발표자료로 조판한 뒤 렌더와 검수를 거쳐 세 가지 파일로 전달한다.">
+<img src="./assets/workflow.svg" width="100%" alt="사용자 자료를 호스트 에이전트가 구성하고 장문 보고서 또는 발표자료로 조판한 뒤 렌더와 검수를 거쳐 세 가지 파일로 전달한다.">
 
 | 필요한 결과 | 모드 | 전달 파일 |
 |---|---|---|
@@ -45,13 +45,7 @@ kami-ko는 **내용 구성, 일관된 조판, 실제 결과 검수**를 한 흐�
 
 받은 **kami-ko 폴더 전체**가 배포 단위입니다. `SKILL.md`만 옮기면 실행기·폰트·설치 계약이 빠집니다. 설치할 최종 위치에 먼저 복사하고, 그곳에서 의존성을 준비하세요. 기존 같은 이름의 스킬은 덮어쓰지 않습니다.
 
-| 에이전트 | 개인 스킬 위치 | 첫 요청 예 |
-|---|---|---|
-| Codex | 사용자 홈의 `.agents/skills/kami-ko` | `$kami-ko로 이 자료를 보고서로 만들어 줘` |
-| Claude Code | 사용자 홈의 `.claude/skills/kami-ko` | `/kami-ko` 후 작업 요청 |
-| Hermes | 선택한 프로필 홈의 `skills/kami-ko` | `/kami-ko` 후 작업 요청 |
-
-Hermes의 기본 홈은 `~/.hermes`이지만 다른 프로필이나 커스텀 홈을 쓰면 그 실제 경로를 선택합니다. Codex·Claude Code는 프로젝트 범위 설치도 가능합니다. 안전하게 복사하는 Bash·PowerShell 예와 검색 경로의 공식 근거는 [설치 안내](references/installation.md)에 있습니다.
+[설치 안내](references/installation.md)에서 호스트별 발견 경로와 호출 예시를 확인하고 Bash 또는 PowerShell 복사 절차를 따르세요. 새 세션에서 실제로 읽은 스킬 경로와 실행기의 패키지 위치가 일치하는지 확인하세요.
 
 호스트 에이전트의 설치·인증은 별도입니다. 파일 읽기·터미널 실행 권한이 필요하며, 이미지 열기 기능이 없으면 에이전트가 화면을 확인했다고 보고해서는 안 됩니다. 스킬 목록 등재와 렌더 성공도 서로 다른 확인입니다.
 
@@ -94,31 +88,11 @@ Windows의 두 환경변수는 이후 에이전트를 시작하는 프로세스�
 
 ### 2. 같은 확정 내용에서 파일을 만듭니다
 
-아래는 패키지 root에서 실행하는 Linux/WSL 예입니다. 출력 경로는 사용자 작업공간의 **새 폴더**로 바꿉니다.
-
-```bash
-./target/release/kami-ko report examples/report.md /사용자/출력/첫보고서
-./target/release/kami-ko inspect /사용자/출력/첫보고서
-./target/release/kami-ko browser-check /사용자/출력/첫보고서
-```
-
-발표자료는 덱 폴더에 원고의 장·노트와 배치를 담습니다. 패키지의 예제 폴더를 출력으로 직접 쓰지 말고 복사본을 사용합니다:
-
-```bash
-# 존재하지 않는 새 목적지를 사용
-test ! -e /사용자/출력/첫발표
-cp -R examples/slides /사용자/출력/첫발표
-./target/release/kami-ko extract-slides /사용자/출력/첫발표/source.md /사용자/출력/첫발표/source-slides.json
-./target/release/kami-ko slides /사용자/출력/첫발표
-./target/release/kami-ko inspect /사용자/출력/첫발표
-./target/release/kami-ko browser-check /사용자/출력/첫발표
-```
-
-Windows에서는 `& .\target\release\kami-ko.exe`와 실제 Windows 경로로 같은 하위 명령을 호출합니다. 자세한 [슬라이드 입력 계약](references/slides.md)을 참고하세요.
+[공통 합성 예제](references/facts.md#공통-합성-예제)에서 장문과 발표자료를 만들어 봅니다. Linux/WSL에서 패키지 루트로 이동한 뒤 사용자 작업공간의 새 경로를 지정합니다. Windows에서는 PowerShell에서 `& .\target\release\kami-ko.exe`로 같은 하위 명령을 실행합니다.
 
 ### 표와 도식, 가로 페이지, 새 패키지
 
-관계와 수량에 맞춰 52종 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)에서 선택·보존·검수 기준을 확인합니다.
+관계와 수량에 맞춰 54종 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)에서 선택·보존·검수 기준을 확인합니다.
 
 사용자 작업공간에서 설치된 실행기를 호출하면 `report-package`가 새 `Generation_docs/kami-ko_YYMMDDHH_원본제목` 폴더를 만듭니다. 출력 위치는 호출한 작업 디렉터리이며 설치 폴더에 고정되지 않습니다. `package-path`로 생성 없이 이름을 확인하고, `--at`으로 KST 명명을 재현할 수 있습니다.
 
@@ -134,24 +108,366 @@ Windows에서는 `& .\target\release\kami-ko.exe`와 실제 Windows 경로로 �
 
 HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하지만 Office 파일은 Pretendard를 **지정할 뿐 글꼴 파일을 내장하지 않습니다**. Word·PowerPoint에서 같은 글꼴을 보려면 수신 환경에도 Pretendard가 있어야 합니다. HTML·PDF·Office의 페이지·줄바꿈이 완전히 같다는 보장은 없습니다.
 
-### 직접 만든 공개 예제
+### 장문과 발표로 보는 시각화 54종
+
+같은 자료를 종이와 화면에서 어떻게 읽는지 비교해 보세요. 먼저 합성 실험의 본문과 표를 보여 주고, 이어서 [시각화 목록](references/visuals/catalog.json) 순서로 그림을 소개합니다. 각 쌍의 첫 그림은 장문, 두 번째는 발표입니다. 그림을 누르면 96dpi 원본이 열립니다.
+
+[장문 PDF 전체 58쪽](examples/results/gallery/report.pdf) · [발표 PDF 전체 56장](examples/results/gallery/slides.pdf) · [합성 실험 원자료](examples/facts/facts.json)
+
+[본문](#본문-body) · [일반 표](#일반-표-table) · [시스템 구성](#시스템-구성-architecture) · [IT 현황](#it-현황-it-state) · [분기 흐름](#분기-흐름-flowchart) · [메시지 순서](#메시지-순서-sequence) · [상태 전이](#상태-전이-state) · [개체 관계](#개체-관계-er) · [시간 흐름](#시간-흐름-timeline) · [담당자별 인계](#담당자별-인계-swimlane) · [두 축 분류](#두-축-분류-quadrant) · [다축 프로필](#다축-프로필-radar) · [방사형 수량](#방사형-수량-polar) · [순환과 피드백](#순환과-피드백-loop) · [포함 관계](#포함-관계-nested) · [계층 트리](#계층-트리-tree) · [조직과 보고선](#조직과-보고선-org-chart) · [계층 스택](#계층-스택-layers) · [집합과 교집합](#집합과-교집합-venn) · [피라미드와 퍼널](#피라미드와-퍼널-pyramid) · [막대 비교](#막대-비교-bar) · [증감 누적](#증감-누적-waterfall) · [면적 비중](#면적-비중-treemap) · [연속 추이](#연속-추이-line) · [일정과 의존성](#일정과-의존성-gantt) · [두 변수 분포](#두-변수-분포-scatter) · [플랫폼 전체 흐름](#플랫폼-전체-흐름-high-level) · [단계와 조직 매트릭스](#단계와-조직-매트릭스-process) · [데이터 정제 단계](#데이터-정제-단계-medallion) · [데이터 이동](#데이터-이동-data-flow) · [플랫폼 통합](#플랫폼-통합-dp-integration) · [역할별 권한](#역할별-권한-dp-security-matrix) · [분기 수량 흐름](#분기-수량-흐름-sankey) · [원인 분석](#원인-분석-fishbone) · [가치와 진화 지도](#가치와-진화-지도-wardley) · [작업 상태 보드](#작업-상태-보드-kanban) · [사용자 여정](#사용자-여정-journey) · [배포 구성](#배포-구성-deployment) · [공유 의존성과 순환](#공유-의존성과-순환-dependency) · [클래스 구조](#클래스-구조-uml-class) · [출시 범위 지도](#출시-범위-지도-story-map) · [물리 데이터베이스](#물리-데이터베이스-db-schema) · [행×열 강도](#gallery-heatmap) · [단위 격자](#단위-격자-unit-grid) · [단계 레일](#단계-레일-steps) · [브랜치 이력](#브랜치-이력-git-graph) · [임계 경로망](#임계-경로망-schedule-network) · [이벤트 모델링](#이벤트-모델링-event-modeling) · [요구사항 추적](#요구사항-추적-requirement-traceability) · [서비스 청사진](#서비스-청사진-service-blueprint) · [구성 변경 비교](#구성-변경-비교-architecture-delta) · [생화학 공정도](#생화학-공정도-sbgn) · [분해 축측도](#분해-축측도-exploded) · [축측 평면도](#축측-평면도-axonometric-plan) · [패킷 구조](#패킷-구조-packet-structure) · [서류 절차](#서류-절차-procedure-chart)
+
+#### 본문 (body)
+
+[장문 58쪽](examples/results/gallery/report.pdf#page=58) · [발표 56장](examples/results/gallery/slides.pdf#page=56)
+
+<a href="examples/results/gallery/body-report.png"><img src="examples/results/gallery/body-report.png" width="560" alt="본문 · 장문"></a> <a href="examples/results/gallery/body-slides.png"><img src="examples/results/gallery/body-slides.png" width="768" alt="본문 · 발표"></a>
+
+#### 일반 표 (table)
+
+[장문 3쪽](examples/results/gallery/report.pdf#page=3) · [발표 1장](examples/results/gallery/slides.pdf#page=1)
+
+<a href="examples/results/gallery/table-report.png"><img src="examples/results/gallery/table-report.png" width="560" alt="일반 표 · 장문"></a> <a href="examples/results/gallery/table-slides.png"><img src="examples/results/gallery/table-slides.png" width="768" alt="일반 표 · 발표"></a>
+
+#### 시스템 구성 (architecture)
+
+[장문 4쪽](examples/results/gallery/report.pdf#page=4) · [발표 2장](examples/results/gallery/slides.pdf#page=2)
+
+<a href="examples/results/gallery/architecture-report.png"><img src="examples/results/gallery/architecture-report.png" width="720" alt="시스템 구성 · 장문"></a> <a href="examples/results/gallery/architecture-slides.png"><img src="examples/results/gallery/architecture-slides.png" width="768" alt="시스템 구성 · 발표"></a>
+
+#### IT 현황 (it-state)
+
+[장문 5쪽](examples/results/gallery/report.pdf#page=5) · [발표 3장](examples/results/gallery/slides.pdf#page=3)
+
+<a href="examples/results/gallery/it-state-report.png"><img src="examples/results/gallery/it-state-report.png" width="720" alt="IT 현황 · 장문"></a> <a href="examples/results/gallery/it-state-slides.png"><img src="examples/results/gallery/it-state-slides.png" width="768" alt="IT 현황 · 발표"></a>
+
+#### 분기 흐름 (flowchart)
+
+[장문 6쪽](examples/results/gallery/report.pdf#page=6) · [발표 4장](examples/results/gallery/slides.pdf#page=4)
+
+<a href="examples/results/gallery/flowchart-report.png"><img src="examples/results/gallery/flowchart-report.png" width="720" alt="분기 흐름 · 장문"></a> <a href="examples/results/gallery/flowchart-slides.png"><img src="examples/results/gallery/flowchart-slides.png" width="768" alt="분기 흐름 · 발표"></a>
+
+#### 메시지 순서 (sequence)
+
+[장문 7쪽](examples/results/gallery/report.pdf#page=7) · [발표 5장](examples/results/gallery/slides.pdf#page=5)
+
+<a href="examples/results/gallery/sequence-report.png"><img src="examples/results/gallery/sequence-report.png" width="720" alt="메시지 순서 · 장문"></a> <a href="examples/results/gallery/sequence-slides.png"><img src="examples/results/gallery/sequence-slides.png" width="768" alt="메시지 순서 · 발표"></a>
+
+#### 상태 전이 (state)
+
+[장문 8쪽](examples/results/gallery/report.pdf#page=8) · [발표 6장](examples/results/gallery/slides.pdf#page=6)
+
+<a href="examples/results/gallery/state-report.png"><img src="examples/results/gallery/state-report.png" width="720" alt="상태 전이 · 장문"></a> <a href="examples/results/gallery/state-slides.png"><img src="examples/results/gallery/state-slides.png" width="768" alt="상태 전이 · 발표"></a>
+
+#### 개체 관계 (er)
+
+[장문 9쪽](examples/results/gallery/report.pdf#page=9) · [발표 7장](examples/results/gallery/slides.pdf#page=7)
+
+<a href="examples/results/gallery/er-report.png"><img src="examples/results/gallery/er-report.png" width="720" alt="개체 관계 · 장문"></a> <a href="examples/results/gallery/er-slides.png"><img src="examples/results/gallery/er-slides.png" width="768" alt="개체 관계 · 발표"></a>
+
+#### 시간 흐름 (timeline)
+
+[장문 10쪽](examples/results/gallery/report.pdf#page=10) · [발표 8장](examples/results/gallery/slides.pdf#page=8)
+
+<a href="examples/results/gallery/timeline-report.png"><img src="examples/results/gallery/timeline-report.png" width="720" alt="시간 흐름 · 장문"></a> <a href="examples/results/gallery/timeline-slides.png"><img src="examples/results/gallery/timeline-slides.png" width="768" alt="시간 흐름 · 발표"></a>
+
+#### 담당자별 인계 (swimlane)
+
+[장문 11쪽](examples/results/gallery/report.pdf#page=11) · [발표 9장](examples/results/gallery/slides.pdf#page=9)
+
+<a href="examples/results/gallery/swimlane-report.png"><img src="examples/results/gallery/swimlane-report.png" width="720" alt="담당자별 인계 · 장문"></a> <a href="examples/results/gallery/swimlane-slides.png"><img src="examples/results/gallery/swimlane-slides.png" width="768" alt="담당자별 인계 · 발표"></a>
+
+#### 두 축 분류 (quadrant)
+
+[장문 12쪽](examples/results/gallery/report.pdf#page=12) · [발표 10장](examples/results/gallery/slides.pdf#page=10)
+
+<a href="examples/results/gallery/quadrant-report.png"><img src="examples/results/gallery/quadrant-report.png" width="720" alt="두 축 분류 · 장문"></a> <a href="examples/results/gallery/quadrant-slides.png"><img src="examples/results/gallery/quadrant-slides.png" width="768" alt="두 축 분류 · 발표"></a>
+
+#### 다축 프로필 (radar)
+
+[장문 13쪽](examples/results/gallery/report.pdf#page=13) · [발표 11장](examples/results/gallery/slides.pdf#page=11)
+
+<a href="examples/results/gallery/radar-report.png"><img src="examples/results/gallery/radar-report.png" width="720" alt="다축 프로필 · 장문"></a> <a href="examples/results/gallery/radar-slides.png"><img src="examples/results/gallery/radar-slides.png" width="768" alt="다축 프로필 · 발표"></a>
+
+#### 방사형 수량 (polar)
+
+[장문 14쪽](examples/results/gallery/report.pdf#page=14) · [발표 12장](examples/results/gallery/slides.pdf#page=12)
+
+<a href="examples/results/gallery/polar-report.png"><img src="examples/results/gallery/polar-report.png" width="720" alt="방사형 수량 · 장문"></a> <a href="examples/results/gallery/polar-slides.png"><img src="examples/results/gallery/polar-slides.png" width="768" alt="방사형 수량 · 발표"></a>
+
+#### 순환과 피드백 (loop)
+
+[장문 15쪽](examples/results/gallery/report.pdf#page=15) · [발표 13장](examples/results/gallery/slides.pdf#page=13)
+
+<a href="examples/results/gallery/loop-report.png"><img src="examples/results/gallery/loop-report.png" width="720" alt="순환과 피드백 · 장문"></a> <a href="examples/results/gallery/loop-slides.png"><img src="examples/results/gallery/loop-slides.png" width="768" alt="순환과 피드백 · 발표"></a>
+
+#### 포함 관계 (nested)
+
+[장문 16쪽](examples/results/gallery/report.pdf#page=16) · [발표 14장](examples/results/gallery/slides.pdf#page=14)
+
+<a href="examples/results/gallery/nested-report.png"><img src="examples/results/gallery/nested-report.png" width="720" alt="포함 관계 · 장문"></a> <a href="examples/results/gallery/nested-slides.png"><img src="examples/results/gallery/nested-slides.png" width="768" alt="포함 관계 · 발표"></a>
+
+#### 계층 트리 (tree)
+
+[장문 17쪽](examples/results/gallery/report.pdf#page=17) · [발표 15장](examples/results/gallery/slides.pdf#page=15)
+
+<a href="examples/results/gallery/tree-report.png"><img src="examples/results/gallery/tree-report.png" width="720" alt="계층 트리 · 장문"></a> <a href="examples/results/gallery/tree-slides.png"><img src="examples/results/gallery/tree-slides.png" width="768" alt="계층 트리 · 발표"></a>
+
+#### 조직과 보고선 (org-chart)
+
+[장문 18쪽](examples/results/gallery/report.pdf#page=18) · [발표 16장](examples/results/gallery/slides.pdf#page=16)
+
+<a href="examples/results/gallery/org-chart-report.png"><img src="examples/results/gallery/org-chart-report.png" width="720" alt="조직과 보고선 · 장문"></a> <a href="examples/results/gallery/org-chart-slides.png"><img src="examples/results/gallery/org-chart-slides.png" width="768" alt="조직과 보고선 · 발표"></a>
+
+#### 계층 스택 (layers)
+
+[장문 19쪽](examples/results/gallery/report.pdf#page=19) · [발표 17장](examples/results/gallery/slides.pdf#page=17)
+
+<a href="examples/results/gallery/layers-report.png"><img src="examples/results/gallery/layers-report.png" width="720" alt="계층 스택 · 장문"></a> <a href="examples/results/gallery/layers-slides.png"><img src="examples/results/gallery/layers-slides.png" width="768" alt="계층 스택 · 발표"></a>
+
+#### 집합과 교집합 (venn)
+
+[장문 20쪽](examples/results/gallery/report.pdf#page=20) · [발표 18장](examples/results/gallery/slides.pdf#page=18)
+
+<a href="examples/results/gallery/venn-report.png"><img src="examples/results/gallery/venn-report.png" width="720" alt="집합과 교집합 · 장문"></a> <a href="examples/results/gallery/venn-slides.png"><img src="examples/results/gallery/venn-slides.png" width="768" alt="집합과 교집합 · 발표"></a>
+
+#### 피라미드와 퍼널 (pyramid)
+
+[장문 21쪽](examples/results/gallery/report.pdf#page=21) · [발표 19장](examples/results/gallery/slides.pdf#page=19)
+
+<a href="examples/results/gallery/pyramid-report.png"><img src="examples/results/gallery/pyramid-report.png" width="720" alt="피라미드와 퍼널 · 장문"></a> <a href="examples/results/gallery/pyramid-slides.png"><img src="examples/results/gallery/pyramid-slides.png" width="768" alt="피라미드와 퍼널 · 발표"></a>
+
+#### 막대 비교 (bar)
+
+[장문 22쪽](examples/results/gallery/report.pdf#page=22) · [발표 20장](examples/results/gallery/slides.pdf#page=20)
+
+<a href="examples/results/gallery/bar-report.png"><img src="examples/results/gallery/bar-report.png" width="720" alt="막대 비교 · 장문"></a> <a href="examples/results/gallery/bar-slides.png"><img src="examples/results/gallery/bar-slides.png" width="768" alt="막대 비교 · 발표"></a>
+
+#### 증감 누적 (waterfall)
+
+[장문 23쪽](examples/results/gallery/report.pdf#page=23) · [발표 21장](examples/results/gallery/slides.pdf#page=21)
+
+<a href="examples/results/gallery/waterfall-report.png"><img src="examples/results/gallery/waterfall-report.png" width="720" alt="증감 누적 · 장문"></a> <a href="examples/results/gallery/waterfall-slides.png"><img src="examples/results/gallery/waterfall-slides.png" width="768" alt="증감 누적 · 발표"></a>
+
+#### 면적 비중 (treemap)
+
+[장문 24쪽](examples/results/gallery/report.pdf#page=24) · [발표 22장](examples/results/gallery/slides.pdf#page=22)
+
+<a href="examples/results/gallery/treemap-report.png"><img src="examples/results/gallery/treemap-report.png" width="720" alt="면적 비중 · 장문"></a> <a href="examples/results/gallery/treemap-slides.png"><img src="examples/results/gallery/treemap-slides.png" width="768" alt="면적 비중 · 발표"></a>
+
+#### 연속 추이 (line)
+
+[장문 25쪽](examples/results/gallery/report.pdf#page=25) · [발표 23장](examples/results/gallery/slides.pdf#page=23)
+
+<a href="examples/results/gallery/line-report.png"><img src="examples/results/gallery/line-report.png" width="720" alt="연속 추이 · 장문"></a> <a href="examples/results/gallery/line-slides.png"><img src="examples/results/gallery/line-slides.png" width="768" alt="연속 추이 · 발표"></a>
+
+#### 일정과 의존성 (gantt)
+
+[장문 26쪽](examples/results/gallery/report.pdf#page=26) · [발표 24장](examples/results/gallery/slides.pdf#page=24)
+
+<a href="examples/results/gallery/gantt-report.png"><img src="examples/results/gallery/gantt-report.png" width="720" alt="일정과 의존성 · 장문"></a> <a href="examples/results/gallery/gantt-slides.png"><img src="examples/results/gallery/gantt-slides.png" width="768" alt="일정과 의존성 · 발표"></a>
+
+#### 두 변수 분포 (scatter)
+
+[장문 27쪽](examples/results/gallery/report.pdf#page=27) · [발표 25장](examples/results/gallery/slides.pdf#page=25)
+
+<a href="examples/results/gallery/scatter-report.png"><img src="examples/results/gallery/scatter-report.png" width="720" alt="두 변수 분포 · 장문"></a> <a href="examples/results/gallery/scatter-slides.png"><img src="examples/results/gallery/scatter-slides.png" width="768" alt="두 변수 분포 · 발표"></a>
+
+#### 플랫폼 전체 흐름 (high-level)
+
+[장문 28쪽](examples/results/gallery/report.pdf#page=28) · [발표 26장](examples/results/gallery/slides.pdf#page=26)
+
+<a href="examples/results/gallery/high-level-report.png"><img src="examples/results/gallery/high-level-report.png" width="720" alt="플랫폼 전체 흐름 · 장문"></a> <a href="examples/results/gallery/high-level-slides.png"><img src="examples/results/gallery/high-level-slides.png" width="768" alt="플랫폼 전체 흐름 · 발표"></a>
+
+#### 단계와 조직 매트릭스 (process)
+
+[장문 29쪽](examples/results/gallery/report.pdf#page=29) · [발표 27장](examples/results/gallery/slides.pdf#page=27)
+
+<a href="examples/results/gallery/process-report.png"><img src="examples/results/gallery/process-report.png" width="720" alt="단계와 조직 매트릭스 · 장문"></a> <a href="examples/results/gallery/process-slides.png"><img src="examples/results/gallery/process-slides.png" width="768" alt="단계와 조직 매트릭스 · 발표"></a>
+
+#### 데이터 정제 단계 (medallion)
+
+[장문 30쪽](examples/results/gallery/report.pdf#page=30) · [발표 28장](examples/results/gallery/slides.pdf#page=28)
+
+<a href="examples/results/gallery/medallion-report.png"><img src="examples/results/gallery/medallion-report.png" width="720" alt="데이터 정제 단계 · 장문"></a> <a href="examples/results/gallery/medallion-slides.png"><img src="examples/results/gallery/medallion-slides.png" width="768" alt="데이터 정제 단계 · 발표"></a>
+
+#### 데이터 이동 (data-flow)
+
+[장문 31쪽](examples/results/gallery/report.pdf#page=31) · [발표 29장](examples/results/gallery/slides.pdf#page=29)
+
+<a href="examples/results/gallery/data-flow-report.png"><img src="examples/results/gallery/data-flow-report.png" width="720" alt="데이터 이동 · 장문"></a> <a href="examples/results/gallery/data-flow-slides.png"><img src="examples/results/gallery/data-flow-slides.png" width="768" alt="데이터 이동 · 발표"></a>
+
+#### 플랫폼 통합 (dp-integration)
+
+[장문 32쪽](examples/results/gallery/report.pdf#page=32) · [발표 30장](examples/results/gallery/slides.pdf#page=30)
+
+<a href="examples/results/gallery/dp-integration-report.png"><img src="examples/results/gallery/dp-integration-report.png" width="720" alt="플랫폼 통합 · 장문"></a> <a href="examples/results/gallery/dp-integration-slides.png"><img src="examples/results/gallery/dp-integration-slides.png" width="768" alt="플랫폼 통합 · 발표"></a>
+
+#### 역할별 권한 (dp-security-matrix)
+
+[장문 33쪽](examples/results/gallery/report.pdf#page=33) · [발표 31장](examples/results/gallery/slides.pdf#page=31)
+
+<a href="examples/results/gallery/dp-security-matrix-report.png"><img src="examples/results/gallery/dp-security-matrix-report.png" width="720" alt="역할별 권한 · 장문"></a> <a href="examples/results/gallery/dp-security-matrix-slides.png"><img src="examples/results/gallery/dp-security-matrix-slides.png" width="768" alt="역할별 권한 · 발표"></a>
+
+#### 분기 수량 흐름 (sankey)
+
+[장문 34쪽](examples/results/gallery/report.pdf#page=34) · [발표 32장](examples/results/gallery/slides.pdf#page=32)
+
+<a href="examples/results/gallery/sankey-report.png"><img src="examples/results/gallery/sankey-report.png" width="720" alt="분기 수량 흐름 · 장문"></a> <a href="examples/results/gallery/sankey-slides.png"><img src="examples/results/gallery/sankey-slides.png" width="768" alt="분기 수량 흐름 · 발표"></a>
+
+#### 원인 분석 (fishbone)
+
+[장문 35쪽](examples/results/gallery/report.pdf#page=35) · [발표 33장](examples/results/gallery/slides.pdf#page=33)
+
+<a href="examples/results/gallery/fishbone-report.png"><img src="examples/results/gallery/fishbone-report.png" width="720" alt="원인 분석 · 장문"></a> <a href="examples/results/gallery/fishbone-slides.png"><img src="examples/results/gallery/fishbone-slides.png" width="768" alt="원인 분석 · 발표"></a>
+
+#### 가치와 진화 지도 (wardley)
+
+[장문 36쪽](examples/results/gallery/report.pdf#page=36) · [발표 34장](examples/results/gallery/slides.pdf#page=34)
+
+<a href="examples/results/gallery/wardley-report.png"><img src="examples/results/gallery/wardley-report.png" width="720" alt="가치와 진화 지도 · 장문"></a> <a href="examples/results/gallery/wardley-slides.png"><img src="examples/results/gallery/wardley-slides.png" width="768" alt="가치와 진화 지도 · 발표"></a>
+
+#### 작업 상태 보드 (kanban)
+
+[장문 37쪽](examples/results/gallery/report.pdf#page=37) · [발표 35장](examples/results/gallery/slides.pdf#page=35)
+
+<a href="examples/results/gallery/kanban-report.png"><img src="examples/results/gallery/kanban-report.png" width="720" alt="작업 상태 보드 · 장문"></a> <a href="examples/results/gallery/kanban-slides.png"><img src="examples/results/gallery/kanban-slides.png" width="768" alt="작업 상태 보드 · 발표"></a>
+
+#### 사용자 여정 (journey)
+
+[장문 38쪽](examples/results/gallery/report.pdf#page=38) · [발표 36장](examples/results/gallery/slides.pdf#page=36)
+
+<a href="examples/results/gallery/journey-report.png"><img src="examples/results/gallery/journey-report.png" width="720" alt="사용자 여정 · 장문"></a> <a href="examples/results/gallery/journey-slides.png"><img src="examples/results/gallery/journey-slides.png" width="768" alt="사용자 여정 · 발표"></a>
+
+#### 배포 구성 (deployment)
+
+[장문 39쪽](examples/results/gallery/report.pdf#page=39) · [발표 37장](examples/results/gallery/slides.pdf#page=37)
+
+<a href="examples/results/gallery/deployment-report.png"><img src="examples/results/gallery/deployment-report.png" width="720" alt="배포 구성 · 장문"></a> <a href="examples/results/gallery/deployment-slides.png"><img src="examples/results/gallery/deployment-slides.png" width="768" alt="배포 구성 · 발표"></a>
+
+#### 공유 의존성과 순환 (dependency)
+
+[장문 40쪽](examples/results/gallery/report.pdf#page=40) · [발표 38장](examples/results/gallery/slides.pdf#page=38)
+
+<a href="examples/results/gallery/dependency-report.png"><img src="examples/results/gallery/dependency-report.png" width="720" alt="공유 의존성과 순환 · 장문"></a> <a href="examples/results/gallery/dependency-slides.png"><img src="examples/results/gallery/dependency-slides.png" width="768" alt="공유 의존성과 순환 · 발표"></a>
+
+#### 클래스 구조 (uml-class)
+
+[장문 41쪽](examples/results/gallery/report.pdf#page=41) · [발표 39장](examples/results/gallery/slides.pdf#page=39)
+
+<a href="examples/results/gallery/uml-class-report.png"><img src="examples/results/gallery/uml-class-report.png" width="720" alt="클래스 구조 · 장문"></a> <a href="examples/results/gallery/uml-class-slides.png"><img src="examples/results/gallery/uml-class-slides.png" width="768" alt="클래스 구조 · 발표"></a>
+
+#### 출시 범위 지도 (story-map)
+
+[장문 42쪽](examples/results/gallery/report.pdf#page=42) · [발표 40장](examples/results/gallery/slides.pdf#page=40)
+
+<a href="examples/results/gallery/story-map-report.png"><img src="examples/results/gallery/story-map-report.png" width="720" alt="출시 범위 지도 · 장문"></a> <a href="examples/results/gallery/story-map-slides.png"><img src="examples/results/gallery/story-map-slides.png" width="768" alt="출시 범위 지도 · 발표"></a>
+
+#### 물리 데이터베이스 (db-schema)
+
+[장문 43쪽](examples/results/gallery/report.pdf#page=43) · [발표 41장](examples/results/gallery/slides.pdf#page=41)
+
+<a href="examples/results/gallery/db-schema-report.png"><img src="examples/results/gallery/db-schema-report.png" width="720" alt="물리 데이터베이스 · 장문"></a> <a href="examples/results/gallery/db-schema-slides.png"><img src="examples/results/gallery/db-schema-slides.png" width="768" alt="물리 데이터베이스 · 발표"></a>
+
+<a name="gallery-heatmap"></a>
+
+#### 행×열 강도 (heatmap)
+
+[장문 44쪽](examples/results/gallery/report.pdf#page=44) · [발표 42장](examples/results/gallery/slides.pdf#page=42)
+
+<a href="examples/results/gallery/heatmap-report.png"><img src="examples/results/gallery/heatmap-report.png" width="720" alt="행×열 강도 · 장문"></a> <a href="examples/results/gallery/heatmap-slides.png"><img src="examples/results/gallery/heatmap-slides.png" width="768" alt="행×열 강도 · 발표"></a>
+
+#### 단위 격자 (unit-grid)
+
+[장문 45쪽](examples/results/gallery/report.pdf#page=45) · [발표 43장](examples/results/gallery/slides.pdf#page=43)
+
+<a href="examples/results/gallery/unit-grid-report.png"><img src="examples/results/gallery/unit-grid-report.png" width="720" alt="단위 격자 · 장문"></a> <a href="examples/results/gallery/unit-grid-slides.png"><img src="examples/results/gallery/unit-grid-slides.png" width="768" alt="단위 격자 · 발표"></a>
+
+#### 단계 레일 (steps)
+
+[장문 46쪽](examples/results/gallery/report.pdf#page=46) · [발표 44장](examples/results/gallery/slides.pdf#page=44)
+
+<a href="examples/results/gallery/steps-report.png"><img src="examples/results/gallery/steps-report.png" width="720" alt="단계 레일 · 장문"></a> <a href="examples/results/gallery/steps-slides.png"><img src="examples/results/gallery/steps-slides.png" width="768" alt="단계 레일 · 발표"></a>
+
+#### 브랜치 이력 (git-graph)
+
+[장문 47쪽](examples/results/gallery/report.pdf#page=47) · [발표 45장](examples/results/gallery/slides.pdf#page=45)
+
+<a href="examples/results/gallery/git-graph-report.png"><img src="examples/results/gallery/git-graph-report.png" width="720" alt="브랜치 이력 · 장문"></a> <a href="examples/results/gallery/git-graph-slides.png"><img src="examples/results/gallery/git-graph-slides.png" width="768" alt="브랜치 이력 · 발표"></a>
+
+#### 임계 경로망 (schedule-network)
+
+[장문 48쪽](examples/results/gallery/report.pdf#page=48) · [발표 46장](examples/results/gallery/slides.pdf#page=46)
+
+<a href="examples/results/gallery/schedule-network-report.png"><img src="examples/results/gallery/schedule-network-report.png" width="720" alt="임계 경로망 · 장문"></a> <a href="examples/results/gallery/schedule-network-slides.png"><img src="examples/results/gallery/schedule-network-slides.png" width="768" alt="임계 경로망 · 발표"></a>
+
+#### 이벤트 모델링 (event-modeling)
+
+[장문 49쪽](examples/results/gallery/report.pdf#page=49) · [발표 47장](examples/results/gallery/slides.pdf#page=47)
+
+<a href="examples/results/gallery/event-modeling-report.png"><img src="examples/results/gallery/event-modeling-report.png" width="720" alt="이벤트 모델링 · 장문"></a> <a href="examples/results/gallery/event-modeling-slides.png"><img src="examples/results/gallery/event-modeling-slides.png" width="768" alt="이벤트 모델링 · 발표"></a>
+
+#### 요구사항 추적 (requirement-traceability)
+
+[장문 50쪽](examples/results/gallery/report.pdf#page=50) · [발표 48장](examples/results/gallery/slides.pdf#page=48)
+
+<a href="examples/results/gallery/requirement-traceability-report.png"><img src="examples/results/gallery/requirement-traceability-report.png" width="720" alt="요구사항 추적 · 장문"></a> <a href="examples/results/gallery/requirement-traceability-slides.png"><img src="examples/results/gallery/requirement-traceability-slides.png" width="768" alt="요구사항 추적 · 발표"></a>
+
+#### 서비스 청사진 (service-blueprint)
+
+[장문 51쪽](examples/results/gallery/report.pdf#page=51) · [발표 49장](examples/results/gallery/slides.pdf#page=49)
+
+<a href="examples/results/gallery/service-blueprint-report.png"><img src="examples/results/gallery/service-blueprint-report.png" width="720" alt="서비스 청사진 · 장문"></a> <a href="examples/results/gallery/service-blueprint-slides.png"><img src="examples/results/gallery/service-blueprint-slides.png" width="768" alt="서비스 청사진 · 발표"></a>
+
+#### 구성 변경 비교 (architecture-delta)
+
+[장문 52쪽](examples/results/gallery/report.pdf#page=52) · [발표 50장](examples/results/gallery/slides.pdf#page=50)
+
+<a href="examples/results/gallery/architecture-delta-report.png"><img src="examples/results/gallery/architecture-delta-report.png" width="720" alt="구성 변경 비교 · 장문"></a> <a href="examples/results/gallery/architecture-delta-slides.png"><img src="examples/results/gallery/architecture-delta-slides.png" width="768" alt="구성 변경 비교 · 발표"></a>
+
+#### 생화학 공정도 (sbgn)
+
+[장문 53쪽](examples/results/gallery/report.pdf#page=53) · [발표 51장](examples/results/gallery/slides.pdf#page=51)
+
+<a href="examples/results/gallery/sbgn-report.png"><img src="examples/results/gallery/sbgn-report.png" width="720" alt="생화학 공정도 · 장문"></a> <a href="examples/results/gallery/sbgn-slides.png"><img src="examples/results/gallery/sbgn-slides.png" width="768" alt="생화학 공정도 · 발표"></a>
+
+#### 분해 축측도 (exploded)
+
+[장문 54쪽](examples/results/gallery/report.pdf#page=54) · [발표 52장](examples/results/gallery/slides.pdf#page=52)
+
+<a href="examples/results/gallery/exploded-report.png"><img src="examples/results/gallery/exploded-report.png" width="720" alt="분해 축측도 · 장문"></a> <a href="examples/results/gallery/exploded-slides.png"><img src="examples/results/gallery/exploded-slides.png" width="768" alt="분해 축측도 · 발표"></a>
+
+#### 축측 평면도 (axonometric-plan)
+
+[장문 55쪽](examples/results/gallery/report.pdf#page=55) · [발표 53장](examples/results/gallery/slides.pdf#page=53)
+
+<a href="examples/results/gallery/axonometric-plan-report.png"><img src="examples/results/gallery/axonometric-plan-report.png" width="720" alt="축측 평면도 · 장문"></a> <a href="examples/results/gallery/axonometric-plan-slides.png"><img src="examples/results/gallery/axonometric-plan-slides.png" width="768" alt="축측 평면도 · 발표"></a>
+
+#### 패킷 구조 (packet-structure)
+
+[장문 56쪽](examples/results/gallery/report.pdf#page=56) · [발표 54장](examples/results/gallery/slides.pdf#page=54)
+
+<a href="examples/results/gallery/packet-structure-report.png"><img src="examples/results/gallery/packet-structure-report.png" width="720" alt="패킷 구조 · 장문"></a> <a href="examples/results/gallery/packet-structure-slides.png"><img src="examples/results/gallery/packet-structure-slides.png" width="768" alt="패킷 구조 · 발표"></a>
+
+#### 서류 절차 (procedure-chart)
+
+[장문 57쪽](examples/results/gallery/report.pdf#page=57) · [발표 55장](examples/results/gallery/slides.pdf#page=55)
+
+<a href="examples/results/gallery/procedure-chart-report.png"><img src="examples/results/gallery/procedure-chart-report.png" width="720" alt="서류 절차 · 장문"></a> <a href="examples/results/gallery/procedure-chart-slides.png"><img src="examples/results/gallery/procedure-chart-slides.png" width="768" alt="서류 절차 · 발표"></a>
+
+### 이전 버전의 공개 예제
 
 합성 원고와 번들 차트 데모로 이전 배포본 `1.15.0-ko.2`에서 생성한 공개 결과입니다. `1.15.0-ko.3`에서도 같은 원고를 새 출력 폴더에서 다시 생성하고 대조했습니다. 실제 업무 성과나 금융 시세가 아닙니다.
 
 - [보고서 원고](examples/report.md) · [보고서 PDF](examples/results/report/report.pdf) · [보고서 DOCX](examples/results/report/report.docx) · [보고서 HTML](examples/results/report/report.html)
 - [발표 원고](examples/slides/source.md) · [발표 PDF](examples/results/slides/slides.pdf) · [발표 PPTX](examples/results/slides/slides.pptx) · [발표 HTML](examples/results/slides/slides.html)
 
-<a href="examples/results/report/report.pdf"><img src="examples/results/report/preview.png" width="48%" alt="실제 생성한 합성 보고서의 페이지 미리보기"></a>
-<a href="examples/results/slides/slides.pdf"><img src="examples/results/slides/preview.png" width="48%" alt="실제 생성한 합성 발표자료의 페이지 미리보기"></a>
-
 `1.20.0-ko.1`에서는 52종 견본 전체를 장문과 슬라이드로 한 번씩 렌더해 접촉시트로 확인했습니다. 장문은 56쪽(A4 가로 52쪽)·DOCX 그림 52개·세로→가로→세로 3구역이고, 슬라이드는 52장 모두 발표자 노트를 갖습니다. 그림 속 글자는 슬라이드에서 18px 이상으로 인쇄되도록 맞췄습니다. 회귀는 `cargo test --offline --test gallery -- --ignored`로 다시 실행하며 수치는 [render-checks.json](examples/results/release-1.20.0-ko.1/render-checks.json)에 있습니다.
-
-<a href="examples/results/release-1.20.0-ko.1/report-contact-02.png"><img src="examples/results/release-1.20.0-ko.1/report-contact-02.png" width="48%" alt="52종 갤러리 장문 PDF의 가로 페이지 접촉시트"></a>
-<a href="examples/results/release-1.20.0-ko.1/gallery-contact-01.png"><img src="examples/results/release-1.20.0-ko.1/gallery-contact-01.png" width="48%" alt="52종 갤러리 발표자료의 슬라이드 접촉시트"></a>
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이번 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
+**1.21.0-ko.1**에는 Kami 1.21.0(`e2e167c17a0646d49504cb030e044bc6cf659cb0`)과 diagram-design(`f2013f5efdaedc65706aaf4fecedce7687c1223e`)에서 두 모드에 필요한 변경을 선별해 반영했습니다. 패킷 구조와 서류 절차를 추가하고 장문과 발표자료의 표·수치를 원자료와 대조합니다.
+
+kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이전 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
 
 | 항목 | Kami에서 이어받은 것 | kami-ko에서 변경한 것 |
 |---|---|---|
@@ -168,7 +484,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 ## 검증과 한계 — 확인한 범위만 말합니다
 
-최신 `1.20.0-ko.2`의 검증 내역은 [1.20.0-ko.2 검증 기록](references/검증_26121018_1_20_0_ko_2.md)에 두고, 직전 [1.20.0-ko.1 검증 기록](references/검증_26112816_1_20_0_ko_1.md)을 보존합니다. 현지 회신 분석과 그때의 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
+이전 판본 `1.20.0-ko.2`의 검증 내역은 [1.20.0-ko.2 검증 기록](references/검증_26121018_1_20_0_ko_2.md)에 두고, 직전 [1.20.0-ko.1 검증 기록](references/검증_26112816_1_20_0_ko_1.md)을 보존합니다. 현지 회신 분석과 그때의 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
 
 | 구분 | 이번에 확인한 범위 |
 |---|---|
@@ -192,7 +508,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
 | [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
-| [의미 기반 시각화](references/visuals.md) | 52종 SVG 선택·계약·가로 페이지 |
+| [의미 기반 시각화](references/visuals.md) | 54종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |
 | [유지관리](references/maintenance.md) | 기반 버전, 출처·라이선스, 선별 변경, 업데이트 경계 |
 
@@ -204,4 +520,4 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE)과 Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르며 설치한 패키지의 고지를 유지합니다.
 
-52종 시각화 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.
+54종 시각화 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.

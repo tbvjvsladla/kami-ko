@@ -1,0 +1,24 @@
+{
+  "type": "slides",
+  "lang": "ko",
+  "brief": {
+    "audience": "합성 실험 검토팀",
+    "job": "봄 실험 결과와 운영 지표를 발표한다.",
+    "template": "slides-weasy-ko",
+    "formats": ["html", "pdf", "pptx"],
+    "length_target": "원고 다섯 장을 기준으로 측정 표는 여러 장에 나누어 표시한다.",
+    "required_facts": ["Baseline", "72%", "Candidate", "84%", "12%p", "Audit048"],
+    "acceptance_checks": ["발표자 노트와 반복 표 머리행을 유지한다."]
+  },
+  "content": {
+    "title": "합성 실험 보고",
+    "audience": "합성 실험 검토팀",
+    "slides": [
+      {"layout": "cover", "title": "합성 실험 보고"},
+      {"layout": "content", "title": "봄 실험에서 Candidate 성공률은 84%", "cap": "봄 A 집단의 성공 건수와 분모"},
+      {"layout": "content", "title": "월간 처리량을 비교했다", "cap": "Alpha 처리량 110건"},
+      {"layout": "content", "title": "서비스별 장애 빈도", "cap": "heatmap · 서비스별 월간 장애 건수"},
+      {"layout": "content", "title": "반복 측정 기록", "cap": "SyntheticExperimentControlGroupIdentifier"}
+    ]
+  }
+}

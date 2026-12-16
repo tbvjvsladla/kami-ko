@@ -17,7 +17,7 @@ Windows는 `KAMI_NATIVE_BIN`과 `WEASYPRINT_DLL_DIRECTORIES`에 실제 UCRT64 bi
 1. `report` 또는 `slides`로 세 형식을 만든다.
 2. 명령 결과의 `deliver`를 읽는다. `report`는 같은 내용을 출력 폴더의 `build.json`에도 남긴다.
 3. `inspect`로 전 페이지 이미지와 접촉시트를 만든다.
-4. 페이지 이미지와 접촉시트를 직접 보며 `deliver.review_checklist`를 확인한다. 한 곳에서 결함을 찾으면 문서 전체에서 같은 종류를 찾는다.
+4. `verification/`의 접촉시트로 전체 흐름을 살핀다. 임시 미리보기로 각 페이지 PNG를 열고 최종 PDF도 실제 크기(100%)로 보며 글자 가독성·잘림·겹침을 확인한다. 그림은 본문에 배치된 크기에서 읽히는지 살핀다. 이때 `deliver.review_checklist`를 확인한다. 한 곳에서 결함을 찾으면 문서 전체에서 같은 종류를 찾는다.
 5. 원고·계약·스펙을 고치고 1번부터 다시 실행한다.
 
 한 회차에는 가장 눈에 띄는 결함 3개를 고친다. 최대 3회차에서 멈추고 남은 결함을 목록으로 보고한다. 결과가 바뀌지 않는 수정을 반복하지 않는다. 호스트가 이미지를 볼 수 없으면 이미지 경로와 점검 목록을 사용자에게 넘기고 화면 확인을 생략했다고 밝힌다.
@@ -27,7 +27,7 @@ Windows는 `KAMI_NATIVE_BIN`과 `WEASYPRINT_DLL_DIRECTORIES`에 실제 UCRT64 bi
 | 모드 | 검사 |
 |---|---|
 | `report` | 남은 `{{...}}` 자리표시자, 수식, 데이터 차트 drift, 페이지 렌더, 목차 페이지 번호와 링크 대상 페이지 대조, 입력 옆에 `content.json`이 있을 때 내용 대조 |
-| `slides` | 남은 자리표시자, 데이터 차트 drift, 렌더 페이지 수와 장수 일치, `slides`가 쓴 `content.json`의 내용 대조 |
+| `slides` | 남은 자리표시자, 데이터 차트 drift, 렌더 페이지 수와 장수 일치, 생성한 `assets/composed-content.json`과 덱에 원래 있던 `content.json`(있는 경우)의 내용 대조 |
 
 `ERROR`가 하나라도 있으면 `ready`는 false이고 `verdict`는 `NOT READY: ...`로 시작한다. 이 상태로 발행하지 않는다. `WARN`은 해당 페이지 이미지를 직접 보라는 신호다. `gaps`는 원고에 남은 `[DATA NEEDED: ...]` 표시이며, 비어 있지 않으면 최종 보고에 모두 나열한다. `READY: ...`도 자동 검사의 범위만 말하며 화면 검수를 대신하지 않는다.
 
@@ -36,7 +36,7 @@ Windows는 `KAMI_NATIVE_BIN`과 `WEASYPRINT_DLL_DIRECTORIES`에 실제 UCRT64 bi
 ```bash
 ./target/release/kami-ko inspect Generation_docs/문서폴더
 ./target/release/kami-ko browser-check Generation_docs/문서폴더
-./target/release/kami-ko check-content Generation_docs/문서폴더/content.json Generation_docs/문서폴더/문서.html
+./target/release/kami-ko check-content Generation_docs/새덱/content.json Generation_docs/새덱/slides.html
 ```
 
 - `inspect`: PDF 전 페이지 이미지·접촉시트, 경계 밖 텍스트, DOCX의 표 셀·폰트, PPTX의 본문·노트·표를 `verification/inspection.json`에 저장한다. 페이지 안의 겹침·작은 그림까지 자동 통과시키는 검사는 아니다.

@@ -1,0 +1,144 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+
+const require = createRequire(path.join(process.env.KAMI_RUNTIME_ROOT, 'package.json'));
+const {default: puppeteer} = await import(pathToFileURL(require.resolve('puppeteer')));
+const browser = await puppeteer.launch({headless:true,
+  args:process.env.KAMI_BROWSER_NO_SANDBOX === '1' ? ['--no-sandbox'] : []});
+try {
+  const page = await browser.newPage();
+  await page.setViewport({width:1400, height:900});
+  await page.setRequestInterception(true);
+  const url = pathToFileURL(path.resolve(process.argv[2])).href;
+  page.on('request', r => r.url() === url || r.url().startsWith('data:') ? r.continue() : r.abort());
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  const result = await page.evaluate(expected => {
+    const probe = new OffscreenCanvas(1, 1).getContext('2d', {willReadFrequently:true});
+    const visibleColors = new Map();
+    function painted(color, opacity = 1) {
+      if (color === 'none' || Number(opacity) <= 0) return false;
+      if (!visibleColors.has(color)) {
+        probe.clearRect(0, 0, 1, 1);
+        // Invalid canvas colors leave fillStyle unchanged.
+        probe.fillStyle = 'transparent';
+        probe.fillStyle = color;
+        probe.fillRect(0, 0, 1, 1);
+        visibleColors.set(color, probe.getImageData(0, 0, 1, 1).data[3] > 0);
+      }
+      return visibleColors.get(color);
+    }
+    function check(el, cell) {
+      el.scrollIntoView({block:'center',inline:'center'});
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      if (!el.checkVisibility({opacityProperty:true, visibilityProperty:true}) ||
+          !box.width || !box.height || style.color === 'rgba(0, 0, 0, 0)' ||
+          style.fill === 'none' && el.tagName === 'text' ||
+          el.scrollWidth > el.clientWidth+2 && el.clientWidth > 0 && el.matches('.txt')) {
+        throw Error('hidden/overflow '+el.textContent.slice(0,80));
+      }
+      if (cell) {
+        const svg = el.ownerSVGElement, frame = svg.getBoundingClientRect();
+        const scale = frame.width/svg.viewBox.baseVal.width;
+        if (box.left < frame.left+scale*Number(cell.dataset.left)-1 ||
+            box.right > frame.left+scale*Number(cell.dataset.right)+1 ||
+            box.top < frame.top-1 || box.bottom > frame.bottom+1) throw Error('clipped '+el.textContent);
+      }
+      for (const x of [.08,.5,.92]) for (const y of [.25,.5,.75]) {
+        const px = box.left+x*box.width, py = box.top+y*box.height;
+        if (py < 0 || py >= innerHeight) continue;
+        const top = document.elementFromPoint(px,py);
+        if (!top || !el.contains(top)) throw Error('covered '+el.tagName+' by '+top?.tagName+' '+el.textContent.slice(0,80));
+      }
+      return box;
+    }
+    const slides = [...document.querySelectorAll('section.slide')];
+    return (slides.length ? slides : [document.body]).map(root => {
+      const text = [], blocks = [];
+      let formula = 0, visual = 0;
+      const selector = '.cover-title,.cover-meta,main h1,main h2,main h3,main p,main li,main figcaption';
+      const rich = !slides.length && expected !== null;
+      const elements = root.querySelectorAll(slides.length ? '.txt' : selector + ',main pre,main img');
+      for (const el of elements) {
+        if (el.matches('img')) {
+          if (rich) blocks.push([{visual: visual++}]);
+          continue;
+        }
+        if (el.matches('pre')) {
+          check(el);
+          if (!rich) throw Error('undeclared code block');
+          blocks.push({code: el.innerText});
+          continue;
+        }
+        if (!el.textContent.trim() && !el.querySelector('mjx-container')) continue;
+        check(el);
+        if (!rich) {
+          text.push(el.innerText);
+          continue;
+        }
+        const parts = [];
+        function visit(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            if (node.data.trim()) {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const parent = node.parentElement;
+              if (!range.getBoundingClientRect().width ||
+                  !parent.checkVisibility({opacityProperty:true, visibilityProperty:true}) ||
+                  !painted(getComputedStyle(parent).webkitTextFillColor))
+                throw Error('hidden report text');
+            }
+            parts.push(node.data);
+          } else if (node.nodeName === 'MJX-CONTAINER') {
+            const template = document.createElement('template');
+            template.innerHTML = expected[formula];
+            if (!node.isEqualNode(template.content.firstChild)) throw Error('math SVG '+formula);
+            check(node.parentElement);
+            for (const svg of node.querySelectorAll(':scope > svg')) {
+              const frame = svg.getBoundingClientRect();
+              if (!frame.width || !frame.height) throw Error('empty math');
+              for (const glyph of svg.querySelectorAll('path,text')) {
+                const box = glyph.getBoundingClientRect();
+                const style = getComputedStyle(glyph);
+                if (!painted(style.fill, style.fillOpacity) &&
+                    !(parseFloat(style.strokeWidth) > 0 && painted(style.stroke, style.strokeOpacity)))
+                  throw Error('unpainted math glyph');
+                if (!glyph.checkVisibility({opacityProperty:true,visibilityProperty:true}) ||
+                    box.left < frame.left-1 || box.right > frame.right+1 ||
+                    box.top < frame.top-1 || box.bottom > frame.bottom+1)
+                  throw Error('hidden or clipped math glyph');
+              }
+            }
+            parts.push({math:formula++});
+          } else if (node.nodeName === 'BR') parts.push(' ');
+          else node.childNodes.forEach(visit);
+        }
+        visit(el);
+        blocks.push(parts);
+      }
+      if (!slides.length && root.querySelectorAll('mjx-container').length !== formula)
+        throw Error('unexpected math');
+      const tables = [...root.querySelectorAll('svg.kami-grid')].map(svg =>
+        [...svg.querySelectorAll('g[role=row]')].map(row =>
+          [...row.querySelectorAll('g[data-col]')].map(cell => {
+            for (const t of cell.querySelectorAll('text')) {
+              if (!t.textContent.trim()) continue;
+              check(t, cell);
+            }
+            return [...cell.querySelectorAll('text')].map(t=>t.textContent).join('');
+          })));
+      const images = [...root.querySelectorAll('img')].filter(el=>!el.closest('details')).map(el=>{
+        check(el);
+        if (!el.complete || !el.naturalWidth) throw Error('missing '+el.alt);
+        return el.src;
+      });
+      return {text,blocks,tables,images,notes:root.nextElementSibling?.querySelector('pre')?.textContent};
+    });
+  }, JSON.parse(fs.readFileSync(0, "utf8")));
+  process.stdout.write(JSON.stringify(result));
+} finally {
+  await browser.close();
+}

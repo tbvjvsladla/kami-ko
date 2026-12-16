@@ -1,0 +1,12 @@
+[
+  {
+    "id": "delay",
+    "attribute": "data-minutes",
+    "expected": 10
+  },
+  {
+    "id": "total",
+    "attribute": "data-total",
+    "expected": 15
+  }
+]

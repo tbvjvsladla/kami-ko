@@ -1,0 +1,19 @@
+{
+  "kind": "bar",
+  "svg": "bar.svg",
+  "caption": "Alpha 처리량 110건",
+  "reason": "월간 건수 비교",
+  "labels": [
+    "Alpha",
+    "110",
+    "Beta",
+    "75"
+  ],
+  "facts": [
+    {
+      "statement": "Alpha 처리량 110건",
+      "source": "facts.json visuals.bar",
+      "represented_at": "막대와 캡션"
+    }
+  ]
+}
