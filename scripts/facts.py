@@ -166,7 +166,7 @@ def compare_rows(where, rows, actual):
             equal(f"{where} row {i} col {j}", value, observed)
 
 
-def office(path, pages, source, pictures, blocks, fragments):
+def office(path, pages, source, pictures, blocks, fragments, math_source):
     if path.suffix == ".docx":
         from docx import Document
         from docx.oxml.ns import qn
@@ -174,7 +174,7 @@ def office(path, pages, source, pictures, blocks, fragments):
         if doc.element.xpath(".//w:vanish|.//w:webHidden"):
             raise ValueError("DOCX hidden text")
         if blocks is not None:
-            pictures[0] = verify_docx(doc, blocks, fragments, pictures[0])
+            pictures[0] = verify_docx(doc, blocks, fragments, pictures[0], math_source)
         else:
             compare_list("DOCX paragraph", pages[0]["text"], [p.text for p in doc.paragraphs if p.text.strip()])
         keys = source["report"][0]["tables"]
@@ -202,6 +202,13 @@ def office(path, pages, source, pictures, blocks, fragments):
         equal(where + " notes", compact(want["notes"]), compact(slide.notes_slide.notes_text_frame.text))
 
 
+def report_body(words, page_box):
+    # Running headers and folios interrupt paragraphs that span two pages.
+    top = page_box.content_box_y() * 0.75
+    bottom = top + page_box.height * 0.75
+    return pdf_stream("".join(w[4] for w in words if top <= (w[1] + w[3]) / 2 < bottom))
+
+
 def pdf(html, pages, slides, fragments):
     src = html.parent / "assets" / (html.stem + ".pdf-source.html")
     raw = src.read_text(encoding="utf8")
@@ -226,7 +233,9 @@ def pdf(html, pages, slides, fragments):
                     math_count += 1
                     x, y = box.content_box_x(), box.content_box_y()
                     region = pymupdf.Rect(x, y, x + box.width, y + box.height) * 0.75
-                    paths = len(box.element.findall(".//{*}path"))
+                    # MathJax uses empty paths for function application and nonbreaking space.
+                    paths = sum(1 for path in box.element.findall(".//{*}path")
+                                if path.get("d") or path.get("data-c") not in ("2061", "A0"))
                     ink = sum(region.contains(d["rect"].tl + (d["rect"].br - d["rect"].tl) * 0.5)
                               for d in drawings if d["type"] in ("f", "fs"))
                     if ink < paths or not page.rect.contains(region):
@@ -238,9 +247,9 @@ def pdf(html, pages, slides, fragments):
             words = page.get_text("words")
             equal(where + " text positions", True, words == ref[n].get_text("words"))
             positions.append([word[:5] for word in words])
-            observed.append(pdf_stream(text))
+            observed.append(pdf_stream(text) if slides else report_body(words, layout[n]._page_box))
     if fragments:
-        equal("PDF math regions", sum(f.count("<svg ") for f in fragments), math_count)
+        equal("PDF math regions", len(fragments), math_count)
     for n, want in enumerate(pages):
         body = observed[n] if slides else "".join(observed)
         for text in want["text"]:
@@ -263,11 +272,11 @@ def verify(raw, charts, html, mode):
     if mode not in ("report", "slides"):
         raise ValueError("facts.json mode")
     slides = mode == "slides"
-    blocks = fragments = None
+    blocks = fragments = math_source = None
     if not slides and any(not isinstance(s, str) for s in source["report"][0]["text"]):
         values = resolve(source)
-        blocks, fragments = report_blocks(source["report"][0], html.parent / "document.json",
-                                          lambda text: substitute(text, values))
+        blocks, fragments, math_source = report_blocks(
+            source["report"][0], html.parent / "document.json", lambda text: substitute(text, values))
     result = subprocess.run([os.environ["KAMI_NODE"], Path(__file__).with_name("facts_dom.mjs"), html],
                             input=json.dumps(fragments).encode(), capture_output=True, timeout=90)
     if result.returncode:
@@ -285,6 +294,8 @@ def verify(raw, charts, html, mode):
         if blocks is None:
             compare_list(where, want["text"], got["text"])
         else:
+            equal(where + " algorithm rows", {str(k): v for k, v in math_source[3].items()},
+                  got["algorithms"])
             equal(where + " report blocks", blocks, normalize(got["blocks"]))
         equal(where + " tables", len(want["tables"]), len(got["tables"]))
         if slides:
@@ -297,7 +308,7 @@ def verify(raw, charts, html, mode):
             images.append(visual(html.parent / "assets" / name, source["visuals"][key], uri, charts.get(key)))
         pictures.append(images)
     equal("visual coverage", sorted(source["visuals"]), sorted(k for p in pages for k in p["visuals"]))
-    office(html.with_suffix(".pptx" if slides else ".docx"), pages, source, pictures, blocks, fragments)
+    office(html.with_suffix(".pptx" if slides else ".docx"), pages, source, pictures, blocks, fragments, math_source)
     positions = pdf(html, pages, slides, fragments)
     record = html.parent / "assets" / (html.stem + ".facts.json")
     # Embed the validated JSON directly so replay uses the same decimal literals.

@@ -28,3 +28,38 @@ DOCX는 문단·제목·목록·표·그림을 포함하는 협업 파일이다.
 [시각자료 계약](visuals.md)의 `landscape:true`는 그림과 캡션을 함께 가로 페이지에 놓고 HTML/PDF·DOCX section에 반영한다. PDF 페이지 치수와 DOCX section을 검사하고 두 파일의 실제 렌더에서 캡션·앞뒤 본문·페이지 경계를 확인한다. 이미지를 90도 회전하거나 전체 문서를 가로화한 결과는 이 요구를 충족하지 않는다.
 
 넓은 표·이미지·관련 설명을 함께 배치하려면 확정 Markdown의 `::: {.kami-landscape}`와 닫는 `:::`로 묶는다. 블록은 중첩하지 않는다. 블록 내부의 시각자료 계약은 `landscape:false`로 두어 경계를 이중으로 만들지 않는다. 이것도 사용자가 작성해야 하는 원시 문서 문법이 아니라 에이전트의 조판 입력이다.
+
+## 논문형 의사코드
+
+장문 원고의 최상위 블록에 다음처럼 쓴다. 첫 행에는 Algorithm, 정수 번호, 제목을 차례로 둔다. Require와 Ensure는 들여쓰지 않고 본문 중간에도 쓸 수 있다. 본문 줄번호는 블록마다 1부터 시작한다. 한 블록 안에서 같은 수의 공백으로 한 단계씩 들여쓴다.
+
+```pseudocode
+Algorithm 7 양수 합
+Require: 입력 $x$
+Ensure: 합 $s$
+$s=0$
+for 각 항 $a$
+  if $a>0$
+    $s=s+a$
+  end if
+end for
+return $s$
+```
+
+for, while, if, procedure, function은 end 또는 end와 시작 키워드로 닫는다. else와 else if는 if와 같은 깊이에 둔다. 행 안에서 인라인 식을 달러 기호 한 쌍으로 감싼다. 빈 줄은 건너뛴다. 제목과 전제는 다음 행과 함께 두고 긴 알고리즘은 행 사이에서 쪽을 나눈다. Word에서는 번호와 본문을 탭으로 구분한 문단을 편집할 수 있다.
+
+LaTeX는 아래처럼 독립 환경으로 쓰거나 algorithmic 또는 algpseudocode 펜스에 넣는다. 명령은 한 줄에 하나씩 쓰며 들여쓰기는 명령으로 계산한다.
+
+```algpseudocode
+\begin{algorithm}
+\caption{검산}
+\begin{algorithmic}[1]
+\Require $s$
+\If{$s>0$}
+\State \Return $\frac{s}{2}$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+```
+
+Require, Ensure, State, Return, For, While, If, ElsIf, Else, Procedure, Function과 대응하는 End 명령을 지원한다. 대문자 명령도 허용한다. Procedure와 Function에는 이름과 인자를 각각 중괄호로 감싸고 조건식은 달러 기호까지 중괄호 안에 둔다. caption에 Algorithm 7처럼 번호와 제목을 함께 주면 그 번호를 유지한다. 생략한 번호에는 문서의 의사코드 등장 순서를 쓴다. 지원하지 않는 명령, 닫히지 않은 식, 잘못된 블록 짝은 빌드 오류다. [원자료 작성법](facts.md#의사코드-원자료)을 함께 따른다.

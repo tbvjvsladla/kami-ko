@@ -635,7 +635,7 @@ def _render_latex_counted(raw: str) -> tuple[str, int]:
         else:
             pieces.append(
                 '<span class="latex-inline-svg" '
-                'style="display:inline-block;vertical-align:middle;'
+                'style="display:inline;'
                 'white-space:nowrap;">'
                 + fragment
                 + "</span>"

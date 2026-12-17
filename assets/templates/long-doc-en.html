@@ -369,6 +369,14 @@
 
   /* CHAPTER BREAK */
   .chapter { break-before: page; }
+  .kami-algorithm-block { margin: 12pt 0; }
+  .kami-algorithm { position: relative; break-inside: avoid; padding-block: 1pt; }
+  .kami-algorithm p { margin: 0; text-align: left; overflow-wrap: anywhere; }
+  .kami-algorithm strong { font-weight: 700; }
+  .kami-algorithm.title { border-top: 1pt solid; border-bottom: .5pt solid; padding: 4pt 0; margin-bottom: 3pt; }
+  .kami-algorithm.title, .kami-algorithm.given { break-after: avoid; }
+  .kami-algorithm.last { border-bottom: 1pt solid; padding-bottom: 4pt; }
+  .kami-algorithm .line-number { display: inline-block; width: 25pt; text-align: right; font-variant-numeric: tabular-nums; color: #504e49; }
 </style>
 </head>
 <body>

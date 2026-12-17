@@ -152,7 +152,7 @@ async function main() {
     },
   });
   // 수식 간 ID 참조를 없애 각 SVG를 독립적으로 Office에 넣을 수 있게 한다.
-  const svg = new SVG({ fontCache: "none" });
+  const svg = new SVG({ fontCache: "none", linebreaks: { inline: false } });
   const doc = mathjax.document("", {
     InputJax: tex,
     OutputJax: svg,
@@ -185,8 +185,29 @@ async function main() {
     const node = await doc.convertPromise(source, { display });
     if (tex.parseOptions.tags.redo) throw Error(`formula ${index + 1}: unresolved reference`);
     fixTaggedLayout(adaptor, node);
+    // MathJax SVG coordinates use 1000 units per em. Align the bottom
+    // of the inline box once, independently of the surrounding font's ex.
+    const root = adaptor.childNodes(node).find(el => adaptor.kind(el) === "svg");
+    let [x, y, width, height] = adaptor.getAttribute(root, "viewBox").split(/\s+/).map(Number);
+    // A slanted base can push a tilde beyond the nominal advance (e.g. \tilde f).
+    if (adaptor.tags(root, "path").some(el => adaptor.getAttribute(el, "data-c") === "2DC")) {
+      x -= 120;
+      width += 240;
+    }
+    // Pretendard's fallback text ascenders exceed the TeX text box.
+    if (adaptor.tags(root, "text").length) {
+      y -= 150;
+      height += 300;
+    }
+    adaptor.setAttribute(root, "viewBox", [x, y, width, height].join(" "));
+    const depth = (y + height) / 1000;
+    adaptor.setAttribute(root, "width", width / 1000 + "em");
+    adaptor.setAttribute(root, "height", height / 1000 + "em");
+    adaptor.setAttribute(root, "style", `display:block;max-width:100%;height:${height / 1000}em;margin:auto`);
+    adaptor.setAttribute(node, "style", display ? "display:block" :
+      `display:inline-block;overflow:hidden;position:relative;max-width:100%;vertical-align:${-depth}em`);
     // 수학 기호 path는 유지하고 SVG의 한·영 텍스트 fallback은 Pretendard로 지정한다.
-    const output = adaptor.outerHTML(node).replace(/font-family="[^"]*"/g, 'font-family="Pretendard, sans-serif"');
+    const output = adaptor.serializeXML(node).replace(/font-family="[^"]*"/g, 'font-family="Pretendard, sans-serif"');
     if (output.includes("data-mjx-error") || output.includes("<merror")) {
       throw new Error(`formula ${index + 1} produced a MathJax error node`);
     }

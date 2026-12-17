@@ -50,4 +50,15 @@ cp examples/facts/slides-content.json "$work/deck/content.json"
  {"visual":"heat"}, "heatmap · 서비스별 월간 장애 건수"]
 ```
 
-재검사할 때 세 파일과 같은 폴더의 document.json과 assets도 보존한다. 원고의 수식·코드와 대조한 뒤 원자료의 TeX로 MathJax 그림을 다시 만든다. HTML의 문단과 SVG, DOCX 문단과 그림, PDF의 본문과 수식 영역을 검사한다. 미해결 수식 참조는 렌더 오류다.
+재검사할 때 세 파일과 같은 폴더의 document.json과 assets도 보존한다. 원고의 수식·코드와 대조한 뒤 원자료의 TeX로 MathJax 그림을 다시 만든다. HTML의 문단과 SVG, DOCX 문단과 OMML 구조·기호·번호, 대체 그림의 내용·크기·기준선, PDF의 본문과 수식 영역을 검사한다. 미해결 수식 참조는 렌더 오류다. 문장에 쓴 `\eqref{eq:ratio}`는 facts의 일반 문자열에 표시값 `(A.2)`로 적는다. 수식 객체 안에서는 `\eqref`, `\tag`, `\label`을 포함한 원문을 유지한다.
+
+## 의사코드 원자료
+
+report[0].text에서 의사코드 한 블록을 다음 객체 하나로 적는다. algorithm은 펜스 언어(pseudocode, algorithmic, algpseudocode) 또는 독립 환경의 Pandoc 형식(tex 또는 latex)이다. source에는 펜스 안의 원문 또는 환경 전체를 들여쓰기까지 보존한다. rows에는 독립 원자료를 보고 표시할 각 행의 깊이와 문구를 순서대로 적는다. 깊이는 0부터 센다. 제목·Require·Ensure에는 줄번호를 붙이지 않는다. 행 안의 달러 기호와 TeX는 그대로 둔다.
+
+```json
+{"algorithm":"pseudocode","source":"Algorithm 7 합\nfor 각 항\n  더한다\nend for\nreturn $s$",
+ "rows":[[0,"Algorithm 7 합"],[0,"1. for 각 항"],[1,"2. 더한다"],[0,"3. end for"],[0,"4. return $s$"]]}
+```
+
+LaTeX의 For와 While에는 do, If에는 then이 붙는다. State 자체는 표시하지 않는다. 예를 들어 첫 알고리즘의 독립 환경에서 첫 명령이 `\State \Return $x$`라면 제목과 반환 행은 `[[0,"Algorithm 1"],[0,"1. return $x$"]]`다. 일반 코드와 별도 수식은 기존 형식을 유지한다.

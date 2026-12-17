@@ -46,7 +46,12 @@ def font_xml(properties, prefix="w"):
             properties.append(node)
 
 
-if mode == "report-tables":
+if mode == "report-references":
+    from report_math import resolve_blocks
+    blocks = json.load(sys.stdin)
+    resolve_blocks(blocks)
+    print(json.dumps(blocks, ensure_ascii=False))
+elif mode == "report-tables":
     from table_layout import report_tables
     screen, office = report_tables(Path(sys.argv[3]).read_text(encoding="utf-8"))
     Path(sys.argv[3]).write_text(screen, encoding="utf-8")
@@ -369,8 +374,12 @@ elif mode == "docx-format":
                         font_xml(run._r.get_or_add_rPr())
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)
+    from office_math import apply_math
+    from report_algorithm import format_docx
+    format_docx(doc)
+    equations = apply_math(doc, target.parent)
     doc.save(target)
-    print(json.dumps({"docx":str(target),"tables":len(doc.tables),"paragraphs":len(doc.paragraphs)}))
+    print(json.dumps({"docx":str(target),"math":equations,"tables":len(doc.tables),"paragraphs":len(doc.paragraphs)}))
 elif mode == "render-slides":
     from pptx import Presentation
     from pptx.dml.color import RGBColor

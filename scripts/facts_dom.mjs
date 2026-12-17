@@ -1,10 +1,12 @@
-import fs from 'node:fs';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 
 const require = createRequire(path.join(process.env.KAMI_RUNTIME_ROOT, 'package.json'));
 const {default: puppeteer} = await import(pathToFileURL(require.resolve('puppeteer')));
+const chunks = [];
+for await (const chunk of process.stdin) chunks.push(chunk);
+const expectedMath = JSON.parse(Buffer.concat(chunks).toString("utf8"));
 const browser = await puppeteer.launch({headless:true,
   args:process.env.KAMI_BROWSER_NO_SANDBOX === '1' ? ['--no-sandbox'] : []});
 try {
@@ -57,7 +59,7 @@ try {
     }
     const slides = [...document.querySelectorAll('section.slide')];
     return (slides.length ? slides : [document.body]).map(root => {
-      const text = [], blocks = [];
+      const text = [], blocks = [], algorithms = {};
       let formula = 0, visual = 0;
       const selector = '.cover-title,.cover-meta,main h1,main h2,main h3,main p,main li,main figcaption';
       const rich = !slides.length && expected !== null;
@@ -72,6 +74,20 @@ try {
           if (!rich) throw Error('undeclared code block');
           blocks.push({code: el.innerText});
           continue;
+        }
+        const row = el.parentElement.closest('.kami-algorithm');
+        if (row) {
+          if (!rich) throw Error('undeclared algorithm');
+          const name = row.dataset.customStyle;
+          const [,role,depth] = name.split('-');
+          const number = row.querySelector('.line-number');
+          const indent = ['body','last'].includes(role) ? 30+14*Number(depth) : 0;
+          const box = el.getBoundingClientRect();
+          if (Math.abs(box.left-row.getBoundingClientRect().left-indent*4/3) > 1 ||
+              el.scrollWidth > el.clientWidth+2 || !!number !== !!indent ||
+              number && check(number).right >= box.left)
+            throw Error('algorithm indentation or number overlap');
+          algorithms[blocks.length] = name;
         }
         if (!el.textContent.trim() && !el.querySelector('mjx-container')) continue;
         check(el);
@@ -96,7 +112,7 @@ try {
             const template = document.createElement('template');
             template.innerHTML = expected[formula];
             if (!node.isEqualNode(template.content.firstChild)) throw Error('math SVG '+formula);
-            check(node.parentElement);
+            check(node);
             for (const svg of node.querySelectorAll(':scope > svg')) {
               const frame = svg.getBoundingClientRect();
               if (!frame.width || !frame.height) throw Error('empty math');
@@ -135,9 +151,9 @@ try {
         if (!el.complete || !el.naturalWidth) throw Error('missing '+el.alt);
         return el.src;
       });
-      return {text,blocks,tables,images,notes:root.nextElementSibling?.querySelector('pre')?.textContent};
+      return {text,blocks,algorithms,tables,images,notes:root.nextElementSibling?.querySelector('pre')?.textContent};
     });
-  }, JSON.parse(fs.readFileSync(0, "utf8")));
+  }, expectedMath);
   process.stdout.write(JSON.stringify(result));
 } finally {
   await browser.close();

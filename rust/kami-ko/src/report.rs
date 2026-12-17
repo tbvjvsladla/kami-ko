@@ -429,9 +429,14 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
         tables: 0,
         docx_replacements: Vec::new(),
     };
+    fs::write(output.join("document.json"), serde_json::to_vec(&ast)?)?;
+    ast["blocks"] = serde_json::from_str(&ctx.adapter(
+        "report-references",
+        &[],
+        Some(&serde_json::to_string(&ast["blocks"])?),
+    )?)?;
     visit(ctx, &mut ast["blocks"], source_dir, &output, &mut assets)?;
     let ast_json = serde_json::to_string(&ast)?;
-    fs::write(output.join("document.json"), &ast_json)?;
     let fragment = ctx.pandoc(
         &["-f", "json", "-t", "html5", "--mathjax", "--wrap=none"],
         &ast_json,
