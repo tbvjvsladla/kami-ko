@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" role="img" aria-labelledby="kami-hook-title kami-hook-desc">
+  <title id="kami-hook-title">kami-ko 단독 실행과 선택형 --form-spec 외부 양식 오버레이 계약</title>
+  <desc id="kami-hook-desc">kami-ko는 --form-spec을 생략하면 기존과 100% 동일하게 단독 실행되며, --form-spec JSON을 전달하면 Fail-Closed 검증 후 표지·로고·헤더/푸터·색상·DOCX 메타를 덮어쓴다</desc>
+  <defs>
+    <marker id="k-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#1B365D"/>
+    </marker>
+    <marker id="k-arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 Z" fill="#504e49"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="260" rx="12" fill="#f5f4ed"/>
+
+  <text x="32" y="38" font-family="Pretendard, sans-serif" font-size="18.5" font-weight="700" fill="#141413">kami-ko 선택형 --form-spec 외부 개입 계약</text>
+  <text x="32" y="60" font-family="Pretendard, sans-serif" font-size="12.5" fill="#504e49">특정 회사나 외부 스킬을 알지 않는 중립 JSON 스키마(schema_version: 1)만 수신한다</text>
+
+  <!-- Input -->
+  <rect x="32" y="106" width="150" height="92" rx="8" fill="#faf9f5" stroke="#504e49" stroke-width="1.4"/>
+  <text x="107" y="142" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="14" font-weight="700" fill="#141413">INPUT.md</text>
+  <text x="107" y="164" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" fill="#504e49">원고 · 시각자료 JSON</text>
+  <text x="107" y="182" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" fill="#504e49">(선택) facts.json</text>
+
+  <!-- Standalone Path -->
+  <rect x="240" y="84" width="290" height="62" rx="8" fill="#faf9f5" stroke="#504e49" stroke-width="1.3"/>
+  <text x="256" y="108" font-family="Pretendard, sans-serif" font-size="13" font-weight="700" fill="#141413">단독 실행 (--form-spec 생략)</text>
+  <text x="256" y="130" font-family="Pretendard, sans-serif" font-size="11.5" fill="#504e49">기본 KAMI 표지·스타일 · 기존 판과 100% 동일 출력</text>
+
+  <!-- Form-Spec Path -->
+  <rect x="240" y="166" width="290" height="72" rx="8" fill="#faf9f5" stroke="#1B365D" stroke-width="1.8"/>
+  <text x="256" y="190" font-family="Pretendard, sans-serif" font-size="13" font-weight="700" fill="#1B365D">외부 양식 개입 (--form-spec SPEC.json)</text>
+  <text x="256" y="210" font-family="Pretendard, sans-serif" font-size="11.5" fill="#504e49">로고 매직바이트·CSS 보안·경로 Fail-Closed 검증</text>
+  <text x="256" y="226" font-family="Pretendard, sans-serif" font-size="10.5" fill="#1B365D">표지·로고·헤더/푸터·색상·extra_css·DOCX 메타</text>
+
+  <!-- Output -->
+  <rect x="594" y="102" width="294" height="114" rx="8" fill="#1B365D"/>
+  <text x="741" y="132" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="15" font-weight="700" fill="#faf9f5">HTML · PDF · DOCX · build.json</text>
+  <line x1="616" y1="146" x2="866" y2="146" stroke="#504e49" stroke-width="1"/>
+  <text x="741" y="168" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" fill="#faf9f5">• form_spec.applied / stem 기록</text>
+  <text x="741" y="188" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" fill="#faf9f5">• facts.json 검증 (표지 로고 예외 + DOCX 메타 정합)</text>
+  <text x="741" y="206" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" fill="#e8e6dc">• deliver.ready: true 일관 보장</text>
+
+  <!-- Connectors -->
+  <path d="M182,135 L210,135 L210,115 L237,115" fill="none" stroke="#504e49" stroke-width="1.6" marker-end="url(#k-arrow-gray)"/>
+  <path d="M182,168 L210,168 L210,202 L237,202" fill="none" stroke="#1B365D" stroke-width="2" marker-end="url(#k-arrow)"/>
+  <path d="M530,115 L562,115 L562,145 L591,145" fill="none" stroke="#504e49" stroke-width="1.6" marker-end="url(#k-arrow-gray)"/>
+  <path d="M530,202 L562,202 L562,175 L591,175" fill="none" stroke="#1B365D" stroke-width="2" marker-end="url(#k-arrow)"/>
+</svg>

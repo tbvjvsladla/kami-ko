@@ -115,6 +115,21 @@ $$r = \frac{a}{b}\tag{A.2}\label{eq:ratio}$$
 /설치된/kami-ko/target/release/kami-ko report-package 원고.md
 ```
 
+### 선택형 외부 양식 오버레이 계약 (`--form-spec`)
+
+`report`와 `report-package` 하위 명령은 선택형 `--form-spec SPEC.json` 옵션을 지원합니다. 이 옵션은 특정 기관명이나 외부 도구를 알지 않는 중립 JSON 스키마(`schema_version: 1`)만 수신합니다.
+
+<img src="./assets/form-spec-hook.svg" width="100%" alt="kami-ko 단독 실행과 선택형 --form-spec 외부 양식 오버레이 계약 흐름">
+
+- **단독 실행 보장**: `--form-spec`을 생략하면 기존 판본과 100% 동일한 표지·스타일·파일명으로 출력됩니다.
+- **Fail-Closed 검증**: `--form-spec`을 전달했을 때 JSON 형식 오류, 로고 파일 누락·손상(PNG/JPEG/WebP/SVG 매직바이트 검사), 허용되지 않은 CSS 구문이 있으면 기본 양식으로 폴백하지 않고 즉시 실패합니다.
+- **지원 범위**: 표지 상단 문구(`cover.eyebrow`)·로고(`cover.logo_path`)·부제·기관명·추가 메타(`cover.meta_extra`), 쪽 머리글/바닥글(`page.*`), 브랜드 색상·추가 CSS(`style.brand_color`, `style.extra_css_path`), DOCX 제목색·속성(`docx.*`), 출력 파일 접두어(`output.stem`).
+- **`facts.json` 정합**: 표지 로고(`.cover-logo img`)는 본문 그림 수 검증에서 제외되며, DOCX 메타데이터(`author`+`date`)도 표지 문단과 일치시켜 `deliver.ready: true`를 유지합니다.
+
+```bash
+/설치된/kami-ko/target/release/kami-ko report 원고.md 출력폴더 --form-spec form-spec.json
+```
+
 ### 3. 변환 성공과 읽을 수 있는 결과를 구분합니다
 
 `inspect`는 PDF 전 페이지 이미지, DOCX 표·폰트, PPTX 본문·노트·16:9 구조를 확인합니다. `browser-check`는 1400px·800px 화면에서 글꼴·이미지·표·노트를 검사합니다. 에이전트는 생성된 이미지를 직접 보고 넘침과 작은 그림도 확인해야 합니다.

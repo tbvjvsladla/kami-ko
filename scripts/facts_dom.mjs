@@ -146,7 +146,7 @@ try {
             }
             return [...cell.querySelectorAll('text')].map(t=>t.textContent).join('');
           })));
-      const images = [...root.querySelectorAll('img')].filter(el=>!el.closest('details')).map(el=>{
+      const images = [...root.querySelectorAll('img')].filter(el=>!el.closest('details') && !el.closest('.cover-logo')).map(el=>{
         check(el);
         if (!el.complete || !el.naturalWidth) throw Error('missing '+el.alt);
         return el.src;

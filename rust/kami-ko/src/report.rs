@@ -370,11 +370,23 @@ fn svg_end(html: &str, start: usize) -> Result<usize> {
     Ok(cursor)
 }
 
-pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
+pub fn build(
+    ctx: &Context,
+    source: &Path,
+    output: &Path,
+    form_spec: Option<&Path>,
+) -> Result<Value> {
+    let loaded_spec = form_spec
+        .map(crate::form_spec::LoadedFormSpec::load)
+        .transpose()?;
+    let stem = loaded_spec.as_ref().map_or("report", |s| s.stem());
+    let pdf_name = format!("{stem}.pdf");
+    let docx_name = format!("{stem}.docx");
+    let html_name = format!("{stem}.html");
     let source = fs::canonicalize(source)?;
     fs::create_dir_all(output.join("assets"))?;
     let output = fs::canonicalize(output)?;
-    if output.join("report.pdf").exists() || output.join("report.docx").exists() {
+    if output.join(&pdf_name).exists() || output.join(&docx_name).exists() {
         return Err("최종 산출물이 이미 있습니다. 새 출력 폴더를 사용하세요.".into());
     }
     let source_dir = source.parent().ok_or("입력 디렉터리 없음")?;
@@ -477,6 +489,9 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     css.push_str("@page kami-landscape{size:297mm 210mm;margin:20mm 22mm 22mm}.kami-landscape{page:kami-landscape;break-before:page;break-after:page}.kami-visual{margin:8mm 0;break-inside:avoid}.kami-visual img{display:block;margin:auto;max-width:100%;object-fit:contain}.kami-visual figcaption{font-size:9pt;color:#504e49;margin-top:4mm}@media screen{.kami-landscape{width:253mm;max-width:none;background:#f5f4ed;padding:10mm;margin:10mm 0}} ");
     css.push_str("table{table-layout:fixed}td code,th code{font-size:inherit;word-break:break-all;display:inline-block;max-width:100%;vertical-align:top}figure.mermaid-figure{break-inside:avoid}figure.mermaid-figure img{max-height:200mm;object-fit:contain}.cover-title{word-break:keep-all}");
     css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Pretendard,sans-serif;break-inside:auto}code{font-family:Pretendard,sans-serif}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
+    if let Some(ref spec) = loaded_spec {
+        css.push_str(&spec.extra_css());
+    }
     let mut toc = String::new();
     let mut toc_rows = Vec::new();
     for block in ast["blocks"].as_array().ok_or("문서 blocks 없음")? {
@@ -493,16 +508,22 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     }
     let author = plain(&meta["author"]);
     let date = plain(&meta["date"]);
+    let cover_section = match loaded_spec {
+        Some(ref spec) => spec.cover_html(&title, &author, &date),
+        None => format!(
+            "<section class=\"cover\"><div><div class=\"cover-eyebrow\">KAMI · REPORT</div><h1 class=\"cover-title\">{}</h1></div><p class=\"cover-meta\">{}<br>{}</p></section>",
+            esc(&title),
+            esc(&author),
+            esc(&date),
+        ),
+    };
     let html = format!(
-        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"{}\"><style>{css}</style></head><body><section class=\"cover\"><div><div class=\"cover-eyebrow\">KAMI · REPORT</div><h1 class=\"cover-title\">{}</h1></div><p class=\"cover-meta\">{}<br>{}</p></section><nav class=\"toc\"><h2>{}</h2>{toc}</nav><main>{fragment}</main></body></html>",
+        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"{}\"><style>{css}</style></head><body>{cover_section}<nav class=\"toc\"><h2>{}</h2>{toc}</nav><main>{fragment}</main></body></html>",
         esc(&title),
         esc(&author),
-        esc(&title),
-        esc(&author),
-        esc(&date),
         if lang == "en" { "Contents" } else { "목차" }
     );
-    let html_path = output.join("report.html");
+    let html_path = output.join(&html_name);
     fs::write(&html_path, &html)?;
     call(
         ctx.command(&ctx.python, 300)
@@ -518,11 +539,12 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     };
     let html = fs::read_to_string(&html_path)?;
     // WeasyPrint는 keep-all을 무시하므로 PDF 전용 사본에만 한글 어절 결합 문자를 넣는다.
-    let pdf_source = output.join("assets/report.pdf-source.html");
+    let pdf_source = output.join(format!("assets/{stem}.pdf-source.html"));
     fs::write(&pdf_source, crate::hangul::join_hangul_words(&html))?;
+    let pdf_path = output.join(&pdf_name);
     let pdf: Value = serde_json::from_str(&ctx.adapter(
         "render-pdf",
-        &[&pdf_source, &output.join("report.pdf")],
+        &[&pdf_source, &pdf_path],
         None,
     )?)?;
     let docx_html = office_html(ctx, &office_source, &output, &assets.docx_replacements)?;
@@ -533,7 +555,19 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
     } else {
         docx_html
     };
-    fs::write(output.join("report.docx-source.html"), &docx_html)?;
+    let docx_html = if loaded_spec.is_some() && !author.is_empty() && !date.is_empty() {
+        let old_meta = format!("<meta name=\"author\" content=\"{}\">", esc(&author));
+        let new_meta = format!(
+            "<meta name=\"author\" content=\"{} {}\">",
+            esc(&author),
+            esc(&date)
+        );
+        docx_html.replacen(&old_meta, &new_meta, 1)
+    } else {
+        docx_html
+    };
+    fs::write(output.join(format!("{stem}.docx-source.html")), &docx_html)?;
+    let docx_path = output.join(&docx_name);
     ctx.pandoc(
         &[
             "-f",
@@ -541,17 +575,17 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
             "-t",
             "docx",
             "-o",
-            output
-                .join("report.docx")
+            docx_path
                 .to_str()
                 .ok_or("DOCX 경로 인코딩 오류")?,
         ],
         &docx_html,
     )?;
+    let docx_style = loaded_spec.as_ref().and_then(|s| s.docx_style_json());
     let docx: Value = serde_json::from_str(&ctx.adapter(
         "docx-format",
-        &[&output.join("report.docx"), Path::new(lang)],
-        None,
+        &[&docx_path, Path::new(lang)],
+        docx_style.as_deref(),
     )?)?;
     call(
         ctx.command(&ctx.python, 45)
@@ -565,7 +599,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
         &DeliverInputs {
             html: &html,
             html_path: &html_path,
-            pdf_path: &output.join("report.pdf"),
+            pdf_path: &pdf_path,
             pages: pdf["pages"].as_u64().unwrap_or(0),
             charts: assets.charts,
             math: assets.math,
@@ -574,7 +608,14 @@ pub fn build(ctx: &Context, source: &Path, output: &Path) -> Result<Value> {
             content: source_dir.join("content.json"),
         },
     );
-    let result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"charts":assets.charts,"math":assets.math,"source_images":assets.images,"tables":assets.tables,"deliver":delivery});
+    let mut result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"charts":assets.charts,"math":assets.math,"source_images":assets.images,"tables":assets.tables,"deliver":delivery});
+    if let Some(ref spec) = loaded_spec {
+        result["form_spec"] = json!({
+            "applied": true,
+            "path": spec.source_path,
+            "stem": stem
+        });
+    }
     fs::write(
         output.join("build.json"),
         serde_json::to_string_pretty(&result)?,
@@ -615,10 +656,15 @@ fn deliver(ctx: &Context, inputs: &DeliverInputs<'_>) -> Value {
         &issues,
     );
     if inputs.pages > 0 {
+        let pdf_label = inputs
+            .pdf_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("report.pdf");
         delivery.line(
             Status::Ok,
             "render",
-            format!("report.pdf ({}쪽)", inputs.pages),
+            format!("{pdf_label} ({}쪽)", inputs.pages),
         );
     } else {
         delivery.line(Status::Error, "render", "PDF 쪽 수를 읽지 못했습니다");

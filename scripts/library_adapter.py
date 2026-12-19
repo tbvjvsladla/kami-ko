@@ -227,7 +227,14 @@ elif mode == "docx-format":
     from docx.oxml.ns import qn
     target = Path(sys.argv[3])
     document_lang = "en-US" if len(sys.argv)>4 and sys.argv[4]=="en" else "ko-KR"
+    raw_style = "" if sys.stdin.isatty() else sys.stdin.read().strip()
+    style_override = json.loads(raw_style) if raw_style else {}
+    heading_color = (style_override.get("heading_color") or "1B365D").lstrip("#")
     doc = Document(target)
+    if style_override.get("author"):
+        doc.core_properties.author = str(style_override["author"])
+    if style_override.get("company"):
+        doc.core_properties.category = str(style_override["company"])
     from copy import deepcopy
     from docx.enum.section import WD_ORIENT
     landscape = False
@@ -317,7 +324,7 @@ elif mode == "docx-format":
     for name, size in [("Title", 28), ("Heading 1", 21), ("Heading 2", 16), ("Heading 3", 12)]:
         style = doc.styles[name]
         style.font.size = Pt(size)
-        style.font.color.rgb = RGBColor.from_string("1B365D")
+        style.font.color.rgb = RGBColor.from_string(heading_color)
         style.paragraph_format.keep_with_next = True
     for table in doc.tables:
         table.autofit = True

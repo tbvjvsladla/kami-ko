@@ -1,6 +1,7 @@
 //! 두 문서 모드의 프로젝트 전용 실행 진입점.
 mod chart;
 mod deliver;
+mod form_spec;
 mod geometry;
 mod hangul;
 mod inventory;
@@ -356,7 +357,7 @@ fn main() -> Result<()> {
     }
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
+            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT [--form-spec SPEC.json] | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] [--form-spec SPEC.json] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
             VERSION.trim()
         );
         return Ok(());
@@ -367,10 +368,24 @@ fn main() -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&result)?);
         return Ok(());
     }
+    let mut form_spec: Option<PathBuf> = None;
+    if let Some(pos) = args.iter().position(|value| value == "--form-spec") {
+        if !matches!(
+            args.first().map(String::as_str),
+            Some("report" | "report-package")
+        ) {
+            return Err("--form-spec 옵션은 report 또는 report-package 명령에서만 사용할 수 있습니다.".into());
+        }
+        let spec_path = args
+            .get(pos + 1)
+            .ok_or("--form-spec 뒤에 JSON 파일 경로가 필요합니다")?;
+        form_spec = Some(PathBuf::from(spec_path));
+        args.drain(pos..=pos + 1);
+    }
     let ctx = Context::new()?;
     let result = match args.first().map(String::as_str) {
         Some("doctor") if args.len() == 1 => ctx.doctor()?,
-        Some("report") if args.len() == 3 => report::build(&ctx, Path::new(&args[1]), Path::new(&args[2]))?,
+        Some("report") if args.len() == 3 => report::build(&ctx, Path::new(&args[1]), Path::new(&args[2]), form_spec.as_deref())?,
         Some("package-path") if args.len() == 2 || args.len() == 4 && args[2] == "--at" => package::resolve(&ctx, &args[1], args.get(3).map(String::as_str))?,
         Some("prepare-package") if args.len() == 2 || args.len() == 4 && args[2] == "--at" => { let (path, record) = package::create(&ctx, &args[1], args.get(3).map(String::as_str))?; json!({"package_path":path,"record":record}) },
         Some("report-package") if args.len() == 2 || args.len() == 3 && args[2] != "--at" || args.len() == 4 && args[2] == "--at" || args.len() == 5 && args[2] != "--at" && args[3] == "--at" => {
@@ -379,9 +394,12 @@ fn main() -> Result<()> {
                 Some(value) => value.clone(),
                 None => package::source_subject(source)?,
             };
+            if let Some(spec) = form_spec.as_deref() {
+                form_spec::LoadedFormSpec::load(spec)?;
+            }
             let at_index = args.iter().position(|value| value == "--at");
             let (path, record) = package::create(&ctx, &subject, at_index.and_then(|i| args.get(i + 1)).map(String::as_str))?;
-            let mut result = report::build(&ctx, source, &path)?;
+            let mut result = report::build(&ctx, source, &path, form_spec.as_deref())?;
             result["package"] = record;
             result
         },
