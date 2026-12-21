@@ -44,6 +44,21 @@ def wrap(value, font, available):
     return lines
 
 
+def _content_weights(rows, width, fonts, gap):
+    count = len(rows[0])
+    weights = []
+    for j, column in enumerate(zip(*rows)):
+        pad_x = gap * ((j > 0) + (j < count - 1))
+        head_px = max((fonts[1].getlength(part) for part in column[0].split("\n")), default=0.0) / (4 * .95)
+        body_px = max(
+            (fonts[0].getlength(part) for cell in column[1:] for part in cell.split("\n")),
+            default=0.0,
+        ) / (4 * .95)
+        natural_px = min(max(head_px, body_px, 1.0), width * 1.8)
+        weights.append(pad_x * .6 + natural_px ** .7)
+    return weights
+
+
 def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=None, right=None):
     scale = 1 if slide else 96 / 72
     size = 21 if slide else (8 if compact else 9.5) * scale
@@ -55,9 +70,10 @@ def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=
              for name in ("Regular", "SemiBold")]
     count = len(rows[0])
     widths = [width / count] * count
-    if weights:
-        weight_sum = sum(weights)
-        widths = [width * w / weight_sum for w in weights]
+    effective_weights = weights if weights else (None if slide else _content_weights(rows, width, fonts, gap))
+    if effective_weights:
+        weight_sum = sum(effective_weights)
+        widths = [width * w / weight_sum for w in effective_weights]
         # Reserve space for the widest single glyph before wrapping long identifiers.
         minimum = []
         for j, column in enumerate(zip(*rows)):
@@ -70,7 +86,8 @@ def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=
             raise ValueError("표 열 폭이 한 글자보다 좁습니다")
         if any(w < m for w, m in zip(widths, minimum)):
             surplus = sum(spare)
-            widths = [m + remaining * extra / surplus for m, extra in zip(minimum, spare)]
+            widths = ([m + remaining * extra / surplus for m, extra in zip(minimum, spare)]
+                      if surplus > 0 else [m + remaining / count for m in minimum])
     right = right or numeric_columns(rows)
     measured = []
     for i, row in enumerate(rows):
@@ -89,6 +106,8 @@ def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=
         y = 0
         for ri, (row, lines, bold, pad, h) in enumerate(group):
             out.append('<g role="row">')
+            if not slide and ri == 0:
+                out.append(f'<rect x="0" y="0" width="{width}" height="{h}" fill="#f5f4ed"/>')
             for j, edge in enumerate(accumulate(widths)):
                 role = "columnheader" if ri == 0 else "cell"
                 x = edge - (gap if j < count-1 else 0) if right[j] else edge - widths[j] + (gap if j else 0)
@@ -103,8 +122,10 @@ def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=
                 out.append('</g>')
             y += h
             above_total = ri+1 < len(group) and total(group[ri+1][0])
-            stroke = (.6 if not ri or above_total else .25) * scale
-            out.append(f'<path d="M0 {y-stroke/2} H{width}" stroke="#e8e6dc" stroke-width="{stroke}"/></g>')
+            header_rule = not slide and ri == 0
+            stroke = (.75 if header_rule else (.6 if not ri or above_total else .25)) * scale
+            rule_color = "#d5d1c6" if header_rule else "#e8e6dc"
+            out.append(f'<path d="M0 {y-stroke/2} H{width}" stroke="{rule_color}" stroke-width="{stroke}"/></g>')
         out.append("</svg>")
         return dict(svg="".join(out), rows=[r[0] for r in group], heights=[r[-1] for r in group],
                     bold=[r[2] for r in group], right=right)
@@ -192,7 +213,7 @@ def report_tables(document):
                 screen.append(html.tostring(caption, encoding="unicode").replace("<caption", "<p").replace("</caption>", "</p>"))
             strong = {(i, j) for i, row in enumerate(cells) for j, c in enumerate(row) if c.xpath(".//strong|.//b")}
             weights = [float(w) for w in re.findall(r"width:\s*([\d.]+)%", raw.split("</colgroup>")[0])]
-            if len(weights) != n or min(weights) <= 0:
+            if len(weights) != n or min(weights) <= 0 or max(weights) - min(weights) <= 1.5:
                 weights = None
             compact = n >= 5 or len(rows) > 8
             for j, c in enumerate(cells[0]):

@@ -2,7 +2,7 @@
 
 이전 기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.20.0, commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 이전 기준은 Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이었다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
 
-현재 독립 배포는 `1.21.0-ko.1`이다. Kami 1.21.0(`e2e167c17a0646d49504cb030e044bc6cf659cb0`)과 diagram-design(`f2013f5efdaedc65706aaf4fecedce7687c1223e`)까지의 변경을 선별해 반영했다. 두 모드 모두 원자료 대조를 수행한다.
+현재 독립 배포는 `1.21.0-ko.2`이다. `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 가중 열 폭·머리행 시각 구분, `table_svg_coverage`·`visuals_coverage` 마감 경고 게이트, HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했다. 두 모드 모두 원자료 대조를 수행한다.
 
 이전 독립 배포는 `1.20.0-ko.2`이다. `1.20.0-ko.1`(Kami 1.16~1.20 계승, diagram-design 2.6.181 12종 추가로 52종 확장, Puppeteer 25.19.0 갱신)을 바탕으로 해시 무결성 검증을 전면 제거하고 시스템 Node.js(`>=20`)·Rust(`>=1.85`)·Python(`>=3.12,<3.15`) 범위 호환성, Ubuntu 22.04/24.04+ 설치 트러블슈팅 안내, fontconfig `.uuid` 격리를 반영했다. 해당 판본의 검증 기록은 [1.20.0-ko.2 검증 기록](검증_26121018_1_20_0_ko_2.md)에 두고, 직전 배포 결과는 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)에 보존한다.
 

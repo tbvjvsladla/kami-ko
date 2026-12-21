@@ -4,7 +4,7 @@
 >
 > 원본 프로젝트인 [Tw93의 Kami](https://github.com/tw93/Kami)에 [diagram-design](https://github.com/cathrynlavery/diagram-design) 를 함께 혼합하여 시각화 디자인(블록다이어그램)기능을 강화했다.
 >
-> 배포 버전 **1.21.0-ko.1** · 호스트 에이전트용 전체 폴더 패키지
+> 배포 버전 **1.21.0-ko.2** · 호스트 에이전트용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -151,7 +151,7 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-**1.21.0-ko.1**에는 Kami 1.21.0(`e2e167c17a0646d49504cb030e044bc6cf659cb0`)과 diagram-design(`f2013f5efdaedc65706aaf4fecedce7687c1223e`)에서 두 모드에 필요한 변경을 선별해 반영했습니다. 패킷 구조와 서류 절차를 추가하고 장문과 발표자료의 표·수치를 원자료와 대조합니다.
+**1.21.0-ko.2**는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 콘텐츠 길이 가중 열 폭 배분과 머리행 배경·구분선 대비 강화, 표 셀 부분 강조 폴백 경고(`table_svg_coverage`), 다수 표 문서의 시각자료 무음 생략 경고(`visuals_coverage`), 그리고 HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했습니다. 패킷 구조와 서류 절차를 포함해 장문과 발표자료의 표·수치를 원자료와 대조합니다.
 
 kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이전 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
 

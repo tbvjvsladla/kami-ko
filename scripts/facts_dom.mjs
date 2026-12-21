@@ -65,6 +65,7 @@ try {
       const rich = !slides.length && expected !== null;
       const elements = root.querySelectorAll(slides.length ? '.txt' : selector + ',main pre,main img');
       for (const el of elements) {
+        if (!slides.length && el.closest('table')) continue;
         if (el.matches('img')) {
           if (rich) blocks.push([{visual: visual++}]);
           continue;
@@ -137,15 +138,25 @@ try {
       }
       if (!slides.length && root.querySelectorAll('mjx-container').length !== formula)
         throw Error('unexpected math');
-      const tables = [...root.querySelectorAll('svg.kami-grid')].map(svg =>
-        [...svg.querySelectorAll('g[role=row]')].map(row =>
-          [...row.querySelectorAll('g[data-col]')].map(cell => {
-            for (const t of cell.querySelectorAll('text')) {
-              if (!t.textContent.trim()) continue;
-              check(t, cell);
-            }
-            return [...cell.querySelectorAll('text')].map(t=>t.textContent).join('');
-          })));
+      const tables = [...root.querySelectorAll('table, svg.kami-grid')]
+        .filter(el => el.tagName.toLowerCase() === 'svg' || !el.closest('svg'))
+        .map(el => {
+          if (el.tagName.toLowerCase() === 'svg') {
+            return [...el.querySelectorAll('g[role=row]')].map(row =>
+              [...row.querySelectorAll('g[data-col]')].map(cell => {
+                for (const t of cell.querySelectorAll('text')) {
+                  if (!t.textContent.trim()) continue;
+                  check(t, cell);
+                }
+                return [...cell.querySelectorAll('text')].map(t => t.textContent).join('');
+              }));
+          }
+          return [...el.querySelectorAll('tr')].map(row =>
+            [...row.querySelectorAll(':scope > th, :scope > td')].map(cell => {
+              if (cell.textContent.trim()) check(cell);
+              return cell.textContent.trim().replace(/\s+/g, ' ');
+            }));
+        });
       const images = [...root.querySelectorAll('img')].filter(el=>!el.closest('details') && !el.closest('.cover-logo')).map(el=>{
         check(el);
         if (!el.complete || !el.naturalWidth) throw Error('missing '+el.alt);

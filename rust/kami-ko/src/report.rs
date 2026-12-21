@@ -508,6 +508,8 @@ pub fn build(
     }
     let author = plain(&meta["author"]);
     let date = plain(&meta["date"]);
+    let svg_exception_reason = plain(&meta["svg_exception_reason"]).trim().to_owned();
+    let no_visuals_reason = plain(&meta["no_visuals_reason"]).trim().to_owned();
     let cover_section = match loaded_spec {
         Some(ref spec) => spec.cover_html(&title, &author, &date),
         None => format!(
@@ -594,6 +596,7 @@ pub fn build(
             .arg(&html_path),
         None,
     )?;
+    let svg_exceptions = crate::deliver::svg_exceptions(&html);
     let delivery = deliver(
         ctx,
         &DeliverInputs {
@@ -601,14 +604,25 @@ pub fn build(
             html_path: &html_path,
             pdf_path: &pdf_path,
             pages: pdf["pages"].as_u64().unwrap_or(0),
+            tables: assets.tables,
+            visuals: assets.visuals,
             charts: assets.charts,
             math: assets.math,
+            svg_exceptions: &svg_exceptions,
+            svg_exception_reason: &svg_exception_reason,
+            no_visuals_reason: &no_visuals_reason,
             toc_rows: &toc_rows,
             facts,
             content: source_dir.join("content.json"),
         },
     );
-    let mut result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"charts":assets.charts,"math":assets.math,"source_images":assets.images,"tables":assets.tables,"deliver":delivery});
+    let mut result = json!({"source":source,"title":title,"lang":lang,"output":output,"pdf":pdf,"docx":docx,"mermaid":assets.diagrams-assets.visuals,"visuals":assets.visuals,"charts":assets.charts,"math":assets.math,"source_images":assets.images,"tables":assets.tables,"svg_exceptions":svg_exceptions.len(),"deliver":delivery});
+    if !svg_exception_reason.is_empty() {
+        result["svg_exception_reason"] = json!(svg_exception_reason);
+    }
+    if !no_visuals_reason.is_empty() {
+        result["no_visuals_reason"] = json!(no_visuals_reason);
+    }
     if let Some(ref spec) = loaded_spec {
         result["form_spec"] = json!({
             "applied": true,
@@ -628,8 +642,13 @@ struct DeliverInputs<'a> {
     html_path: &'a Path,
     pdf_path: &'a Path,
     pages: u64,
+    tables: usize,
+    visuals: usize,
     charts: usize,
     math: usize,
+    svg_exceptions: &'a [String],
+    svg_exception_reason: &'a str,
+    no_visuals_reason: &'a str,
     toc_rows: &'a [(String, String)],
     facts: std::io::Result<String>,
     content: PathBuf,
@@ -654,6 +673,17 @@ fn deliver(ctx: &Context, inputs: &DeliverInputs<'_>) -> Value {
             inputs.charts
         ),
         &issues,
+    );
+    delivery.table_svg_coverage(
+        inputs.tables,
+        inputs.svg_exceptions,
+        inputs.svg_exception_reason,
+    );
+    delivery.visuals_coverage(
+        inputs.tables,
+        inputs.visuals,
+        inputs.charts + inline,
+        inputs.no_visuals_reason,
     );
     if inputs.pages > 0 {
         let pdf_label = inputs

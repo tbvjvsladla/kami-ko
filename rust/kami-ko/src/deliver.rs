@@ -92,6 +92,82 @@ impl Delivery {
         self.gaps = gaps(html);
     }
 
+    /// 표의 `kami-grid` SVG 렌더 커버리지와 HTML 폴백 예외 사유를 검사한다.
+    pub fn table_svg_coverage(
+        &mut self,
+        tables: usize,
+        exceptions: &[String],
+        exception_reason: &str,
+    ) {
+        if exceptions.is_empty() {
+            let detail = if tables == 0 {
+                "표 없음".to_owned()
+            } else {
+                format!("표 {tables}개 모두 kami-grid SVG로 렌더됨")
+            };
+            self.line(Status::Ok, "table_svg_coverage", detail);
+            return;
+        }
+        let count = exceptions.len();
+        let summary = unique(exceptions.to_vec()).join(", ");
+        let reason = exception_reason.trim();
+        if reason.is_empty() {
+            self.line(
+                Status::Warn,
+                "table_svg_coverage",
+                format!(
+                    "표 {count}건이 일반 HTML 표로 폴백됨({summary}): 셀 부분 강조(**...**)를 제거하거나 복합 표 사유(svg_exception_reason)를 기록하세요"
+                ),
+            );
+        } else {
+            self.line(
+                Status::Ok,
+                "table_svg_coverage",
+                format!("SVG 표 예외 {count}건({summary}) 사유 기록됨: {reason}"),
+            );
+        }
+    }
+
+    /// 다수 표가 있는 장문에서 의미 기반 시각자료(`visuals`/`charts`) 무음 생략을 검사한다.
+    pub fn visuals_coverage(
+        &mut self,
+        tables: usize,
+        visuals: usize,
+        total_charts: usize,
+        no_visuals_reason: &str,
+    ) {
+        let reason = no_visuals_reason.trim();
+        if visuals > 0 || total_charts > 0 {
+            self.line(
+                Status::Ok,
+                "visuals_coverage",
+                format!("시각자료 {visuals}개, 차트 {total_charts}개 포함됨"),
+            );
+        } else if !reason.is_empty() {
+            self.line(
+                Status::Ok,
+                "visuals_coverage",
+                format!("시각자료 생략 사유 기록됨: {reason}"),
+            );
+        } else if tables >= 4 {
+            self.line(
+                Status::Warn,
+                "visuals_coverage",
+                format!(
+                    "표 {tables}개가 있으나 시각자료(visuals/charts)가 0개입니다. 의미 기반 kami-visual·chart로 재구성하거나 의도적 생략 시 frontmatter에 no_visuals_reason을 기록하세요"
+                ),
+            );
+        } else if tables == 0 {
+            self.line(Status::Ok, "visuals_coverage", "표·시각자료 없음");
+        } else {
+            self.line(
+                Status::Ok,
+                "visuals_coverage",
+                format!("표 {tables}개(4개 미만)로 시각자료 필수 임계치 미만"),
+            );
+        }
+    }
+
     pub fn facts(
         &mut self,
         ctx: &crate::Context,
@@ -168,6 +244,32 @@ fn unique(found: Vec<String>) -> Vec<String> {
         }
     }
     seen
+}
+
+/// 최종 HTML의 `<!-- SVG exception: ... -->` 폴백 주석에서 사유 목록을 순서대로 추출한다.
+#[must_use]
+pub fn svg_exceptions(html: &str) -> Vec<String> {
+    const MARKER: &str = "<!-- SVG exception:";
+    let mut reasons = Vec::new();
+    let mut rest = html;
+    while let Some(at) = rest.find(MARKER) {
+        let after = &rest[at + MARKER.len()..];
+        let Some(end) = after.find("-->") else {
+            break;
+        };
+        let raw = after[..end].trim();
+        let clean = raw
+            .strip_suffix(", preserving native HTML table semantics")
+            .unwrap_or(raw)
+            .trim();
+        reasons.push(if clean.is_empty() {
+            "unknown".to_owned()
+        } else {
+            clean.to_owned()
+        });
+        rest = &after[end + 3..];
+    }
+    reasons
 }
 
 /// `{{...}}` 자리표시. 정규식 `\{\{[^}]+\}\}`와 같다.
@@ -322,5 +424,35 @@ mod tests {
         let mut delivery = Delivery::default();
         delivery.issues("data charts", "", &["drift".into()]);
         assert_eq!(delivery.finish()["ready"], false);
+    }
+
+    #[test]
+    fn svg_exceptions_and_coverage_gates_track_fallbacks_and_visual_omission() {
+        let html = "<div><!-- SVG exception: partial emphasis, preserving native HTML table semantics --><table></table><!-- SVG exception: partial emphasis, preserving native HTML table semantics --></div>";
+        let exceptions = svg_exceptions(html);
+        assert_eq!(exceptions.len(), 2);
+        assert_eq!(exceptions[0], "partial emphasis");
+
+        let mut warn_delivery = Delivery::default();
+        warn_delivery.table_svg_coverage(4, &exceptions, "");
+        warn_delivery.visuals_coverage(4, 0, 0, "");
+        let warn_out = warn_delivery.finish();
+        assert_eq!(warn_out["ready"], true);
+        assert!(
+            warn_out["verdict"]
+                .as_str()
+                .is_some_and(|v| v.contains("경고 2건"))
+        );
+
+        let mut ok_delivery = Delivery::default();
+        ok_delivery.table_svg_coverage(4, &exceptions, "병합 표 유지");
+        ok_delivery.visuals_coverage(4, 0, 0, "단위 시험 문서");
+        let ok_out = ok_delivery.finish();
+        assert_eq!(ok_out["ready"], true);
+        assert!(
+            ok_out["verdict"]
+                .as_str()
+                .is_some_and(|v| v.contains("경고 0건"))
+        );
     }
 }
