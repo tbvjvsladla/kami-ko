@@ -57,6 +57,9 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 # PPTX를 새로운 문서 작성의 입력 자료로 추출
 ./target/release/kami-ko import-pptx 초안.pptx Generation_docs/입력검토
 
+# 디자인까지 끝낸 HTML과 Office 모델로 HTML·PDF와 DOCX 또는 PPTX를 생성
+./target/release/kami-ko compose SPEC.json Generation_docs/새양식문서
+
 # 데이터 차트: JSON 스펙에서 SVG를 생성한 뒤 visual 계약으로 참조
 ./target/release/kami-ko chart figures/매출.json figures/매출.svg
 
@@ -66,6 +69,8 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 ```
 
 `report`는 확정 Markdown의 내용을 변환한다. 내용의 선택·구성·작성은 그 전에 호스트 에이전트가 수행한다. 자동 조판 명령 자체를 사실 검증이나 집필 품질 판정으로 설명하지 않는다. 자유 형식 자료도 호스트 에이전트가 같은 두 모드의 원고·덱으로 구성하여 처리할 수 있다.
+
+`compose`는 표지·배치·색을 호출자가 이미 정한 문서에만 쓴다. SPEC 형식과 HTML이 지킬 규칙은 [완성된 HTML과 Office 모델의 조판](references/compose.md)에 있다. 기본 디자인으로 충분하면 `report`나 `slides`를 쓴다.
 
 최종 파일은 사용자가 지정한 작업공간의 새 폴더에 둔다. `report-package`, `package-path`, `prepare-package`는 호출한 작업 디렉터리의 `Generation_docs/`와 `config/package-naming.yaml`의 `{skill}_{YYMMDDHH}_{원본 subject}` 규칙을 사용한다. 같은 시각의 기본 이름이 있으면 `_MM_SS`를 붙이며 한글과 공백은 유지한다. `package-path`는 생성하지 않는 dry-run이고 `prepare-package`는 빈 패키지와 `package-run.json`을 만든다. 명시 출력 경로를 쓰는 `report`도 지원한다.
 

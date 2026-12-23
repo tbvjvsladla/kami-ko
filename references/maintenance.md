@@ -18,7 +18,7 @@
 | DOCX | 최신 production의 HTML→PNG 자산→Pandoc 지침 자동화 |
 | PPTX | 최신 python-pptx helper와 수용된 기준선의 배치·노트 연결 |
 | 폰트·radar | 구 kami-ko의 Pretendard 파일·radar 예시 선별 보존 |
-| RFM·OPC·managed lifecycle·콘텐츠 책임 위임 | 실행 의존성에서 제외 |
+| 외부 양식 관리 도구·OPC·managed lifecycle·콘텐츠 책임 위임 | 실행 의존성에서 제외 |
 | 홈 캐시·전역 패키지·구형 uv | 사용하지 않음 |
 
 `references/schemas`와 `content.py`는 최신 내용 계약을 두 모드로 줄였다. 완성 장문에 예시용 6~15쪽 목표를 강제하지 않는다. 긴 원고를 작은 schema 예시에 끼워 넣기 위해 줄이지 않는다.

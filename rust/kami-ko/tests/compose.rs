@@ -388,18 +388,77 @@ fn mismatched_content_is_built_but_not_ready() -> Result<()> {
     let picture = Case::new("document")?;
     picture.edit_html("src=\"photo.png\"", "src=\"logo.png\"")?;
 
-    for (name, case) in [
-        ("원자료 없음", missing),
-        ("HTML 셀", html),
-        ("Office 셀", table),
-        ("Office 노트", notes),
-        ("Office 문단", paragraph),
-        ("다른 그림", picture),
+    for (name, case, reason) in [
+        ("원자료 없음", missing, "facts.json 미검증"),
+        ("HTML 셀", html, "HTML 1 table 1 row 2 col 2"),
+        ("Office 셀", table, "PPTX slide 1 table 1 row 3 col 2"),
+        ("Office 노트", notes, "PPTX slide 2 notes"),
+        ("Office 문단", paragraph, "DOCX paragraph[4]"),
+        ("다른 그림", picture, "HTML picture image-"),
     ] {
         let build = case.build()?;
         assert_eq!(build["deliver"]["ready"], false, "{name}");
-        assert_eq!(check(&build, "source facts")?["status"], "ERROR", "{name}");
+        let facts = check(&build, "source facts")?;
+        assert_eq!(facts["status"], "ERROR", "{name}");
+        let detail = facts["detail"].as_str().ok_or("detail 없음")?;
+        assert!(detail.contains(reason), "{name}: {detail}");
     }
+    Ok(())
+}
+
+/// 한 슬라이드의 여러 표와 줄을 바꾼 셀도 원자료와 대조한다.
+#[test]
+fn slide_with_two_tables_and_line_breaks_is_verified() -> Result<()> {
+    let case = Case::new("slides")?;
+    case.edit_html(
+        "</table>",
+        "</table><table style=\"left:60px;top:450px;width:600px\"><tr><th>구분</th></tr><tr><td>1<br>2</td></tr></table>",
+    )?;
+    let rows = json!([["구분"], ["1\n2"]]);
+    case.edit_json("facts.json", |facts| {
+        facts["tables"]["lines"] = rows.clone();
+        facts["slides"][0]["tables"] = json!(["output", "lines"]);
+    })?;
+    case.edit_json("spec.json", |spec| {
+        if let Some(elements) = spec["slides"]["pages"][0]["elements"].as_array_mut() {
+            elements.push(
+                json!({"type": "table", "x": 60, "y": 450, "w": 600, "h": 120, "rows": rows}),
+            );
+        }
+    })?;
+    let build = case.build()?;
+    assert_ready(&build);
+    assert_eq!(build["tables"], 2);
+    Ok(())
+}
+
+/// 순서 있는 목록은 목록마다, 하위 목록은 상위 항목마다 번호 묶음이 새로 시작한다.
+#[test]
+fn ordered_lists_restart_numbering() -> Result<()> {
+    const READ_NUMBERS: &str = r#"
+import json, sys
+from docx import Document
+print(json.dumps([p._p.pPr.numPr.numId.val for p in Document(sys.argv[1]).paragraphs
+                  if p.style.name.startswith("List Number")]))
+"#;
+    let case = Case::new("document")?;
+    case.edit_json("spec.json", |spec| {
+        spec["document"]["sections"][1]["blocks"] = json!([
+            {"type": "list", "ordered": true, "items": [
+                "가", {"text": "나", "level": 1}, {"text": "다", "level": 1},
+                "라", {"text": "마", "level": 1},
+            ]},
+            {"type": "list", "ordered": true, "items": ["바"]},
+        ]);
+    })?;
+    case.build()?;
+    let ids = read_office(READ_NUMBERS, &case.output().join("report.docx"))?;
+    let ids: Vec<u64> = serde_json::from_value(ids)?;
+    let [a, b, c, d, e, f] = ids[..] else {
+        return Err(format!("번호 항목 여섯 개가 필요하다: {ids:?}").into());
+    };
+    assert_eq!((a, b), (d, c), "같은 목록은 번호를 이어 간다");
+    assert!(b != e && a != f, "새 목록은 번호를 다시 시작한다: {ids:?}");
     Ok(())
 }
 

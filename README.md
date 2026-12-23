@@ -130,6 +130,14 @@ $$r = \frac{a}{b}\tag{A.2}\label{eq:ratio}$$
 /설치된/kami-ko/target/release/kami-ko report 원고.md 출력폴더 --form-spec form-spec.json
 ```
 
+### 완성된 디자인을 그대로 조판하기 (`compose`)
+
+표지와 배치를 직접 정한 문서는 `compose`로 만듭니다. 디자인을 끝낸 HTML과 같은 내용의 Office 모델을 JSON으로 주면 HTML·PDF와 DOCX 또는 PPTX가 나옵니다. 표는 Office에서 고칠 수 있는 표로 들어가고, 세 파일의 내용은 `facts.json`과 대조합니다. 입력 형식은 [compose 계약](references/compose.md)에 있습니다.
+
+```bash
+/설치된/kami-ko/target/release/kami-ko compose SPEC.json 출력폴더
+```
+
 ### 3. 변환 성공과 읽을 수 있는 결과를 구분합니다
 
 `inspect`는 PDF 전 페이지 이미지, DOCX 표·폰트, PPTX 본문·노트·16:9 구조를 확인합니다. `browser-check`는 1400px·800px 화면에서 글꼴·이미지·표·노트를 검사합니다. 에이전트는 생성된 이미지를 직접 보고 넘침과 작은 그림도 확인해야 합니다.
@@ -193,6 +201,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [SKILL.md](SKILL.md) | 에이전트가 따르는 공통 작성·변환 흐름 |
 | [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
 | [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
+| [완성된 HTML과 Office 모델의 조판](references/compose.md) | `compose`의 SPEC, HTML 규칙, 결과 기록 |
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
 | [의미 기반 시각화](references/visuals.md) | 54종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |

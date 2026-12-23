@@ -195,6 +195,10 @@ elif mode == "toc-pages":
                     outer = min(containers, key=lambda link: link["from"].get_area())
                     candidates.append({"dest": dest, "row": normalized(page.get_textbox(outer["from"])), "number": normalized(page.get_textbox(rect)), "page": (numeral["page"] if "page" in numeral else names.get(dest, {}).get("page", -2)) + 1})
     print(json.dumps({"titles": [normalized(t) for t in titles], "candidates": candidates}, ensure_ascii=False))
+elif mode == "facts" and sys.argv[4] in ("compose-document", "compose-slides"):
+    from compose_facts import verify
+    request = json.load(sys.stdin)
+    print(verify(request["raw"], request["charts"], Path(sys.argv[3]).resolve(), sys.argv[4] == "compose-slides"))
 elif mode == "facts":
     from facts import verify
     request = json.load(sys.stdin)
@@ -478,6 +482,16 @@ elif mode == "render-slides":
     if pages != len(scene["slides"]):
         raise ValueError(f"슬라이드/PDF 페이지 수 불일치: {len(scene['slides'])}/{pages}")
     print(json.dumps({"slides":len(deck.slides),"pdf_pages":pages,"pptx":str(pptx)}, ensure_ascii=False))
+elif mode == "compose-images":
+    from compose_images import measure
+    print(json.dumps([measure(Path(path)) for path in json.load(sys.stdin)], ensure_ascii=False))
+elif mode == "compose-office":
+    record, target = Path(sys.argv[3]), Path(sys.argv[4])
+    if target.suffix == ".docx":
+        from compose_docx import write
+    else:
+        from compose_pptx import write
+    print(json.dumps(write(json.loads(record.read_text(encoding="utf-8")), record.parent, target), ensure_ascii=False))
 elif mode == "import-fixture":
     from pptx import Presentation
     from pptx.util import Inches
