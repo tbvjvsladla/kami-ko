@@ -1,16 +1,20 @@
-//! 장문 원고의 전용 블록: 목차 앞 쪽(`kami-before-toc`)과 터미널 창(`kami-terminal`).
+//! 장문 원고의 전용 블록: 목차 앞 쪽(`kami-before-toc`), 터미널 창(`kami-terminal`),
+//! 열 너비를 지키는 표(`kami-fixed-columns`).
 //!
 //! HTML에 남긴 주석을 [`office_markers`]가 표지 문단으로 바꾸고, `scripts/docx_report_blocks.py`가
-//! 그 문단을 Word의 쪽 나눔과 창으로 바꾼다.
+//! 그 문단을 Word의 쪽 나눔, 창, 고정한 열 너비로 바꾼다.
 use crate::{Result, esc};
 use serde_json::{Value, json};
 
 const BEFORE_TOC: &str = "kami-before-toc";
 const TERMINAL: &str = "kami-terminal";
+const FIXED_COLUMNS: &str = "kami-fixed-columns";
 const BEFORE_TOC_START: &str = "<!--kami-before-toc-start-->";
 const BEFORE_TOC_END: &str = "<!--kami-before-toc-end-->";
 const TERMINAL_START: &str = "<!--kami-terminal-start-->";
 const TERMINAL_END: &str = "<!--kami-terminal-end-->";
+const FIXED_COLUMNS_START: &str = "<!--kami-fixed-columns-start-->";
+const FIXED_COLUMNS_END: &str = "<!--kami-fixed-columns-end-->";
 /// 창이 아니라 그림으로 바뀌는 코드 블록의 종류.
 const PICTURE_CODE: [&str; 2] = ["kami-visual", "mermaid"];
 
@@ -52,15 +56,15 @@ fn count(value: &Value, class: &str) -> usize {
     }
 }
 
-/// 본문의 차례에 놓인 터미널 블록을 센다. 목록·인용·표 안은 보지 않는다.
-fn count_terminals_in_flow(blocks: &Value) -> usize {
+/// 본문의 차례에 놓인 그 클래스의 블록을 센다. 목록·인용·표 안은 보지 않는다.
+fn count_in_flow(blocks: &Value, class: &str) -> usize {
     let Some(blocks) = blocks.as_array() else {
         return 0;
     };
     blocks
         .iter()
         .filter(|block| block["t"] == "Div")
-        .map(|block| usize::from(is_div(block, TERMINAL)) + count_terminals_in_flow(&block["c"][1]))
+        .map(|block| usize::from(is_div(block, class)) + count_in_flow(&block["c"][1], class))
         .sum()
 }
 
@@ -123,14 +127,57 @@ pub fn check_before_toc(office_source: &str) -> Result<()> {
     Ok(())
 }
 
-/// 터미널 블록이 창을 그릴 수 있는 자리에 있는지 확인한다.
-pub fn check_terminals(blocks: &Value) -> Result<()> {
-    if count(blocks, TERMINAL) != count_terminals_in_flow(blocks) {
-        return Err(format!(
-            "{TERMINAL} 블록은 목록·인용·표 안에 둘 수 없습니다. 본문으로 옮기세요"
-        )
-        .into());
+/// 터미널과 열 너비 블록이 Word에서 바꿀 수 있는 자리와 내용인지 확인한다.
+pub fn check_blocks(blocks: &Value) -> Result<()> {
+    for class in [TERMINAL, FIXED_COLUMNS] {
+        if count(blocks, class) != count_in_flow(blocks, class) {
+            return Err(format!(
+                "{class} 블록은 목록·인용·표 안에 둘 수 없습니다. 본문으로 옮기세요"
+            )
+            .into());
+        }
     }
+    check_fixed_columns(blocks)
+}
+
+fn check_fixed_columns(blocks: &Value) -> Result<()> {
+    for block in blocks.as_array().into_iter().flatten() {
+        if block["t"] != "Div" {
+            continue;
+        }
+        let content = &block["c"][1];
+        if !is_div(block, FIXED_COLUMNS) {
+            check_fixed_columns(content)?;
+            continue;
+        }
+        let tables = content.as_array().ok_or("Pandoc Div 구조 오류")?;
+        if tables.is_empty() || tables.iter().any(|table| table["t"] != "Table") {
+            return Err(format!("{FIXED_COLUMNS} 블록에는 표만 넣을 수 있습니다").into());
+        }
+        let has_width = |column: &Value| column[1]["t"] == "ColWidth";
+        if !tables
+            .iter()
+            .filter_map(|table| table["c"][2].as_array())
+            .all(|columns| columns.iter().all(has_width))
+        {
+            return Err(format!(
+                "{FIXED_COLUMNS} 블록의 표에 열 너비가 없습니다. 구분선의 길이를 열 너비의 비율로 쓰고, 표에 72자를 넘는 줄이 하나는 있게 구분선을 늘리세요"
+            )
+            .into());
+        }
+    }
+    Ok(())
+}
+
+pub fn is_fixed_columns(node: &Value) -> bool {
+    is_div(node, FIXED_COLUMNS)
+}
+
+/// 열 너비 블록의 앞뒤를 표시한다. HTML과 PDF의 표는 달라지지 않는다.
+pub fn mark_fixed_columns(node: &mut Value) -> Result<()> {
+    let content = node["c"][1].as_array_mut().ok_or("Pandoc Div 구조 오류")?;
+    content.insert(0, json!({"t":"RawBlock","c":["html",FIXED_COLUMNS_START]}));
+    content.push(json!({"t":"RawBlock","c":["html",FIXED_COLUMNS_END]}));
     Ok(())
 }
 
@@ -219,6 +266,8 @@ pub fn office_markers(html: &str) -> String {
         .replace(BEFORE_TOC_END, "<p>KAMI_BEFORE_TOC_END</p>")
         .replace(TERMINAL_START, "<p>KAMI_TERMINAL_BEGIN</p>")
         .replace(TERMINAL_END, "<p>KAMI_TERMINAL_END</p>")
+        .replace(FIXED_COLUMNS_START, "<p>KAMI_FIXED_COLUMNS_BEGIN</p>")
+        .replace(FIXED_COLUMNS_END, "<p>KAMI_FIXED_COLUMNS_END</p>")
 }
 
 /// 목차를 뺀 DOCX용 HTML에서 목차 앞 쪽을 `<main>` 안으로 옮긴다. Pandoc은 `<main>` 밖의 글을 버린다.

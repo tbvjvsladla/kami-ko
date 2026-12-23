@@ -404,6 +404,7 @@ elif mode == "docx-format":
                         if header or total(rows[ri]):
                             run.bold = True
                         font_xml(run._r.get_or_add_rPr())
+    docx_report_blocks.fix_columns(doc)
     docx_report_blocks.draw_terminals(doc)
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)

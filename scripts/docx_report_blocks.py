@@ -9,6 +9,7 @@ from docx.enum.text import WD_LINE_SPACING
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Emu, Pt, RGBColor
+from docx.table import Table
 
 from docx_content import TERMINAL_STYLE
 
@@ -51,6 +52,34 @@ def _set_height(paragraph, points):
     layout.space_before = layout.space_after = Pt(0)
     layout.line_spacing_rule = WD_LINE_SPACING.EXACTLY
     layout.line_spacing = Pt(points)
+
+
+def fix_columns(doc) -> None:
+    """열 너비 블록의 표를 원고의 비율대로 본문 너비에 고정한다. 그러지 않으면 Word가 글 길이에 맞춰 빈 열을 줄인다."""
+    is_inside = False
+    for element in list(doc.element.body):
+        text = "".join(node.text or "" for node in element.iter(qn("w:t"))) if element.tag == qn("w:p") else ""
+        if text in ("KAMI_FIXED_COLUMNS_BEGIN", "KAMI_FIXED_COLUMNS_END"):
+            is_inside = text == "KAMI_FIXED_COLUMNS_BEGIN"
+            element.getparent().remove(element)
+        elif is_inside and element.tag == qn("w:tbl"):
+            _fix_table(doc, Table(element, doc))
+
+
+def _fix_table(doc, table):
+    table.autofit = False
+    columns = table._tbl.tblGrid.gridCol_lst
+    body_width = _body_width(doc, table)
+    scale = body_width / sum(column.w for column in columns)
+    for column in columns:
+        column.w = Emu(round(column.w * scale))
+    for width in table._tbl.xpath("./w:tblPr/w:tblW"):
+        width.set(qn("w:w"), str(body_width.twips))
+        width.set(qn("w:type"), "dxa")
+    for row in table._tbl.tr_lst:
+        for cell in row.tc_lst:
+            start = cell.grid_offset
+            cell.width = Emu(sum(column.w for column in columns[start : start + cell.grid_span]))
 
 
 def draw_terminals(doc) -> None:

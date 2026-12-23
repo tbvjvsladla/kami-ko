@@ -70,6 +70,10 @@ fn visit(
             *node = json!({"t":"RawBlock","c":["html",report_blocks::terminal_html(node)?]});
             return Ok(());
         }
+        Some("Div") if report_blocks::is_fixed_columns(node) => {
+            visit(ctx, &mut node["c"][1], source_dir, output, assets)?;
+            return report_blocks::mark_fixed_columns(node);
+        }
         Some("CodeBlock") => {
             let c = node["c"].as_array().ok_or("Pandoc CodeBlock 구조 오류")?;
             if c[0][1]
@@ -451,7 +455,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
         // 원자료 대조와 수식 번호가 보이는 순서를 따르도록 document.json보다 먼저 옮긴다.
         blocks.insert(0, block);
     }
-    report_blocks::check_terminals(&ast["blocks"])?;
+    report_blocks::check_blocks(&ast["blocks"])?;
     let mut assets = Assets {
         diagrams: 0,
         charts: 0,

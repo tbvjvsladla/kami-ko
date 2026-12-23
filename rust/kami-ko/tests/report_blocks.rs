@@ -1,4 +1,5 @@
-//! 장문 원고의 전용 블록 계약: 목차 앞 쪽(`kami-before-toc`)과 터미널 창(`kami-terminal`).
+//! 장문 원고의 전용 블록 계약: 목차 앞 쪽(`kami-before-toc`), 터미널 창(`kami-terminal`),
+//! 열 너비를 지키는 표(`kami-fixed-columns`).
 mod support;
 use roxmltree::{Document, Node};
 use serde_json::{Value, json};
@@ -188,6 +189,13 @@ fn window(attributes: &str, content: &str) -> String {
     format!(":::: {{.kami-terminal{attributes}}}\n{content}\n::::")
 }
 
+/// 마지막 열을 손으로 채우는 표. 구분선은 3:20:30:20이다.
+const WIDE: &str = "| # | 항목 | 방법 | 결과 |\n|:--|:-------------------|:-----------------------------|:-------------------|\n| 1 | 전원 | 표시등을 본다 | |";
+
+fn fixed(content: &str) -> String {
+    format!("::: {{.kami-fixed-columns}}\n\n{content}\n\n:::")
+}
+
 fn fence(code: &str) -> String {
     format!("```bash\n{code}\n```")
 }
@@ -288,6 +296,16 @@ fn misplaced_blocks_are_rejected_with_the_reason() -> Result<()> {
         ),
         (
             format!("> 인용\n>\n> {}", shell.replace('\n', "\n> ")),
+            "목록·인용·표",
+        ),
+        (fixed("설명 문단"), "표만"),
+        ("::: {.kami-fixed-columns}\n:::".to_owned(), "표만"),
+        (
+            fixed("| 가 | 나 |\n|---|---|\n| 1 | |"),
+            "열 너비가 없습니다",
+        ),
+        (
+            format!("> 인용\n>\n> {}", fixed(WIDE).replace('\n', "\n> ")),
             "목록·인용·표",
         ),
     ];
@@ -494,5 +512,84 @@ fn blank_cells_pass_only_where_they_are_declared() -> Result<()> {
         facts_check(&build).ok_or("no facts check")?["status"],
         "ERROR"
     );
+    Ok(())
+}
+
+/// 표마다 배치 방식, 표 너비, 열 너비, 행마다의 칸 너비를 돌려준다.
+type Layout = (Option<String>, Option<i64>, Vec<i64>, Vec<Vec<Option<i64>>>);
+
+fn table_layouts(xml: &str) -> Result<Vec<Layout>> {
+    let document = Document::parse(xml)?;
+    let number = |node: Node<'_, '_>| node.attribute((W, "w")).and_then(|w| w.parse().ok());
+    let rows = |table: Node<'_, '_>, name: &str| -> Vec<Vec<Option<i64>>> {
+        table
+            .children()
+            .filter(|node| node.has_tag_name((W, name)))
+            .map(|row| {
+                row.children()
+                    .filter(|node| node.has_tag_name((W, "tc")))
+                    .map(|cell| word(word(cell, "tcPr")?, "tcW").and_then(number))
+                    .collect()
+            })
+            .collect()
+    };
+    Ok(document
+        .descendants()
+        .filter(|node| node.has_tag_name((W, "tbl")))
+        .map(|table| {
+            let properties = word(table, "tblPr");
+            let layout = properties
+                .and_then(|p| word(p, "tblLayout"))
+                .and_then(|l| l.attribute((W, "type")))
+                .map(str::to_owned);
+            let width = properties
+                .and_then(|p| word(p, "tblW"))
+                .filter(|w| w.attribute((W, "type")) == Some("dxa"))
+                .and_then(number);
+            let grid = word(table, "tblGrid")
+                .into_iter()
+                .flat_map(|grid| grid.children())
+                .filter_map(number)
+                .collect();
+            (layout, width, grid, rows(table, "tr"))
+        })
+        .collect())
+}
+
+#[test]
+fn fixed_columns_keep_the_ratio_in_word_and_leave_other_tables_alone() -> Result<()> {
+    let work = Workspace::new("fixed-columns")?;
+    let row = json!([
+        ["#", "항목", "방법", "결과"],
+        ["1", "전원", "표시등을 본다", ""]
+    ]);
+    work.declare_tables(
+        &json!(["점검 안내", "앞 글.", "뒤 글."]),
+        &json!({"t1": row, "t2": row}),
+        &json!({"t1": [[1, 3]], "t2": [[1, 3]]}),
+    )?;
+    let build = work.build(&format!("앞 글.\n\n{}\n\n뒤 글.\n\n{WIDE}", fixed(WIDE)))?;
+    assert_ready(&build);
+    assert_eq!(build["docx"]["tables"], 2);
+
+    let xml = work.docx()?;
+    assert!(!xml.contains("KAMI_"));
+    let layouts = table_layouts(&xml)?;
+    let (layout, width, grid, rows) = &layouts[0];
+    assert_eq!(layout.as_deref(), Some("fixed"));
+    // A4 본문 너비 166mm.
+    let body = 9411;
+    assert!(width.is_some_and(|w| (w - body).abs() <= 1), "{width:?}");
+    assert!((grid.iter().sum::<i64>() - body).abs() <= 4, "{grid:?}");
+    let total: i64 = 3 + 20 + 30 + 20;
+    for (actual, ratio) in grid.iter().zip([3, 20, 30, 20]) {
+        assert!((actual - body * ratio / total).abs() <= 60, "{grid:?}");
+    }
+    let cells: Vec<_> = grid.iter().copied().map(Some).collect();
+    assert_eq!(rows, &vec![cells; 2]);
+
+    let (layout, _, _, rows) = &layouts[1];
+    assert_ne!(layout.as_deref(), Some("fixed"));
+    assert!(rows.iter().flatten().all(Option::is_none), "{rows:?}");
     Ok(())
 }
