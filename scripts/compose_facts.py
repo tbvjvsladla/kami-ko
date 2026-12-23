@@ -50,12 +50,10 @@ def _check_bands(html):
 def _expected_table(source, key):
     """원자료의 표를 돌려준다. 문서의 표에서 값이 하나인 행은 열 전부를 덮는 띠다."""
     rows = source["tables"][key]
-    cells = [cell for row in rows for cell in row]
     columns = max(map(len, rows), default=0)
     if len(rows) < 2 or any(len(row) not in (1, columns) for row in rows):
         raise ValueError(f"facts.json table {key} shape")
-    if any(not cell.strip() or "[DATA NEEDED" in cell for cell in cells):
-        raise ValueError(f"facts.json table {key} required cell")
+    facts.check_cells(source, key)
     return rows
 
 
@@ -196,6 +194,7 @@ def verify(raw: str, charts: dict, html: Path, slides: bool) -> str:
     for kind in ("tables", "visuals"):
         used = sorted(key for item in items for key in item[kind])
         facts.equal(f"facts.json {kind} coverage", sorted(source[kind]), used)
+    facts.check_blank_keys(source)
     _check_bands(html)
     dom = _read_html(html)
     pictures = _model_pictures(html, slides)

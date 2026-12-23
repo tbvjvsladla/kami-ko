@@ -19,6 +19,7 @@ def normalize(blocks):
         parts = []
         for part in block:
             if isinstance(part, str):
+                part = part.replace("\ufe0e", "")
                 if parts and isinstance(parts[-1], str):
                     parts[-1] += part
                 else:

@@ -52,10 +52,20 @@ impl Workspace {
 
     /// 원고와 따로 적은 원자료를 원고 옆에 둔다.
     fn declare(&self, text: &Value) -> Result<()> {
+        self.declare_tables(text, &json!({}), &json!({}))
+    }
+
+    /// `blank`에는 손으로 채우도록 비워 둔 칸을 표마다 적는다.
+    fn declare_tables(&self, text: &Value, tables: &Value, blank: &Value) -> Result<()> {
+        let keys: Vec<&String> = tables
+            .as_object()
+            .into_iter()
+            .flat_map(|map| map.keys())
+            .collect();
         let facts = json!({
             "origin": "시험용으로 지어낸 원자료",
-            "tables": {}, "calculations": {}, "visuals": {}, "slides": [],
-            "report": [{"text": text, "tables": [], "visuals": []}],
+            "tables": tables, "blank_cells": blank, "calculations": {}, "visuals": {}, "slides": [],
+            "report": [{"text": text, "tables": keys, "visuals": []}],
         });
         Ok(fs::write(self.0.join("facts.json"), facts.to_string())?)
     }
@@ -384,5 +394,95 @@ fn documents_without_the_blocks_carry_nothing_new() -> Result<()> {
     let xml = work.docx()?;
     assert!(!xml.contains("KamiTerminal"));
     assert!(!xml.contains("pageBreakBefore"));
+    Ok(())
+}
+
+fn facts_check(build: &Value) -> Option<&Value> {
+    build["deliver"]["checks"]
+        .as_array()?
+        .iter()
+        .find(|check| check["check"] == "source facts")
+}
+
+/// 넷째 단계 제목, 안쪽 목록, 문단이 든 항목, Pandoc이 숨은 문자를 붙이는 화살표가 든 원고.
+const NESTED: &str = "## 절\n\n#### 넷째 제목\n\n가 ↔ 나\n\n- 바깥 항목:\n    - 안쪽 하나\n    - 안쪽 둘\n- 다음 항목\n\n1. 첫 문단\n\n    둘째 문단\n\n2. 끝 항목";
+
+fn nested_text() -> Vec<&'static str> {
+    vec![
+        "점검 안내",
+        "절",
+        "넷째 제목",
+        "가 ↔ 나",
+        "바깥 항목:",
+        "안쪽 하나",
+        "안쪽 둘",
+        "다음 항목",
+        "첫 문단",
+        "둘째 문단",
+        "끝 항목",
+    ]
+}
+
+#[test]
+fn facts_read_deep_headings_nested_lists_and_arrows_once() -> Result<()> {
+    let plain = Workspace::new("nested")?;
+    plain.declare(&json!(nested_text()))?;
+    assert_ready(&plain.build(NESTED)?);
+
+    // 코드가 있으면 다른 경로로 대조한다.
+    let rich = Workspace::new("nested-code")?;
+    let mut text: Vec<Value> = nested_text().into_iter().map(Value::from).collect();
+    text.push(json!({"code": "ls"}));
+    rich.declare(&json!(text))?;
+    assert_ready(&rich.build(&format!("{NESTED}\n\n{}", fence("ls")))?);
+
+    let missing = Workspace::new("nested-missing")?;
+    let text: Vec<&str> = nested_text()
+        .into_iter()
+        .filter(|line| *line != "안쪽 둘")
+        .collect();
+    missing.declare(&json!(text))?;
+    assert_eq!(
+        facts_check(&missing.build(NESTED)?).ok_or("no facts check")?["status"],
+        "ERROR"
+    );
+    Ok(())
+}
+
+#[test]
+fn blank_cells_pass_only_where_they_are_declared() -> Result<()> {
+    let body = "| 항목 | 결과 ↔ 기준 | 서명 |\n|---|---|---|\n| 전원 | 3 | |\n| | | |";
+    let tables = json!({"t1": [["항목", "결과 ↔ 기준", "서명"], ["전원", "3", ""], ["", "", ""]]});
+    let right = json!({"t1": [[1, 2], [2, 0], [2, 1], [2, 2]]});
+    let text = json!(["점검 안내"]);
+    let declared = Workspace::new("blank")?;
+    declared.declare_tables(&text, &tables, &right)?;
+    assert_ready(&declared.build(body)?);
+
+    for (name, blank, body) in [
+        ("undeclared", json!({}), body),
+        ("one-missing", json!({"t1": [[1, 2], [2, 0], [2, 1]]}), body),
+        (
+            "not-blank",
+            json!({"t1": [[1, 1], [1, 2], [2, 0], [2, 1], [2, 2]]}),
+            body,
+        ),
+        ("unknown-table", json!({"t1": right["t1"], "t9": []}), body),
+        // 비었다고 적은 칸에 글이 있으면 거절한다.
+        (
+            "filled",
+            right.clone(),
+            "| 항목 | 결과 ↔ 기준 | 서명 |\n|---|---|---|\n| 전원 | 3 | 홍 |\n| | | |",
+        ),
+    ] {
+        let work = Workspace::new(name)?;
+        work.declare_tables(&text, &tables, &blank)?;
+        let build = work.build(body)?;
+        assert_eq!(
+            facts_check(&build).ok_or("no facts check")?["status"],
+            "ERROR",
+            "{name}"
+        );
+    }
     Ok(())
 }

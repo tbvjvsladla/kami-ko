@@ -23,8 +23,13 @@ def equal(where, expected, actual):
         raise ValueError(f"{where}: expected {str(expected)[:180]!r}, observed {str(actual)[:180]!r}")
 
 
+def shown(text):
+    """Drop the text-style selector that Pandoc adds after some arrows. PDF text does not carry it."""
+    return text.replace("\ufe0e", "")
+
+
 def compact(text):
-    text = text.replace("\u2060", "").replace("\xad", "")
+    text = shown(text).replace("\u2060", "").replace("\xad", "")
     parts = text.split()
     return "".join((" " if i and parts[i-1][-1].isdigit() and part[0].isdigit() else "") + part
                    for i, part in enumerate(parts))
@@ -32,7 +37,7 @@ def compact(text):
 
 def pdf_stream(text):
     # PDF extraction inserts whitespace even between adjacent table cells.
-    return re.sub(r"[\s\u2060\xad]+", "", text)
+    return re.sub(r"[\s\u2060\xad\ufe0e]+", "", text)
 
 
 def compare_list(where, expected, actual):
@@ -88,6 +93,22 @@ def substitute(text, values):
     return re.sub(r"\{(\w+)\}", lambda match: values[match[1]], text)
 
 
+def check_cells(source, key):
+    """Refuse an undeclared empty cell. `blank_cells` lists the ones meant to be filled in by hand."""
+    rows = source["tables"][key]
+    declared = source.get("blank_cells", {}).get(key, [])
+    blank = [[i, j] for i, row in enumerate(rows) for j, value in enumerate(row) if not value.strip()]
+    if any("[DATA NEEDED" in value for row in rows for value in row) or any(cell not in declared for cell in blank):
+        raise ValueError(f"facts.json table {key} required cell")
+    if sorted(declared) != blank or any(row == 0 for row, _ in blank):
+        raise ValueError(f"facts.json table {key} blank_cells")
+
+
+def check_blank_keys(source):
+    if unknown := sorted(set(source.get("blank_cells", {})) - set(source["tables"])):
+        raise ValueError(f"facts.json blank_cells without a table: {unknown}")
+
+
 def expected_pages(source, dom, slides, blocks):
     values = resolve(source)
     pages = []
@@ -111,9 +132,9 @@ def expected_pages(source, dom, slides, blocks):
         for key in item["tables"]:
             used.append(key)
             rows = source["tables"][key]
-            if len(rows) < 2 or any(len(r) != len(rows[0]) or any(
-                    not v.strip() or "[DATA NEEDED" in v for v in r) for r in rows):
+            if len(rows) < 2 or any(len(r) != len(rows[0]) for r in rows):
                 raise ValueError(f"facts.json table {key} required cell")
+            check_cells(source, key)
             cursor = 1
             while cursor < len(rows):
                 page, index = (start + len(parts), 0) if slides else (start, len(parts))
@@ -133,6 +154,7 @@ def expected_pages(source, dom, slides, blocks):
                         visuals=item["visuals"], notes=item.get("notes", ""))
             pages.append(page)
     equal("facts.json table coverage", sorted(source["tables"]), sorted(used))
+    check_blank_keys(source)
     equal("HTML pages", len(pages), len(dom))
     if not pages:
         raise ValueError("facts.json empty")
@@ -165,7 +187,7 @@ def compare_rows(where, rows, actual):
     for i, (row, got) in enumerate(zip(rows, actual), 1):
         equal(f"{where} row {i} columns", len(row), len(got))
         for j, (value, observed) in enumerate(zip(row, got), 1):
-            equal(f"{where} row {i} col {j}", value, observed)
+            equal(f"{where} row {i} col {j}", shown(value), shown(observed))
 
 
 def office(path, pages, source, pictures, blocks, fragments, math_source):
@@ -263,6 +285,8 @@ def pdf(html, pages, slides, fragments):
         for table in want["tables"]:
             for row in table:
                 key = pdf_stream("".join(row))
+                if not key:
+                    continue
                 if key not in remaining:
                     raise ValueError(f"PDF {n+1} missing or displaced row {row}")
                 remaining = remaining.split(key, 1)[1]

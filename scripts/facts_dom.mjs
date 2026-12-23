@@ -135,7 +135,7 @@ try {
     return (slides.length ? slides : [document.body]).map(root => {
       const text = [], blocks = [], algorithms = {};
       let formula = 0, visual = 0;
-      const selector = '.cover-title,.cover-meta,' + within('h1,h2,h3,p,li,figcaption');
+      const selector = '.cover-title,.cover-meta,' + within('h1,h2,h3,h4,h5,h6,p,li,figcaption');
       const rich = !slides.length && expected !== null;
       const elements = root.querySelectorAll(slides.length ? '.txt' : selector + ',' + within('pre,img'));
       const places = (slides.length ? '.txt' : selector) + ',table';
@@ -172,6 +172,17 @@ try {
           check(el);
           text.push(own);
           continue;
+        }
+        // 안쪽 목록과 문단은 따로 읽는다. DOCX에서도 저마다 한 문단이다.
+        const nested = places + ',pre';
+        if (!slides.length && el.querySelector(nested)) {
+          const own = readOwnText(el, nested);
+          if (!own.trim() && ![...el.querySelectorAll('mjx-container')].some(math => math.parentElement.closest(nested) === el)) continue;
+          if (!rich) {
+            check(el);
+            text.push(own);
+            continue;
+          }
         }
         check(el);
         if (!rich) {
@@ -213,7 +224,7 @@ try {
             }
             parts.push({math:formula++});
           } else if (node.nodeName === 'BR') parts.push(' ');
-          else node.childNodes.forEach(visit);
+          else if (node === el || !node.matches?.(nested)) node.childNodes.forEach(visit);
         }
         visit(el);
         blocks.push(parts);
