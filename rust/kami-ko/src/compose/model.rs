@@ -1189,6 +1189,14 @@ impl Model {
         }
     }
 
+    /// 결과 폴더에 쓰는 모델 기록과 Office 파일의 이름.
+    pub fn file_names(&self) -> (&'static str, &'static str) {
+        match self {
+            Self::Document(_) => ("document.json", "report.docx"),
+            Self::Slides(_) => ("scene.json", "report.pptx"),
+        }
+    }
+
     /// HTML과 PDF가 맞춰야 할 쪽수. 문서는 정하지 않는다.
     pub fn pages(&self) -> Option<usize> {
         match self {

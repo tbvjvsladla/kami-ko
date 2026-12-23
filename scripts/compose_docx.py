@@ -15,9 +15,9 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
-from docx.table import Table
 
 from compose_images import office_file
+from docx_content import BANNER_STYLE, body_content
 
 FONT = "Pretendard"
 BAND_COLOR = "6B6A64"
@@ -29,8 +29,6 @@ NO_LINE = {"val": "nil"}
 PAGE_FIELDS = {"{page}": "PAGE", "{pages}": "NUMPAGES"}
 # OOXML 스키마가 정한 셀 여백 요소의 순서.
 MARGIN_EDGES = ("top", "left", "bottom", "right")
-# 배너는 배치용 표다. 이 표 스타일로 편집 가능한 표와 구별한다.
-BANNER_STYLE = "Kami Banner"
 BANNER_MARGINS_PT = {"top": 11, "left": 14, "bottom": 11, "right": 14}
 BANNER_LINE_HEIGHT = 1.0
 BANNER_TITLE_GAP_PT = 3
@@ -275,19 +273,6 @@ def _add_banner(doc, block, base):
     _add_gap(doc, TABLE_GAP_PT)
 
 
-def body_content(doc) -> tuple[list, list]:
-    """본문 문단과 편집 가능한 표를 문서 순서로 돌려준다. 배너의 글은 본문 문단이다."""
-    paragraphs, tables = [], []
-    for item in doc.iter_inner_content():
-        if not isinstance(item, Table):
-            paragraphs.append(item)
-        elif item.style.name == BANNER_STYLE:
-            paragraphs += [paragraph for cell in item.rows[0].cells for paragraph in cell.paragraphs]
-        else:
-            tables.append(item)
-    return paragraphs, tables
-
-
 WRITERS = {
     "title": _add_title,
     "banner": _add_banner,
@@ -365,6 +350,14 @@ def _start_section(doc):
     boundary.getparent().remove(boundary)
 
 
+def _keep_authored_spacing(style):
+    """Word가 한글과 영문·숫자 사이를 스스로 벌리지 않게 한다. 다른 문단 스타일은 `Normal`에서 물려받는다."""
+    properties = style.element.get_or_add_pPr()
+    for name in ("autoSpaceDE", "autoSpaceDN"):
+        # OOXML 스키마에서 이 둘은 간격과 정렬보다 앞이다.
+        properties.insert_element_before(_element("w:" + name, val=0), "w:spacing", "w:ind", "w:jc", "w:rPr")
+
+
 def _set_styles(doc, style, lang):
     for properties in doc.styles.element.iter(qn("w:rPr")):
         _set_fonts(properties)
@@ -376,6 +369,7 @@ def _set_styles(doc, style, lang):
     normal.font.color.rgb = RGBColor.from_string(style["color"])
     normal.paragraph_format.line_spacing = style["line_height"]
     normal.paragraph_format.space_after = Pt(7)
+    _keep_authored_spacing(normal)
     for name, size in STYLE_SIZES_PT.items():
         heading = doc.styles[name]
         heading.font.size = Pt(size)

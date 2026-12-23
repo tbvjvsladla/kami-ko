@@ -71,12 +71,16 @@ impl Case {
     }
 
     fn run(&self) -> Result<Output> {
+        self.run_into(&self.output())
+    }
+
+    fn run_into(&self, output: &Path) -> Result<Output> {
         Ok(Command::new(support::binary())
             .arg("--root")
             .arg(support::root())
             .arg("compose")
             .arg(self.path("spec.json"))
-            .arg(self.output())
+            .arg(output)
             .output()?)
     }
 
@@ -153,6 +157,17 @@ fn assert_standalone_html(html: &str) {
             "{name} 참조가 남았다"
         );
     }
+}
+
+/// 파일은 만들어졌지만 원자료 대조가 `reason`을 적고 실패했는지 본다.
+fn assert_facts_error(case: &Case, name: &str, reason: &str) -> Result<()> {
+    let build = case.build()?;
+    assert_eq!(build["deliver"]["ready"], false, "{name}");
+    let facts = check(&build, "source facts")?;
+    assert_eq!(facts["status"], "ERROR", "{name}");
+    let detail = facts["detail"].as_str().ok_or("detail 없음")?;
+    assert!(detail.contains(reason), "{name}: {detail}");
+    Ok(())
 }
 
 const READ_DOCX: &str = r#"
@@ -396,12 +411,7 @@ fn mismatched_content_is_built_but_not_ready() -> Result<()> {
         ("Office 문단", paragraph, "DOCX paragraph[4]"),
         ("다른 그림", picture, "HTML picture image-"),
     ] {
-        let build = case.build()?;
-        assert_eq!(build["deliver"]["ready"], false, "{name}");
-        let facts = check(&build, "source facts")?;
-        assert_eq!(facts["status"], "ERROR", "{name}");
-        let detail = facts["detail"].as_str().ok_or("detail 없음")?;
-        assert!(detail.contains(reason), "{name}: {detail}");
+        assert_facts_error(&case, name, reason)?;
     }
     Ok(())
 }
@@ -958,15 +968,7 @@ fn band_that_differs_from_facts_is_not_ready() -> Result<()> {
         ("나뉜 행", split, "DOCX table 1 row 2 columns"),
         ("HTML 띠", html, "HTML 1 table 1 row 2 col 1"),
     ] {
-        let build = case.build()?;
-        assert_eq!(build["deliver"]["ready"], false, "{name}");
-        let detail = &check(&build, "source facts")?["detail"];
-        assert!(
-            detail
-                .as_str()
-                .is_some_and(|detail| detail.contains(reason)),
-            "{name}: {detail}"
-        );
+        assert_facts_error(&case, name, reason)?;
     }
     Ok(())
 }
@@ -1056,7 +1058,7 @@ fn invalid_bands_and_spacing_are_rejected_before_output_exists() -> Result<()> {
 }
 
 #[test]
-fn html_with_outside_references_or_tex_is_rejected() -> Result<()> {
+fn html_that_compose_cannot_take_is_rejected() -> Result<()> {
     for (name, html, expected) in [
         (
             "웹 그림",
@@ -1081,6 +1083,7 @@ fn html_with_outside_references_or_tex_is_rejected() -> Result<()> {
             "@import",
         ),
         ("수식", "<p>\\[x^2\\]</p>", "TeX"),
+        ("코드 블록", "<pre>ls -al</pre>", "<pre>"),
     ] {
         let case = Case::new("document")?;
         case.edit_html("</main>", &format!("{html}</main>"))?;
@@ -1091,7 +1094,7 @@ fn html_with_outside_references_or_tex_is_rejected() -> Result<()> {
 
 #[test]
 fn existing_result_is_not_overwritten() -> Result<()> {
-    for name in ["report.pdf", "report.docx", "report.pptx"] {
+    for name in ["report.html", "report.pdf", "report.docx", "report.pptx"] {
         let case = Case::new("slides")?;
         fs::create_dir(case.output())?;
         fs::write(case.output().join(name), "앞선 결과")?;
@@ -1102,5 +1105,278 @@ fn existing_result_is_not_overwritten() -> Result<()> {
         assert_eq!(fs::read_to_string(case.output().join(name))?, "앞선 결과");
         assert_eq!(fs::read_dir(case.output())?.count(), 1, "{name}");
     }
+    Ok(())
+}
+
+/// OUTPUT에 쓸 파일이 입력 파일이면, 링크로 가리킨 때에도 입력을 바꾸지 않고 거절한다.
+#[test]
+fn inputs_are_not_overwritten() -> Result<()> {
+    const INPUTS: &[&str] = &[
+        "source.md",
+        "page.html",
+        "spec.json",
+        "facts.json",
+        "photo.png",
+    ];
+    type Prepare = fn(&Case) -> Result<PathBuf>;
+    let mut cases: Vec<(&str, Prepare)> = vec![
+        ("원고 폴더", |case| Ok(case.dir.clone())),
+        ("그림", |case| {
+            fs::create_dir_all(case.path("output/assets"))?;
+            fs::copy(
+                case.path("photo.png"),
+                case.path("output/assets/image-001.png"),
+            )?;
+            case.edit_html("photo.png", "output/assets/image-001.png")?;
+            Ok(case.output())
+        }),
+    ];
+    if cfg!(unix) {
+        cases.push(("심볼릭 링크", |case| {
+            fs::create_dir(case.output())?;
+            link(
+                Link::Symbolic,
+                &case.path("spec.json"),
+                &case.path("output/scene.json"),
+            )?;
+            Ok(case.output())
+        }));
+        cases.push(("하드 링크", |case| {
+            fs::create_dir(case.output())?;
+            link(
+                Link::Hard,
+                &case.path("facts.json"),
+                &case.path("output/source.md"),
+            )?;
+            Ok(case.output())
+        }));
+    }
+    for (name, prepare) in cases {
+        let case = Case::new("slides")?;
+        let output = prepare(&case)?;
+        let read = || -> Result<Vec<Vec<u8>>> {
+            Ok(INPUTS
+                .iter()
+                .map(|input| fs::read(case.path(input)))
+                .collect::<std::io::Result<_>>()?)
+        };
+        let before = read()?;
+        let result = case.run_into(&output)?;
+        assert!(!result.status.success(), "{name}: 거절해야 한다");
+        let message = stderr(&result);
+        assert!(message.contains("입력 파일"), "{name}: {message}");
+        assert!(before == read()?, "{name}: 입력이 바뀌었다");
+        assert!(!output.join("report.pdf").exists(), "{name}");
+    }
+    Ok(())
+}
+
+enum Link {
+    Hard,
+    Symbolic,
+}
+
+fn link(kind: Link, original: &Path, link: &Path) -> Result<()> {
+    match kind {
+        Link::Hard => fs::hard_link(original, link)?,
+        #[cfg(unix)]
+        Link::Symbolic => std::os::unix::fs::symlink(original, link)?,
+        #[cfg(not(unix))]
+        Link::Symbolic => return Err("심볼릭 링크 시험은 Unix에서만 한다".into()),
+    }
+    Ok(())
+}
+
+#[test]
+fn slide_without_notes_has_empty_notes() -> Result<()> {
+    let case = Case::new("slides")?;
+    case.edit_html(
+        "<details class=\"notes\"><summary>노트</summary><pre>계획만 말한다.</pre></details>",
+        "",
+    )?;
+    case.edit_json("spec.json", |spec| {
+        if let Some(page) = spec["slides"]["pages"][1].as_object_mut() {
+            page.remove("notes");
+        }
+    })?;
+    case.edit_json("facts.json", |facts| {
+        if let Some(page) = facts["slides"][1].as_object_mut() {
+            page.remove("notes");
+        }
+    })?;
+    assert_ready(&case.build()?);
+    Ok(())
+}
+
+/// 대조하는 자리 밖에 보이는 글이 있으면 발행 가능으로 적지 않는다.
+#[test]
+fn visible_text_outside_the_compared_places_is_not_ready() -> Result<()> {
+    for (name, kind, html) in [
+        ("div", "document", "<div>매출 999억</div>"),
+        ("h4", "document", "<h4>매출 999억</h4>"),
+        (
+            "표 제목",
+            "document",
+            "<ul><li>표<table><caption>매출 999억</caption></table></li></ul>",
+        ),
+        (
+            "인쇄에만 보이는 글",
+            "document",
+            "<style>.p{display:none}@media print{.p{display:block}}</style><div class=\"p\">매출 999억</div>",
+        ),
+        (
+            "CSS로 넣은 글",
+            "document",
+            "<style>figure::after{content:\"매출 999억\"}</style>",
+        ),
+        (
+            "접은 글",
+            "document",
+            "<details><summary></summary><div>매출 999억</div></details>",
+        ),
+        (
+            "인라인 SVG",
+            "document",
+            "<svg width=\"200\" height=\"30\"><text y=\"20\">매출 999억</text></svg>",
+        ),
+        (
+            "목록 표식",
+            "document",
+            "<style>li{list-style-type:\"매출 999억\"}</style>",
+        ),
+        ("슬라이드의 div", "slides", "<div>매출 999억</div>"),
+    ] {
+        let case = Case::new(kind)?;
+        let end = if kind == "slides" {
+            "</section>"
+        } else {
+            "</main>"
+        };
+        case.edit_html(end, &format!("{html}{end}"))?;
+        assert_facts_error(&case, name, "매출 999억")?;
+    }
+    for (name, reason, item) in [
+        (
+            "글 안에서 인쇄에만 보이는 글",
+            "매출 999억",
+            "<style>.p{display:none}@media print{.p{display:inline}}</style><li>월요일에 재료를 확인한다<span class=\"p\">매출 999억</span></li>",
+        ),
+        (
+            "글 안의 접은 글",
+            // 펴서 읽으므로 항목의 글이 원자료와 달라진다.
+            "확인한다매출999억",
+            "<li>월요일에 재료를 확인한다<details><summary></summary>매출 999억</details></li>",
+        ),
+    ] {
+        let case = Case::new("document")?;
+        case.edit_html("<li>월요일에 재료를 확인한다</li>", item)?;
+        assert_facts_error(&case, name, reason)?;
+    }
+    let outside = Case::new("document")?;
+    outside.edit_html("</main>", "</main><p>매출 999억</p>")?;
+    assert_facts_error(&outside, "main 밖", "매출 999억")?;
+
+    let hidden = Case::new("document")?;
+    hidden.edit_html(
+        "</main>",
+        "<div style=\"display:none\">매출 999억</div><ul><li><span style=\"display:none\">매출</span></li></ul></main>",
+    )?;
+    hidden.edit_html(
+        "</head>",
+        "<style>p::before{content:url(\"data:image/svg+xml,%3Csvg xmlns='x'/%3E\")}p::after{content:\"매출\";display:none}</style></head>",
+    )?;
+    assert_ready(&hidden.build()?);
+    Ok(())
+}
+
+/// 노트는 슬라이드 바로 다음 `details`에서만 읽는다.
+#[test]
+fn notes_outside_details_are_not_notes() -> Result<()> {
+    let case = Case::new("slides")?;
+    case.edit_html(
+        "<details class=\"notes\"><summary>노트</summary><pre>계획만 말한다.</pre></details>",
+        "<div class=\"notes\"><pre>계획만 말한다.</pre></div>",
+    )?;
+    assert_facts_error(&case, "div의 pre", "계획만 말한다.")
+}
+
+/// 안에 다른 목록을 품은 항목에서는 그 항목의 글만 읽는다.
+#[test]
+fn nested_list_items_are_read_one_by_one() -> Result<()> {
+    let case = Case::new("document")?;
+    case.edit_html(
+        "<li>월요일에 재료를 확인한다</li><li>화요일에 첫 반죽을 굽는다</li>",
+        "<li>월요일에 재료를 확인한다<ul><li>화요일에 첫 반죽을 굽는다</li></ul></li>",
+    )?;
+    assert_ready(&case.build()?);
+    Ok(())
+}
+
+/// 이어 붙이면 같은 글이라도 줄을 바꾼 자리가 다르면 다른 값이다.
+#[test]
+fn line_breaks_in_cells_are_compared() -> Result<()> {
+    for (name, cell) in [
+        ("다른 자리", "1<br>23"),
+        ("없는 줄바꿈", "123"),
+        ("문단", "<p>1</p><p>23</p>"),
+    ] {
+        let case = Case::new("slides")?;
+        case.edit_html("<td>180</td>", &format!("<td>{cell}</td>"))?;
+        case.edit_json("facts.json", |facts| {
+            facts["tables"]["output"][1][1] = json!("12\n3");
+        })?;
+        case.edit_json("spec.json", |spec| {
+            spec["slides"]["pages"][0]["elements"][4]["rows"][1][1] = json!("12\n3");
+        })?;
+        assert_facts_error(&case, name, "HTML 1 table 1 row 2 col 2")?;
+    }
+    Ok(())
+}
+
+/// `inspect`도 배너를 배치용 표로 본다.
+#[test]
+fn inspect_reads_the_banner_as_text() -> Result<()> {
+    let case = banner_case()?;
+    case.build()?;
+    let output = Command::new(support::binary())
+        .arg("--root")
+        .arg(support::root())
+        .arg("inspect")
+        .arg(case.output())
+        .output()?;
+    assert!(output.status.success(), "{}", stderr(&output));
+    let inspection = case.json("output/verification/inspection.json")?;
+    let tables = inspection["docx"][0]["tables"]
+        .as_array()
+        .ok_or("표 없음")?;
+    assert_eq!(tables.len(), 2, "{tables:?}");
+    Ok(())
+}
+
+/// Word가 한글과 숫자·영문 사이를 스스로 벌리지 않게 한다.
+#[test]
+fn word_does_not_space_between_scripts() -> Result<()> {
+    const READ_SPACING: &str = r#"
+import json, sys
+from docx import Document
+from docx.oxml.ns import qn
+doc = Document(sys.argv[1])
+def off(style, tag):
+    while style is not None:
+        found = style.element.xpath(f"./w:pPr/w:{tag}")
+        if found:
+            return found[0].get(qn("w:val")) == "0"
+        style = style.base_style
+    return False
+parts = [doc.element.body] + [p._element for s in doc.sections for p in (s.header, s.footer)]
+ids = {p.pStyle.val if p.pStyle is not None else "Normal"
+       for part in parts for p in part.xpath(".//w:pPr")}
+styles = {s.style_id: s for s in doc.styles}
+print(json.dumps(sorted(i for i in ids if not all(off(styles[i], t) for t in ("autoSpaceDE", "autoSpaceDN")))))
+"#;
+    let case = banner_case()?;
+    case.build()?;
+    let spaced = read_office(READ_SPACING, &case.output().join("report.docx"))?;
+    assert_eq!(spaced, json!([]), "자동 띄어쓰기가 켜진 문단 스타일");
     Ok(())
 }

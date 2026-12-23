@@ -9,10 +9,9 @@ from docx.enum.text import WD_LINE_SPACING
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Emu, Pt, RGBColor
-from docx.table import Table
 
-# 스타일 ID는 `KamiTerminal`이다. `references/long-doc.md`에 공개한 값이므로 바꾸지 않는다.
-WINDOW_STYLE = "Kami Terminal"
+from docx_content import TERMINAL_STYLE
+
 CODE_STYLE = "Source Code"
 # HTML 창의 기본색과 같다(`report_blocks.rs`의 `TERMINAL_CSS`).
 WINDOW_COLOR = "141413"
@@ -79,23 +78,10 @@ def draw_terminals(doc) -> None:
                 paragraph._p.getparent().remove(paragraph._p)
 
 
-def content(doc) -> tuple[list, list]:
-    """본문 문단과 편집 가능한 표를 문서 순서로 돌려준다. 터미널 창의 글은 본문 문단이다."""
-    paragraphs, tables = [], []
-    for item in doc.iter_inner_content():
-        if not isinstance(item, Table):
-            paragraphs.append(item)
-        elif item.style is not None and item.style.name == WINDOW_STYLE:
-            paragraphs += [paragraph for row in item.rows for paragraph in row.cells[0].paragraphs]
-        else:
-            tables.append(item)
-    return paragraphs, tables
-
-
 def _draw_window(doc, bar, title, codes):
-    if WINDOW_STYLE not in doc.styles:
-        doc.styles.add_style(WINDOW_STYLE, WD_STYLE_TYPE.TABLE)
-    table = doc.add_table(2, 1, style=WINDOW_STYLE)
+    if TERMINAL_STYLE not in doc.styles:
+        doc.styles.add_style(TERMINAL_STYLE, WD_STYLE_TYPE.TABLE)
+    table = doc.add_table(2, 1, style=TERMINAL_STYLE)
     bar._p.addprevious(table._tbl)
     # 고정 배치가 아니면 Word가 긴 명령에 맞춰 표를 종이 밖까지 넓힌다.
     table.autofit = False

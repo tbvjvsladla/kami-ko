@@ -17,9 +17,9 @@ from lxml import etree
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
-from compose_docx import body_content
-import facts
 from compose_images import office_file, screen_file
+from docx_content import body_content
+import facts
 
 MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml"}
 
@@ -27,7 +27,7 @@ MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", 
 def _read_html(html):
     """브라우저에서 실제로 보이는 글·표·그림·노트를 읽는다."""
     script = Path(facts.__file__).with_name("facts_dom.mjs")
-    result = subprocess.run([os.environ["KAMI_NODE"], script, html], input=b"null", capture_output=True, timeout=90)
+    result = subprocess.run([os.environ["KAMI_NODE"], script, html, "compose"], input=b"null", capture_output=True, timeout=90)
     if result.returncode:
         errors = result.stderr.decode(errors="replace").splitlines()
         reason = next((line for line in errors if "Error:" in line), "browser extraction failed")
@@ -104,12 +104,15 @@ def _check_picture(asset, uri):
     facts.equal("HTML picture " + asset.name, True, same)
 
 
+def _cell_lines(text):
+    return [facts.compact(line) for line in text.split("\n") if line.strip()]
+
+
 def _compare_html_row(where, row, observed):
-    """HTML 표의 한 행을 대조한다. `<br>`은 읽은 글에 남지 않으므로 줄을 바꾼 셀은 공백 없이 비교한다."""
+    """HTML 표의 한 행을 셀의 줄마다 대조한다."""
     facts.equal(where + " columns", len(row), len(observed))
     for number, (want, got) in enumerate(zip(row, observed, strict=True), 1):
-        squeeze = facts.pdf_stream if "\n" in want else facts.compact
-        facts.equal(f"{where} col {number}", squeeze(want), squeeze(got))
+        facts.equal(f"{where} col {number}", _cell_lines(want), _cell_lines(got))
 
 
 def _check_html(want, got, pictures, base, source, charts, where, slides):
@@ -120,7 +123,7 @@ def _check_html(want, got, pictures, base, source, charts, where, slides):
         for number, (row, cells) in enumerate(zip(rows, observed, strict=True), 1):
             _compare_html_row(f"{where} table {index} row {number}", row, cells)
     if slides:
-        facts.equal(where + " notes", facts.compact(want["notes"]), facts.compact(got["notes"] or ""))
+        facts.equal(where + " notes", facts.compact(want["notes"]), facts.compact(got.get("notes") or ""))
     shown = [picture for picture in pictures if not picture["decorative"]]
     facts.equal(where + " images", len(shown), len(got["images"]))
     facts.equal(where + " visuals", want["visuals"], [p["visual"] for p in shown if p["visual"]])

@@ -31,7 +31,7 @@ DOCX는 문단·제목·목록·표·그림을 포함하는 협업 파일이다.
 
 - `--embed-fonts`: 배포용 Pretendard Regular와 Bold 전체를 난독화한 `odttf`로 넣는다. 받는 PC에 글꼴이 없어도 Word가 같은 글꼴로 그린다.
 - `--docx-marks`: `--form-spec`의 `page.footer_*`를 첫 쪽을 포함한 모든 구역의 바닥글에, `cover.meta_extra`를 제목·작성자 아래에 넣는다. 추가 정보 문단은 `Kami Cover Extra` 스타일이다. 원자료 대조는 이 문단을 본문에서 빼고 HTML 표지의 추가 정보와 비교한다. 이 스타일을 본문에 쓰면 대조가 실패한다.
-- `--docx-landscape`: 모든 구역을 A4 가로로 만든다. PDF를 가로로 만들려면 form-spec의 추가 CSS에서 `@page` 크기를 정한다.
+- `--docx-landscape`: 모든 구역을 A4 가로로 만든다. 가로 본문 높이(168mm)를 넘는 그림은 캡션이 같은 쪽에 놓이도록 비율을 지켜 높이 140mm로 줄인다. PDF를 가로로 만들려면 form-spec의 추가 CSS에서 `@page` 크기를 정한다.
 
 ## 목차 앞 쪽
 

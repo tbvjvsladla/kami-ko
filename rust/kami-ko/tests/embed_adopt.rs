@@ -736,6 +736,50 @@ fn docx_landscape_turns_every_section_only_when_asked() -> Result<()> {
     Ok(())
 }
 
+/// 가로 용지로 바꾸면 세로 용지에 맞춘 긴 그림이 본문을 넘는다. 비율을 지켜 줄인다.
+#[test]
+fn docx_landscape_fits_tall_pictures_to_the_page() -> Result<()> {
+    const BODY_HEIGHT_EMU: u64 = 168 * 36_000;
+    let work = Workspace::new("긴 그림")?;
+    let sizes = |folder: &str| -> Result<Vec<(u64, u64)>> {
+        let parts = office_parts(&work.path(&format!("{folder}/report.docx")))?;
+        let xml = Document::parse(part_text(&parts, "word/document.xml")?)?;
+        xml.descendants()
+            .filter(|node| node.tag_name().name() == "extent")
+            .map(|node| {
+                let side = |name| -> Result<u64> {
+                    Ok(node.attribute(name).ok_or("그림 크기 없음")?.parse()?)
+                };
+                Ok((side("cx")?, side("cy")?))
+            })
+            .collect()
+    };
+    fs::write(
+        work.path("tall.svg"),
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"900\"><rect width=\"600\" height=\"900\"/></svg>",
+    )?;
+    let png = Command::new("rsvg-convert")
+        .args(["-o", "tall.png", "tall.svg"])
+        .current_dir(&work.0)
+        .status()?;
+    assert!(png.success());
+    fs::write(
+        work.path("tall.md"),
+        "---\ntitle: 긴 그림\n---\n\n# 그림\n\n![긴 그림](tall.png)\n\n끝.\n",
+    )?;
+    work.kami(&["report", "tall.md", "plain"])?;
+    work.kami(&["report", "tall.md", "wide", "--docx-landscape"])?;
+    let (plain, wide) = (sizes("plain")?, sizes("wide")?);
+    let ([(plain_w, plain_h)], [(wide_w, wide_h)]) = (&plain[..], &wide[..]) else {
+        return Err(format!("그림 하나가 필요하다: {plain:?} {wide:?}").into());
+    };
+    assert!(*plain_h > BODY_HEIGHT_EMU, "시험 그림이 짧다: {plain_h}");
+    assert!(*wide_h <= BODY_HEIGHT_EMU, "본문을 넘는다: {wide_h}");
+    let drift = (plain_w * wide_h).abs_diff(plain_h * wide_w);
+    assert!(drift < plain_w * plain_h / 1000, "비율이 바뀌었다");
+    Ok(())
+}
+
 #[test]
 fn report_package_accepts_the_options_together() -> Result<()> {
     let work = Workspace::new("함께")?;

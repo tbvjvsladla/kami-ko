@@ -13,7 +13,7 @@ import pymupdf
 from weasyprint import HTML
 
 import docx_marks
-import docx_report_blocks
+from docx_content import body_content
 from report_facts import normalize, report_blocks, verify_docx
 from render import highlight_code_blocks, render_latex_in_html
 
@@ -181,7 +181,7 @@ def office(path, pages, source, pictures, blocks, fragments, math_source):
         else:
             compare_list("DOCX paragraph", pages[0]["text"], [p.text for p in docx_marks.body(doc) if p.text.strip()])
         keys = source["report"][0]["tables"]
-        _, tables = docx_report_blocks.content(doc)
+        _, tables = body_content(doc)
         equal("DOCX tables", len(keys), len(tables))
         for key, table in zip(keys, office_tables(tables)):
             compare_rows("DOCX " + key, source["tables"][key], table)

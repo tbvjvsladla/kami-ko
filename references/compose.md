@@ -58,7 +58,7 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 }
 ```
 
-`style`의 네 값은 위가 기본값이다. `line_height`는 Word의 줄 간격 배수(0.5~5)다. 글자 크기를 생략하면 제목은 28pt, 소제목은 단계별로 21·16·12pt, 나머지는 `style.size_pt`다. 구역은 하나 이상이며 새 쪽에서 시작한다. 용지는 A4다. `orientation`은 `portrait`(기본) 또는 `landscape`, `margins_mm`의 기본값은 위 20·오른쪽 22·아래 22·왼쪽 22다. `header`와 `footer`는 `left`·`center`·`right` 글자를 받고 `{page}`와 `{pages}`를 쪽 번호 필드로 바꾼다. 적지 않은 구역의 머리글과 바닥글은 비운다. 앞 구역의 것을 물려받지 않는다.
+`style`의 네 값은 위가 기본값이다. `line_height`는 Word의 줄 간격 배수(0.5~5)다. 글자 크기를 생략하면 제목은 28pt, 소제목은 단계별로 21·16·12pt, 나머지는 `style.size_pt`다. 구역은 하나 이상이며 새 쪽에서 시작한다. 용지는 A4다. `orientation`은 `portrait`(기본) 또는 `landscape`, `margins_mm`의 기본값은 위 20·오른쪽 22·아래 22·왼쪽 22다. `header`와 `footer`는 `left`·`center`·`right` 글자를 받고 `{page}`와 `{pages}`를 쪽 번호 필드로 바꾼다. 적지 않은 구역의 머리글과 바닥글은 비운다. 앞 구역의 것을 물려받지 않는다. Word가 한글과 숫자·영문 사이를 스스로 벌리는 기능은 문서 전체에서 끈다. 띄어쓰기는 모델에 적은 그대로다.
 
 | `type` | 키 |
 |---|---|
@@ -139,7 +139,8 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 ## HTML이 지킬 것
 
 - `<img src>`의 상대 경로 파일은 kami-ko가 결과 HTML 안에 넣는다. 파일 이름은 퍼센트 인코딩하지 않고 그대로 적는다. Pretendard Regular와 Bold의 `@font-face`도 `</head>` 앞에 넣으므로 `</head>`를 생략할 수 없다. 결과 HTML은 파일 하나로 열린다.
-- 그 밖의 외부 참조는 오류다. `http(s)` 주소, 절대 경로, `srcset`, `<link>` 스타일시트, `<script src>`, CSS의 `@import`와 `data:`가 아닌 `url()`이 해당한다. `<a href>`와 파일 안의 `#id`는 쓸 수 있다.
+- 그 밖의 외부 참조는 오류다. `http(s)` 주소, 절대 경로, `srcset`, `<link>` 스타일시트, `<script src>`, CSS의 `@import`와 `data:`가 아닌 `url()`이 해당한다. CSS의 `data:` 그림이 base64가 아니면 그 안의 `url()`도 본다. `<a href>`와 파일 안의 `#id`는 쓸 수 있다.
+- 문서의 `<main>` 안에는 `<pre>`를 둘 수 없다. 조판하기 전에 거절한다. `<p>`에 적고 줄은 `<br>`로 나눈다.
 - TeX 수식은 처리하지 않는다. 남아 있으면 오류다. 수식은 그림으로 넣는다.
 - 쪽 크기·방향·바닥글은 HTML의 `@page`로 정한다. Office 모델과 맞추는 책임은 호출자에게 있다.
 
@@ -148,11 +149,15 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 | 내용 | `document` | `slides` |
 |---|---|---|
 | 글 | `.cover-title`, `.cover-meta`, `main` 안의 `h1`~`h3`·`p`·`li`·`figcaption` | `section.slide` 안의 `.txt` |
-| 표 | `table` | `section.slide` 안의 `table` |
+| 표 | `table`의 `th`·`td` | `section.slide` 안의 `table`의 `th`·`td` |
 | 그림 | `.cover-logo` 밖의 `img` | `section.slide` 안의 `img` |
-| 노트 | | `section.slide` 바로 다음 `details` 안의 `pre` |
+| 노트 | | `section.slide` 바로 다음 `details` 안의 첫 `pre`. 없으면 빈 노트다 |
 
-글의 순서와 단위는 Office 모델과 같아야 한다. HTML의 글 하나가 문서 모델의 제목·문단·목록 항목 하나, 슬라이드 모델의 `text` 하나에 대응한다. `li` 안에 `p`를 넣으면 두 번 읽히므로 넣지 않는다. `facts.json`의 표 하나는 HTML 표 하나, Office 표 하나다. `text`에는 문자열만 적는다. 셀에서 줄을 바꿨으면 `facts.json`의 값에도 `\n`을 적는다. `facts.json`의 필수 셀은 비울 수 없다. `section.slide`의 수는 슬라이드 모델의 `pages` 수와 같아야 하고 PDF도 같은 쪽수여야 한다.
+글의 순서와 단위는 Office 모델과 같아야 한다. HTML의 글 하나가 문서 모델의 제목·문단·목록 항목 하나, 슬라이드 모델의 `text` 하나에 대응한다. 글 자리 안에 다른 글 자리나 표가 있으면 바깥 자리에서는 자기 글만 읽는다. 목록을 품은 `li`의 글에 안쪽 항목의 글은 들어가지 않는다. `facts.json`의 표 하나는 HTML 표 하나, Office 표 하나다. `text`에는 문자열만 적는다. 셀에서 줄을 바꿨으면 `facts.json`의 값에도 `\n`을 적는다. HTML 셀의 줄은 `<br>`과 블록 요소의 경계에서 나뉘며 줄마다 비교한다. `facts.json`의 필수 셀은 비울 수 없다. `section.slide`의 수는 슬라이드 모델의 `pages` 수와 같아야 하고 PDF도 같은 쪽수여야 한다.
+
+위 자리에 들지 않는 보이는 글이 HTML에 있으면 대조에 실패한다. 화면과 인쇄 중 한쪽에만 보이는 글, 접은 `details` 안의 글, 표의 `caption`, 인라인 SVG의 글자, CSS의 `content`나 `list-style-type` 문자열로 넣은 글자와 숫자도 해당한다. `display: none`처럼 보이지 않는 글, 노트 `details`의 `summary`, `content`의 기호와 `counter()`는 막지 않는다.
+
+쪽 머리글과 바닥글은 원자료와 대조하지 않는다. HTML에서는 `@page`의 여백 상자(`@top-left` 등)에, Word에서는 모델의 `header`와 `footer`에 적는다. 두 곳의 글이 맞는지는 호출자가 확인한다.
 
 ## 결과 기록
 
@@ -177,12 +182,14 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 
 - SPEC을 읽을 수 없음, 모르는 키, 지원하지 않는 `schema_version`·`kind`·`lang`, `kind`와 모델의 불일치
 - 빈 구역·슬라이드·표, 열 수가 다른 행, 본문 행이 없는 표, 범위를 벗어난 크기·색·위치
-- 없는 원고·HTML·그림, 지원하지 않거나 읽을 수 없는 그림, HTML의 외부 참조나 TeX
+- 없는 원고·HTML·그림, 지원하지 않거나 읽을 수 없는 그림, HTML의 외부 참조나 TeX, 문서의 `<main>` 안에 있는 `<pre>`
 - `section.slide` 수와 `pages` 수의 불일치
-- OUTPUT에 `report.pdf`, `report.docx`, `report.pptx` 중 하나가 이미 있음
+- OUTPUT에 `report.html`, `report.pdf`, `report.docx`, `report.pptx` 중 하나가 이미 있음
+- OUTPUT에 쓸 파일이 입력 파일(SPEC, 원고, HTML, 그림, `facts.json`, `content.json`)과 같은 파일임. 링크로 가리킨 때도 같다
 - 렌더 실패, 슬라이드 수와 PDF 쪽수의 불일치
 
 다음은 파일을 만들고 `deliver.ready`를 `false`로 남긴다. 발행하지 않는다.
 
 - `facts.json`이 없거나 HTML·PDF·Office 중 하나라도 원자료와 다름
+- HTML에서 대조하는 자리 밖에 보이는 글이 있음
 - 채우지 않은 `{{자리표시}}`, `content.json`의 내용 누락

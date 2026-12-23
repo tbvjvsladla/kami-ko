@@ -46,6 +46,14 @@ def font_xml(properties, prefix="w"):
             properties.append(node)
 
 
+def resize_picture(inline, width, height):
+    """본문에 글자처럼 놓인 DOCX 그림의 크기를 EMU로 정한다."""
+    from docx.oxml.ns import qn
+    for size in [inline.find(qn("wp:extent")), *inline.xpath(".//a:xfrm/a:ext")]:
+        size.set("cx", str(width))
+        size.set("cy", str(height))
+
+
 if mode == "report-references":
     from report_math import resolve_blocks
     blocks = json.load(sys.stdin)
@@ -241,6 +249,7 @@ elif mode == "docx-format":
         doc.core_properties.category = str(style_override["company"])
     from copy import deepcopy
     from docx.enum.section import WD_ORIENT
+    from docx_content import body_content
     import docx_report_blocks
     docx_report_blocks.place_page_breaks(doc)
     landscape = False
@@ -298,17 +307,21 @@ elif mode == "docx-format":
                 cx, cy = int(extent.get("cx")), int(extent.get("cy"))
                 ratio = cy / cx
                 width = min(int(Mm(253)), int(Mm(140) / ratio))
-                height = int(width * ratio)
-                extent.set("cx", str(width))
-                extent.set("cy", str(height))
-                for item in drawing.xpath(".//a:xfrm/a:ext"):
-                    item.set("cx", str(width))
-                    item.set("cy", str(height))
+                resize_picture(drawing, width, int(width * ratio))
     if landscape:
         raise ValueError("가로 section 끝 경계 없음")
     if style_override.get("landscape"):
         for section in doc.sections:
             section.orientation = WD_ORIENT.LANDSCAPE
+        # Pandoc은 그림을 세로 용지의 너비에 맞추므로 긴 그림은 가로 용지의 본문보다 높다.
+        body_height = int(Mm(210 - 20 - 22))
+        for drawing in doc.element.body.iter(qn("wp:inline")):
+            extent = drawing.find(qn("wp:extent"))
+            width, height = int(extent.get("cx")), int(extent.get("cy"))
+            if height > body_height:
+                # 본문 높이에 맞추면 캡션이 다음 쪽으로 밀리므로 가로 블록의 그림과 같은 높이로 줄인다.
+                fitted = int(Mm(140))
+                resize_picture(drawing, width * fitted // height, fitted)
     for section in doc.sections:
         is_landscape = section.orientation == WD_ORIENT.LANDSCAPE
         section.page_width, section.page_height = (Mm(297), Mm(210)) if is_landscape else (Mm(210), Mm(297))
@@ -399,7 +412,7 @@ elif mode == "docx-format":
     format_docx(doc)
     equations = apply_math(doc, target.parent)
     doc.save(target)
-    paragraphs, tables = docx_report_blocks.content(doc)
+    paragraphs, tables = body_content(doc)
     print(json.dumps({"docx":str(target),"math":equations,"tables":len(tables),"paragraphs":len(paragraphs)}))
 elif mode == "render-slides":
     from pptx import Presentation
@@ -548,7 +561,7 @@ elif mode == "inspect":
     from lxml import html
     from docx import Document
     from pptx import Presentation
-    import docx_report_blocks
+    from docx_content import body_content
     base = Path(sys.argv[3]).resolve()
     review = base / "verification"
     review.mkdir(exist_ok=True)
@@ -577,7 +590,7 @@ elif mode == "inspect":
         result["pdf"].append({"file":file.name,"pages":pages,"fonts":sorted({str(font[3]) for page in pdf for font in page.get_fonts()})})
     for file in sorted(base.glob("*.docx")):
         doc = Document(file)
-        paragraphs, tables = docx_report_blocks.content(doc)
+        paragraphs, tables = body_content(doc)
         rows = [[[cell.text for cell in row.cells] for row in table.rows] for table in tables]
         result["docx"].append({"file":file.name,"paragraphs":len(paragraphs),"tables":rows,"images":len(doc.inline_shapes),"fonts":sorted(set(doc.element.xpath(".//w:rFonts/@w:eastAsia")))})
     for file in sorted(base.glob("*.pptx")):

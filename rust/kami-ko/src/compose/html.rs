@@ -24,6 +24,8 @@ pub struct Page {
     pub images: Vec<ImageRef>,
     /// `section.slide`의 수.
     pub slides: usize,
+    /// `<main>` 안에 `<pre>`가 있는지.
+    pub pre_in_main: bool,
     /// `</head>`가 시작하는 자리.
     pub head_end: usize,
 }
@@ -129,6 +131,34 @@ fn outside<T>(what: &str) -> Result<T> {
     Err(format!("HTML에 외부 참조를 둘 수 없습니다: {what}").into())
 }
 
+/// `url(` 바로 뒤에서 시작하는 값과 그 값이 끝나는 자리를 돌려준다.
+fn css_url(css: &str) -> (&str, usize) {
+    let start = find(css, 0, |b| !b.is_ascii_whitespace());
+    let Some(quote @ (b'"' | b'\'')) = css.as_bytes().get(start).copied() else {
+        let end = find(css, start, |b| b == b')');
+        return (css[start..end].trim_end(), end);
+    };
+    let mut end = start + 1;
+    while let Some(byte) = css.as_bytes().get(end).filter(|byte| **byte != quote) {
+        // 역슬래시 다음 글자는 따옴표라도 값의 일부다.
+        end += 1 + usize::from(*byte == b'\\');
+    }
+    let end = end.min(css.len());
+    (css[start + 1..end].trim(), end)
+}
+
+/// `data:` 그림 안의 `url()`을 읽도록 CSS의 역슬래시와 `"`, `'`, `#`, 괄호의 퍼센트 인코딩을 푼다.
+///
+/// base64로 넣은 그림은 풀지 않는다.
+fn decode_data(uri: &str) -> String {
+    uri.replace('\\', "")
+        .replace("%22", "\"")
+        .replace("%27", "'")
+        .replace("%23", "#")
+        .replace("%28", "(")
+        .replace("%29", ")")
+}
+
 fn check_css(css: &str) -> Result<()> {
     let mut plain = String::with_capacity(css.len());
     let mut rest = css;
@@ -143,13 +173,16 @@ fn check_css(css: &str) -> Result<()> {
     if lower.contains("@import") {
         return outside("CSS @import");
     }
-    for (at, open) in lower.match_indices("url(") {
-        let body = &plain[at + open.len()..];
-        let target = body[..body.find(')').unwrap_or(body.len())]
-            .trim()
-            .trim_matches(['"', '\'']);
+    let mut cursor = 0;
+    while let Some(offset) = lower[cursor..].find("url(") {
+        let start = cursor + offset + "url(".len();
+        let (target, length) = css_url(&plain[start..]);
+        cursor = start + length;
         if !is_embedded(target) {
             return outside(&format!("CSS url({target})"));
+        }
+        if starts_with_ignore_case(target, "data:") {
+            check_css(&decode_data(target))?;
         }
     }
     Ok(())
@@ -197,6 +230,8 @@ impl Page {
     pub fn scan(raw: &str) -> Result<Self> {
         let mut images = Vec::new();
         let mut slides = 0;
+        let mut pre_in_main = false;
+        let mut in_main = false;
         let mut head_end = None;
         let mut cursor = 0;
         while let Some(offset) = raw[cursor..].find('<') {
@@ -212,6 +247,9 @@ impl Page {
                 continue;
             };
             cursor = tag.end;
+            if tag.name == "main" {
+                in_main = !tag.closing;
+            }
             if tag.closing {
                 if tag.name == "head" && head_end.is_none() {
                     head_end = Some(tag.start);
@@ -219,6 +257,7 @@ impl Page {
                 continue;
             }
             slides += usize::from(is_slide(raw, &tag));
+            pre_in_main |= in_main && tag.name == "pre";
             for attribute in &tag.attributes {
                 images.extend(check_attribute(raw, &tag, attribute)?);
             }
@@ -238,6 +277,7 @@ impl Page {
         Ok(Self {
             images,
             slides,
+            pre_in_main,
             head_end: head_end.ok_or("HTML에 </head>가 없습니다")?,
         })
     }
@@ -293,6 +333,9 @@ mod tests {
         scan(
             "<style>/* @import url(x.css) */ p{background:url( 'data:image/png;base64,AA' )}</style>",
         )?;
+        scan(
+            "<style>p{background:url(\"data:image/svg+xml,%3Csvg%3E%3Crect fill='url(%23g)' mask='url(#m)'/%3E%3C/svg%3E\")}</style>",
+        )?;
         Ok(())
     }
 
@@ -309,6 +352,8 @@ mod tests {
             "<object data=\"a.svg\"></object>",
             "<p style=\"background:URL(&quot;a.png&quot;)\">글</p>",
             "<svg><image xlink:href=\"a.png\"/></svg>",
+            "<style>p{background:url(\"data:image/svg+xml,%3Crect fill='url(a.svg%23g)'/%3E\")}</style>",
+            "<style>p{background:url(\"data:image/svg+xml,%3Crect fill='url(%23g)'/%3E\"),url(a.png)}</style>",
         ] {
             assert!(scan(body).is_err(), "{body}");
         }
