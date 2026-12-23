@@ -251,6 +251,7 @@ elif mode == "docx-format":
     from docx.enum.section import WD_ORIENT
     from docx_content import body_content
     import docx_report_blocks
+    fixed_tables = docx_report_blocks.take_fixed_tables(doc)
     docx_report_blocks.place_page_breaks(doc)
     landscape = False
     base_section = deepcopy(doc.sections[-1]._sectPr)
@@ -404,7 +405,7 @@ elif mode == "docx-format":
                         if header or total(rows[ri]):
                             run.bold = True
                         font_xml(run._r.get_or_add_rPr())
-    docx_report_blocks.fix_columns(doc)
+    docx_report_blocks.fix_columns(doc, fixed_tables)
     docx_report_blocks.draw_terminals(doc)
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)

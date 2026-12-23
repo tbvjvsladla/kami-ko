@@ -299,6 +299,10 @@ fn misplaced_blocks_are_rejected_with_the_reason() -> Result<()> {
             "목록·인용·표",
         ),
         (fixed("설명 문단"), "표만"),
+        (
+            fixed(WIDE).replacen(".kami", ".kami-landscape .kami", 1),
+            "한 블록에 함께",
+        ),
         ("::: {.kami-fixed-columns}\n:::".to_owned(), "표만"),
         (
             fixed("| 가 | 나 |\n|---|---|\n| 1 | |"),
@@ -591,5 +595,71 @@ fn fixed_columns_keep_the_ratio_in_word_and_leave_other_tables_alone() -> Result
     let (layout, _, _, rows) = &layouts[1];
     assert_ne!(layout.as_deref(), Some("fixed"));
     assert!(rows.iter().flatten().all(Option::is_none), "{rows:?}");
+    Ok(())
+}
+
+/// 본문의 표, 쪽을 나누는 문단, 구역, 그 밖의 문단을 차례대로 적는다.
+fn body_shape(xml: &str) -> Result<String> {
+    let document = Document::parse(xml)?;
+    let body = document
+        .descendants()
+        .find(|node| node.has_tag_name((W, "body")))
+        .ok_or("no body")?;
+    let has =
+        |node: Node<'_, '_>, name: &str| node.descendants().any(|n| n.has_tag_name((W, name)));
+    Ok(body
+        .children()
+        .filter(Node::is_element)
+        .map(|node| match node.tag_name().name() {
+            "tbl" => 'T',
+            "p" if has(node, "sectPr") => 'S',
+            "p" if has(node, "pageBreakBefore") || has(node, "br") => 'B',
+            "p" => 'p',
+            _ => '.',
+        })
+        .collect())
+}
+
+#[test]
+fn fixed_columns_leave_the_breaks_between_tables_as_they_are() -> Result<()> {
+    // 7열부터 저절로 가로 쪽이 된다.
+    let dashes = "|:--------------".repeat(7);
+    let seven =
+        format!("| 가 | 나 | 다 | 라 | 마 | 바 | 사 |\n{dashes}|\n| 1 | 2 | 3 | 4 | 5 | 6 | |");
+    let before = front("\n앞 글.\n");
+    for (index, (marked, plain)) in [
+        (
+            format!("{0}\n\n{0}", fixed(WIDE)),
+            format!("{WIDE}\n\n<!-- -->\n\n{WIDE}"),
+        ),
+        (
+            format!("{}\n\n{WIDE}", fixed(WIDE)),
+            format!("{WIDE}\n\n<!-- -->\n\n{WIDE}"),
+        ),
+        (
+            format!("{WIDE}\n\n{}", fixed(WIDE)),
+            format!("{WIDE}\n\n<!-- -->\n\n{WIDE}"),
+        ),
+        (
+            format!("{0}\n\n{0}", fixed(&seven)),
+            format!("{seven}\n\n<!-- -->\n\n{seven}"),
+        ),
+        (
+            format!("{before}\n\n{}", fixed(&seven)),
+            format!("{before}\n\n{seven}"),
+        ),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let mut shapes = Vec::new();
+        for (name, body) in [("marked", marked), ("plain", plain)] {
+            let work = Workspace::new(&format!("breaks-{name}-{index}"))?;
+            work.build(body)?;
+            shapes.push(body_shape(&work.docx()?)?);
+        }
+        assert_eq!(shapes[0], shapes[1], "{marked}");
+        assert!(!shapes[0].contains("TT"), "{}", shapes[0]);
+    }
     Ok(())
 }

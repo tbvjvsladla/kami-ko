@@ -54,16 +54,33 @@ def _set_height(paragraph, points):
     layout.line_spacing = Pt(points)
 
 
-def fix_columns(doc) -> None:
-    """열 너비 블록의 표를 원고의 비율대로 본문 너비에 고정한다. 그러지 않으면 Word가 글 길이에 맞춰 빈 열을 줄인다."""
+def take_fixed_tables(doc) -> list:
+    """열 너비 블록의 표를 찾고 표지를 지운다.
+
+    쪽 나눔과 가로 구역은 바로 다음 문단을 보고 정하므로 그보다 먼저 부른다.
+    """
+    tables = []
     is_inside = False
     for element in list(doc.element.body):
         text = "".join(node.text or "" for node in element.iter(qn("w:t"))) if element.tag == qn("w:p") else ""
         if text in ("KAMI_FIXED_COLUMNS_BEGIN", "KAMI_FIXED_COLUMNS_END"):
             is_inside = text == "KAMI_FIXED_COLUMNS_BEGIN"
-            element.getparent().remove(element)
+            neighbours = (element.getprevious(), element.getnext())
+            if all(node is not None and node.tag == qn("w:tbl") for node in neighbours):
+                # Word는 사이에 문단이 없는 두 표를 하나로 합친다.
+                for child in list(element):
+                    element.remove(child)
+            else:
+                element.getparent().remove(element)
         elif is_inside and element.tag == qn("w:tbl"):
-            _fix_table(doc, Table(element, doc))
+            tables.append(element)
+    return tables
+
+
+def fix_columns(doc, tables) -> None:
+    """표를 원고의 비율대로 본문 너비에 고정한다. 그러지 않으면 Word가 글 길이에 맞춰 빈 열을 줄인다."""
+    for table in tables:
+        _fix_table(doc, Table(table, doc))
 
 
 def _fix_table(doc, table):

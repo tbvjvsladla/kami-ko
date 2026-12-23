@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 const BEFORE_TOC: &str = "kami-before-toc";
 const TERMINAL: &str = "kami-terminal";
 const FIXED_COLUMNS: &str = "kami-fixed-columns";
+const LANDSCAPE: &str = "kami-landscape";
 const BEFORE_TOC_START: &str = "<!--kami-before-toc-start-->";
 const BEFORE_TOC_END: &str = "<!--kami-before-toc-end-->";
 const TERMINAL_START: &str = "<!--kami-terminal-start-->";
@@ -150,6 +151,12 @@ fn check_fixed_columns(blocks: &Value) -> Result<()> {
             check_fixed_columns(content)?;
             continue;
         }
+        if has_class(block, LANDSCAPE) {
+            return Err(format!(
+                "{FIXED_COLUMNS}와 {LANDSCAPE}를 한 블록에 함께 쓸 수 없습니다. {LANDSCAPE} 블록 안에 {FIXED_COLUMNS} 블록을 넣으세요"
+            )
+            .into());
+        }
         let tables = content.as_array().ok_or("Pandoc Div 구조 오류")?;
         if tables.is_empty() || tables.iter().any(|table| table["t"] != "Table") {
             return Err(format!("{FIXED_COLUMNS} 블록에는 표만 넣을 수 있습니다").into());
@@ -161,7 +168,7 @@ fn check_fixed_columns(blocks: &Value) -> Result<()> {
             .all(|columns| columns.iter().all(has_width))
         {
             return Err(format!(
-                "{FIXED_COLUMNS} 블록의 표에 열 너비가 없습니다. 구분선의 길이를 열 너비의 비율로 쓰고, 표에 72자를 넘는 줄이 하나는 있게 구분선을 늘리세요"
+                "{FIXED_COLUMNS} 블록의 표에 열 너비가 없습니다. 구분선의 길이를 열 너비의 비율로 쓰고, 표에 폭이 72칸(한글은 2칸)을 넘는 줄이 하나는 있게 구분선을 늘리세요"
             )
             .into());
         }
