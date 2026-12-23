@@ -1,0 +1,388 @@
+//! 장문 원고의 전용 블록 계약: 목차 앞 쪽(`kami-before-toc`)과 터미널 창(`kami-terminal`).
+mod support;
+use roxmltree::{Document, Node};
+use serde_json::{Value, json};
+use std::{
+    error::Error,
+    fs,
+    path::{Path, PathBuf},
+    process::{Command, Output},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const COMMANDS: &str = "# [1] 설치 <준비>\ncd /workspace && ls\n\n  # 들여쓴 주석\necho \"a # b\"";
+const MORE_COMMANDS: &str = "# [2] 확인\nnvidia-smi";
+const WINDOW_TITLE: &str = "점검 <서버> & 설치";
+const FRONT_TEXT: &str = "한 장 명령어 모음";
+
+struct Workspace(PathBuf);
+
+impl Workspace {
+    fn new(name: &str) -> Result<Self> {
+        let id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+        let path =
+            std::env::temp_dir().join(format!("kami 블록 {name} {}-{id}", std::process::id()));
+        fs::create_dir(&path)?;
+        Ok(Self(path))
+    }
+
+    fn report(&self, body: &str) -> Result<Output> {
+        fs::write(
+            self.0.join("input.md"),
+            format!("---\ntitle: 점검 안내\n---\n\n{body}\n"),
+        )?;
+        Ok(Command::new(support::binary())
+            .arg("--root")
+            .arg(support::root())
+            .args(["report", "input.md", "out"])
+            .current_dir(&self.0)
+            .output()?)
+    }
+
+    fn build(&self, body: &str) -> Result<Value> {
+        let output = self.report(body)?;
+        if !output.status.success() {
+            return Err(String::from_utf8_lossy(&output.stderr).into_owned().into());
+        }
+        Ok(serde_json::from_slice(&output.stdout)?)
+    }
+
+    /// 원고와 따로 적은 원자료를 원고 옆에 둔다.
+    fn declare(&self, text: &Value) -> Result<()> {
+        let facts = json!({
+            "origin": "시험용으로 지어낸 원자료",
+            "tables": {}, "calculations": {}, "visuals": {}, "slides": [],
+            "report": [{"text": text, "tables": [], "visuals": []}],
+        });
+        Ok(fs::write(self.0.join("facts.json"), facts.to_string())?)
+    }
+
+    fn output(&self, name: &str) -> PathBuf {
+        self.0.join("out").join(name)
+    }
+
+    fn html(&self) -> Result<String> {
+        Ok(fs::read_to_string(self.output("report.html"))?)
+    }
+
+    fn docx(&self) -> Result<String> {
+        python(
+            "import sys,zipfile\n\
+             sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read('word/document.xml'))",
+            &self.output("report.docx"),
+        )
+    }
+
+    fn pdf_pages(&self) -> Result<Vec<String>> {
+        let text = python(
+            "import json,sys,pymupdf\n\
+             print(json.dumps([p.get_text().replace('\\u2060','') for p in pymupdf.open(sys.argv[1])]))",
+            &self.output("report.pdf"),
+        )?;
+        Ok(serde_json::from_str(&text)?)
+    }
+}
+
+impl Drop for Workspace {
+    fn drop(&mut self) {
+        if let Err(error) = fs::remove_dir_all(&self.0) {
+            eprintln!("시험 폴더가 남았습니다: {}: {error}", self.0.display());
+        }
+    }
+}
+
+fn python(script: &str, file: &Path) -> Result<String> {
+    let interpreter = support::root().join(if cfg!(windows) {
+        "runtime/.venv/Scripts/python.exe"
+    } else {
+        "runtime/.venv/bin/python"
+    });
+    let output = Command::new(interpreter)
+        .args(["-IB", "-X", "utf8", "-c", script])
+        .arg(file)
+        .output()?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).into_owned().into());
+    }
+    Ok(String::from_utf8(output.stdout)?)
+}
+
+fn assert_ready(build: &Value) {
+    assert_eq!(build["deliver"]["ready"], true, "{:#}", build["deliver"]);
+}
+
+fn position(text: &str, wanted: &str) -> Result<usize> {
+    text.find(wanted)
+        .ok_or_else(|| format!("없음: {wanted}").into())
+}
+
+fn word<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
+    node.children().find(|child| child.has_tag_name((W, name)))
+}
+
+/// Word가 보여 주는 문단의 글. 줄바꿈은 `\n`이다.
+fn paragraph_text(paragraph: Node<'_, '_>) -> String {
+    paragraph
+        .descendants()
+        .filter_map(|node| match node.tag_name().name() {
+            "t" => node.text(),
+            "br" => Some("\n"),
+            _ => None,
+        })
+        .collect()
+}
+
+/// 터미널 창의 칸을 바탕색과 함께 문서 순서로 돌려준다.
+fn window_cells<'a>(document: &'a Document<'a>) -> Vec<(Option<&'a str>, Node<'a, 'a>)> {
+    document
+        .descendants()
+        .filter(|node| node.has_tag_name((W, "tbl")))
+        .filter(|table| {
+            word(*table, "tblPr")
+                .and_then(|properties| word(properties, "tblStyle"))
+                .and_then(|style| style.attribute((W, "val")))
+                == Some("KamiTerminal")
+        })
+        .flat_map(|table| table.descendants().filter(|n| n.has_tag_name((W, "tc"))))
+        .map(|cell| {
+            let fill = word(cell, "tcPr")
+                .and_then(|properties| word(properties, "shd"))
+                .and_then(|shading| shading.attribute((W, "fill")));
+            (fill, cell)
+        })
+        .collect()
+}
+
+fn cell_texts(cell: Node<'_, '_>) -> Vec<String> {
+    cell.children()
+        .filter(|node| node.has_tag_name((W, "p")))
+        .map(paragraph_text)
+        .collect()
+}
+
+fn paragraphs<'a>(document: &'a Document<'a>) -> Vec<Node<'a, 'a>> {
+    document
+        .descendants()
+        .filter(|node| node.has_tag_name((W, "p")))
+        .collect()
+}
+
+fn front(content: &str) -> String {
+    format!("::: {{.kami-before-toc}}\n{content}\n:::")
+}
+
+fn window(attributes: &str, content: &str) -> String {
+    format!(":::: {{.kami-terminal{attributes}}}\n{content}\n::::")
+}
+
+fn fence(code: &str) -> String {
+    format!("```bash\n{code}\n```")
+}
+
+#[test]
+fn before_toc_block_is_a_page_between_the_cover_and_the_contents() -> Result<()> {
+    let work = Workspace::new("목차 앞")?;
+    work.declare(&json!([
+        "점검 안내",
+        FRONT_TEXT,
+        "첫 장",
+        "첫 본문.",
+        "둘째 장",
+        "둘째 본문."
+    ]))?;
+    // 원고에서의 자리는 상관없다.
+    let build = work.build(&format!(
+        "## 첫 장\n\n첫 본문.\n\n{}\n\n## 둘째 장\n\n둘째 본문.",
+        front(FRONT_TEXT)
+    ))?;
+    assert_ready(&build);
+    let toc = build["deliver"]["checks"]
+        .as_array()
+        .and_then(|checks| checks.iter().find(|c| c["check"] == "toc page numbers"))
+        .ok_or("목차 검사 없음")?;
+    assert_eq!(toc["status"], "OK", "{toc}");
+
+    let html = work.html()?;
+    let body = &html[position(&html, "<body>")?..];
+    let order = [
+        position(body, "class=\"cover\"")?,
+        position(body, FRONT_TEXT)?,
+        position(body, "<nav class=\"toc\">")?,
+        position(body, "첫 본문.")?,
+    ];
+    assert!(order.is_sorted(), "{order:?}");
+
+    let pages = work.pdf_pages()?;
+    assert_eq!(pages.len(), 4);
+    assert!(pages[1].contains(FRONT_TEXT) && !pages[1].contains("목차"));
+    assert!(pages[2].contains("목차") && !pages[2].contains(FRONT_TEXT));
+    assert!(pages[3].contains("첫 본문."));
+
+    let xml = work.docx()?;
+    let document = Document::parse(&xml)?;
+    let shown: Vec<_> = paragraphs(&document)
+        .into_iter()
+        .map(|paragraph| {
+            let breaks = paragraph
+                .descendants()
+                .any(|node| node.has_tag_name((W, "pageBreakBefore")));
+            (breaks, paragraph_text(paragraph))
+        })
+        .filter(|(breaks, text)| *breaks || !text.is_empty())
+        .collect();
+    let shown: Vec<_> = shown.iter().map(|(b, text)| (*b, text.as_str())).collect();
+    assert_eq!(
+        shown,
+        [
+            (false, "점검 안내"),
+            (true, ""),
+            (false, FRONT_TEXT),
+            (true, ""),
+            (false, "첫 장"),
+            (false, "첫 본문."),
+            (false, "둘째 장"),
+            (false, "둘째 본문."),
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn misplaced_blocks_are_rejected_with_the_reason() -> Result<()> {
+    let one = front("글");
+    let shell = window("", &fence("ls"));
+    let cases = [
+        (format!("{one}\n\n{one}"), "하나만"),
+        (
+            "- 항목\n\n  ::: {.kami-before-toc}\n  글\n  :::".to_owned(),
+            "최상위",
+        ),
+        (
+            "::: {.outer}\n\n:::: {.kami-before-toc}\n글\n::::\n\n:::".to_owned(),
+            "최상위",
+        ),
+        ("::: {.kami-before-toc}\n:::".to_owned(), "비어"),
+        (front("\n:::: {.kami-landscape}\n글\n::::\n"), "가로"),
+        (window("", "설명 문단"), "코드 블록만"),
+        (
+            window("", "```mermaid\nflowchart LR\n a-->b\n```"),
+            "코드 블록만",
+        ),
+        (window("", &fence("")), "빈 코드 블록"),
+        (
+            "::: {.kami-terminal}\n:::".to_owned(),
+            "코드 블록이 없습니다",
+        ),
+        (
+            format!("> 인용\n>\n> {}", shell.replace('\n', "\n> ")),
+            "목록·인용·표",
+        ),
+    ];
+    for (index, (body, reason)) in cases.iter().enumerate() {
+        let work = Workspace::new(&format!("거절 {index}"))?;
+        let output = work.report(&format!("{body}\n\n본문."))?;
+        assert!(!output.status.success(), "거절해야 한다: {body}");
+        let message = String::from_utf8(output.stderr)?;
+        assert!(message.contains(reason), "{body}\n{message}");
+    }
+    Ok(())
+}
+
+#[test]
+fn terminal_block_becomes_a_window_with_the_same_commands() -> Result<()> {
+    let work = Workspace::new("터미널")?;
+    work.declare(&json!([
+        "점검 안내",
+        FRONT_TEXT,
+        WINDOW_TITLE,
+        {"code": COMMANDS},
+        {"code": MORE_COMMANDS},
+        "본문.",
+    ]))?;
+    let commands = window(
+        &format!(" title=\"{WINDOW_TITLE}\""),
+        &format!("{}\n\n{}", fence(COMMANDS), fence(MORE_COMMANDS)),
+    );
+    let build = work.build(&format!(
+        "{}\n\n본문.",
+        front(&format!("\n{FRONT_TEXT}\n\n{commands}\n"))
+    ))?;
+    assert_ready(&build);
+    assert_eq!(build["docx"]["tables"], 0);
+
+    let html = work.html()?;
+    assert!(html.contains("--kami-terminal-bg:"));
+    assert!(html.contains("<p class=\"kami-terminal-title\">점검 &lt;서버&gt; &amp; 설치</p>"));
+    for comment in ["# [1] 설치 &lt;준비&gt;", "  # 들여쓴 주석", "# [2] 확인"] {
+        let marked = format!("<span class=\"kami-terminal-comment\">{comment}</span>");
+        assert!(html.contains(&marked), "{comment}");
+    }
+    assert_eq!(
+        html.matches("<span class=\"kami-terminal-comment\">")
+            .count(),
+        3
+    );
+
+    let xml = work.docx()?;
+    assert!(!xml.contains("KAMI_"));
+    let document = Document::parse(&xml)?;
+    let cells = window_cells(&document);
+    assert_eq!(cells.len(), 2, "제목 줄과 명령 칸");
+    let (bar_fill, bar) = cells[0];
+    let (window_fill, codes) = cells[1];
+    assert_eq!(cell_texts(bar), [WINDOW_TITLE]);
+    assert_eq!(cell_texts(codes), [COMMANDS, MORE_COMMANDS]);
+    assert!(bar_fill.is_some() && window_fill.is_some());
+    assert_ne!(bar_fill, window_fill, "제목 줄과 창 바탕을 구분한다");
+    let buttons = bar
+        .descendants()
+        .filter(|node| node.tag_name().name() == "wsp")
+        .count();
+    assert_eq!(buttons, 3);
+    let first = word(codes, "p").ok_or("코드 문단 없음")?;
+    let colors: Vec<_> = first
+        .children()
+        .filter(|node| node.has_tag_name((W, "r")))
+        .map(|run| {
+            word(run, "rPr")
+                .and_then(|properties| word(properties, "color"))
+                .and_then(|color| color.attribute((W, "val")))
+        })
+        .collect();
+    assert_eq!(colors.len(), 5, "줄마다 글 조각 하나");
+    assert_eq!(colors[0], colors[3], "주석끼리 같은 색");
+    assert_eq!(colors[1], colors[4], "명령끼리 같은 색");
+    assert_ne!(colors[0], colors[1]);
+    Ok(())
+}
+
+#[test]
+fn terminal_title_is_optional() -> Result<()> {
+    let work = Workspace::new("제목 없음")?;
+    work.declare(&json!(["점검 안내", {"code": "ls"}, "본문."]))?;
+    assert_ready(&work.build(&format!("{}\n\n본문.", window("", &fence("ls"))))?);
+    assert!(!work.html()?.contains("<p class=\"kami-terminal-title\">"));
+    let xml = work.docx()?;
+    let document = Document::parse(&xml)?;
+    let texts: Vec<_> = window_cells(&document)
+        .into_iter()
+        .flat_map(|(_, cell)| cell_texts(cell))
+        .collect();
+    assert_eq!(texts, ["", "ls"]);
+    Ok(())
+}
+
+#[test]
+fn documents_without_the_blocks_carry_nothing_new() -> Result<()> {
+    let work = Workspace::new("안 씀")?;
+    work.build(&format!("본문.\n\n{}", fence("# 주석\nls")))?;
+    let html = work.html()?;
+    assert!(!html.contains("kami-terminal") && !html.contains("kami-before-toc"));
+    let xml = work.docx()?;
+    assert!(!xml.contains("KamiTerminal"));
+    assert!(!xml.contains("pageBreakBefore"));
+    Ok(())
+}

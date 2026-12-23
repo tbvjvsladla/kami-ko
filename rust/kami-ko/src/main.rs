@@ -9,6 +9,7 @@ mod inventory;
 mod package;
 mod process;
 mod report;
+mod report_blocks;
 mod slides;
 mod visual;
 use base64::Engine;

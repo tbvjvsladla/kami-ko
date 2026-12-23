@@ -57,13 +57,15 @@ try {
       }
       return box;
     }
+    // 목차 앞 쪽도 본문이다.
+    const within = names => names.split(',').flatMap(name => ['main', '.kami-before-toc'].map(root => `${root} ${name}`)).join(',');
     const slides = [...document.querySelectorAll('section.slide')];
     return (slides.length ? slides : [document.body]).map(root => {
       const text = [], blocks = [], algorithms = {};
       let formula = 0, visual = 0;
-      const selector = '.cover-title,.cover-meta,main h1,main h2,main h3,main p,main li,main figcaption';
+      const selector = '.cover-title,.cover-meta,' + within('h1,h2,h3,p,li,figcaption');
       const rich = !slides.length && expected !== null;
-      const elements = root.querySelectorAll(slides.length ? '.txt' : selector + ',main pre,main img');
+      const elements = root.querySelectorAll(slides.length ? '.txt' : selector + ',' + within('pre,img'));
       for (const el of elements) {
         if (!slides.length && el.closest('table')) continue;
         if (el.matches('img')) {

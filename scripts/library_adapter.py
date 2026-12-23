@@ -241,6 +241,8 @@ elif mode == "docx-format":
         doc.core_properties.category = str(style_override["company"])
     from copy import deepcopy
     from docx.enum.section import WD_ORIENT
+    import docx_report_blocks
+    docx_report_blocks.place_page_breaks(doc)
     landscape = False
     base_section = deepcopy(doc.sections[-1]._sectPr)
     # 연속 가로 블록은 한 구역 안의 페이지 나눔으로 연결한다.
@@ -389,6 +391,7 @@ elif mode == "docx-format":
                         if header or total(rows[ri]):
                             run.bold = True
                         font_xml(run._r.get_or_add_rPr())
+    docx_report_blocks.draw_terminals(doc)
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)
     from office_math import apply_math
@@ -396,7 +399,8 @@ elif mode == "docx-format":
     format_docx(doc)
     equations = apply_math(doc, target.parent)
     doc.save(target)
-    print(json.dumps({"docx":str(target),"math":equations,"tables":len(doc.tables),"paragraphs":len(doc.paragraphs)}))
+    paragraphs, tables = docx_report_blocks.content(doc)
+    print(json.dumps({"docx":str(target),"math":equations,"tables":len(tables),"paragraphs":len(paragraphs)}))
 elif mode == "render-slides":
     from pptx import Presentation
     from pptx.dml.color import RGBColor
@@ -544,6 +548,7 @@ elif mode == "inspect":
     from lxml import html
     from docx import Document
     from pptx import Presentation
+    import docx_report_blocks
     base = Path(sys.argv[3]).resolve()
     review = base / "verification"
     review.mkdir(exist_ok=True)
@@ -572,8 +577,9 @@ elif mode == "inspect":
         result["pdf"].append({"file":file.name,"pages":pages,"fonts":sorted({str(font[3]) for page in pdf for font in page.get_fonts()})})
     for file in sorted(base.glob("*.docx")):
         doc = Document(file)
-        rows = [[[cell.text for cell in row.cells] for row in table.rows] for table in doc.tables]
-        result["docx"].append({"file":file.name,"paragraphs":len(doc.paragraphs),"tables":rows,"images":len(doc.inline_shapes),"fonts":sorted(set(doc.element.xpath(".//w:rFonts/@w:eastAsia")))})
+        paragraphs, tables = docx_report_blocks.content(doc)
+        rows = [[[cell.text for cell in row.cells] for row in table.rows] for table in tables]
+        result["docx"].append({"file":file.name,"paragraphs":len(paragraphs),"tables":rows,"images":len(doc.inline_shapes),"fonts":sorted(set(doc.element.xpath(".//w:rFonts/@w:eastAsia")))})
     for file in sorted(base.glob("*.pptx")):
         deck = Presentation(file)
         data = []

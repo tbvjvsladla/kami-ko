@@ -9,6 +9,7 @@ from docx.shared import Mm, Pt, RGBColor
 from lxml import html
 
 import compose_docx
+import docx_report_blocks
 
 STYLE = "Kami Cover Extra"
 # Pandoc이 원고의 메타데이터로 만드는 표지 문단의 스타일.
@@ -66,7 +67,7 @@ def write(doc, marks: dict) -> None:
 
 def body(doc) -> list:
     """추가 정보를 뺀 본문 문단을 돌려준다."""
-    return [paragraph for paragraph in doc.paragraphs if paragraph.style.name != STYLE]
+    return [paragraph for paragraph in docx_report_blocks.content(doc)[0] if paragraph.style.name != STYLE]
 
 
 def check(doc, page) -> None:

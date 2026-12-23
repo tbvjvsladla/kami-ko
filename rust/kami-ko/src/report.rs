@@ -1,5 +1,5 @@
 //! Pandoc의 Markdown AST를 최신 Kami HTML·수식 렌더러에 연결한다.
-use crate::{Context, Result, call, esc};
+use crate::{Context, Result, call, esc, report_blocks};
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -64,6 +64,10 @@ fn visit(
                 return Err("가로 페이지 블록을 중첩할 수 없습니다".into());
             }
             *node = json!({"t":"RawBlock","c":["html",format!("<!--kami-landscape-start--><div class=\"kami-landscape\">{content}</div><!--kami-landscape-end-->")]});
+            return Ok(());
+        }
+        Some("Div") if report_blocks::is_terminal(node) => {
+            *node = json!({"t":"RawBlock","c":["html",report_blocks::terminal_html(node)?]});
             return Ok(());
         }
         Some("CodeBlock") => {
@@ -337,7 +341,7 @@ fn office_html(
     for (from, to) in replacements {
         result = result.replace(from, &esc(to));
     }
-    Ok(result
+    Ok(report_blocks::office_markers(&result)
         .replace(
             "<!--kami-landscape-start-->",
             "<p>KAMI_SECTION_LANDSCAPE_BEGIN</p>",
@@ -432,6 +436,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
         "" | "ko" | "ko-KR" => "ko",
         other => return Err(format!("지원 언어는 ko/en입니다: {other}").into()),
     };
+    let before_toc = report_blocks::take_before_toc(&mut ast["blocks"])?;
     // 표지에서 이미 표시한 원고 제목만 본문에서 중복하지 않는다.
     // 연속 H1이 제목만 있는 빈 페이지를 만드는 것을 방지한다.
     if let Some(blocks) = ast["blocks"].as_array_mut()
@@ -441,6 +446,12 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
     {
         blocks.remove(0);
     }
+    let has_before_toc = before_toc.is_some();
+    if let (Some(block), Some(blocks)) = (before_toc, ast["blocks"].as_array_mut()) {
+        // 원자료 대조와 수식 번호가 보이는 순서를 따르도록 document.json보다 먼저 옮긴다.
+        blocks.insert(0, block);
+    }
+    report_blocks::check_terminals(&ast["blocks"])?;
     let mut assets = Assets {
         diagrams: 0,
         charts: 0,
@@ -457,6 +468,9 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
         Some(&serde_json::to_string(&ast["blocks"])?),
     )?)?;
     visit(ctx, &mut ast["blocks"], source_dir, &output, &mut assets)?;
+    if has_before_toc {
+        report_blocks::mark_before_toc(&mut ast["blocks"])?;
+    }
     let ast_json = serde_json::to_string(&ast)?;
     let fragment = ctx.pandoc(
         &["-f", "json", "-t", "html5", "--mathjax", "--wrap=none"],
@@ -498,6 +512,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
     css.push_str("@page kami-landscape{size:297mm 210mm;margin:20mm 22mm 22mm}.kami-landscape{page:kami-landscape;break-before:page;break-after:page}.kami-visual{margin:8mm 0;break-inside:avoid}.kami-visual img{display:block;margin:auto;max-width:100%;object-fit:contain}.kami-visual figcaption{font-size:9pt;color:#504e49;margin-top:4mm}@media screen{.kami-landscape{width:253mm;max-width:none;background:#f5f4ed;padding:10mm;margin:10mm 0}} ");
     css.push_str("table{table-layout:fixed}td code,th code{font-size:inherit;word-break:break-all;display:inline-block;max-width:100%;vertical-align:top}figure.mermaid-figure{break-inside:avoid}figure.mermaid-figure img{max-height:200mm;object-fit:contain}.cover-title{word-break:keep-all}");
     css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Pretendard,sans-serif;break-inside:auto}code{font-family:Pretendard,sans-serif}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
+    css.push_str(&report_blocks::css(&fragment));
     if let Some(ref spec) = loaded_spec {
         css.push_str(&spec.extra_css());
     }
@@ -528,8 +543,9 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
             esc(&date),
         ),
     };
+    let (front, main) = report_blocks::split_before_toc(&fragment);
     let html = format!(
-        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"{}\"><style>{css}</style></head><body>{cover_section}<nav class=\"toc\"><h2>{}</h2>{toc}</nav><main>{fragment}</main></body></html>",
+        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"{}\"><style>{css}</style></head><body>{cover_section}{front}<nav class=\"toc\"><h2>{}</h2>{toc}</nav><main>{main}</main></body></html>",
         esc(&title),
         esc(&author),
         if lang == "en" { "Contents" } else { "목차" }
@@ -548,6 +564,7 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
     } else {
         fs::read_to_string(&html_path)?
     };
+    report_blocks::check_before_toc(&office_source)?;
     let html = fs::read_to_string(&html_path)?;
     // WeasyPrint는 keep-all을 무시하므로 PDF 전용 사본에만 한글 어절 결합 문자를 넣는다.
     let pdf_source = output.join(format!("assets/{stem}.pdf-source.html"));
@@ -563,6 +580,11 @@ pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> 
     let docx_html = if let (Some(a), Some(b)) = (docx_html.find("<nav "), docx_html.find("</nav>"))
     {
         format!("{}{}", &docx_html[..a], &docx_html[b + 6..])
+    } else {
+        docx_html
+    };
+    let docx_html = if has_before_toc {
+        report_blocks::join_before_toc(&docx_html)
     } else {
         docx_html
     };
