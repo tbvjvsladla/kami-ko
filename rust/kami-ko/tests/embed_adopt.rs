@@ -42,6 +42,7 @@ const FACT_TEXT: [&str; 7] = [
     "마무리 Summary",
     "세로 구역으로 돌아온다.",
 ];
+const SUBTITLE: &str = "분기 점검 <요약> & RTX 6000";
 const META_EXTRA: [&str; 2] = ["문서분류 : 내부용 <R&D>", "문서번호 DOC-001"];
 const FOOTER: [&str; 3] = ["내부용 <R&D>", "가상 자료", "운영팀 2026"];
 
@@ -62,7 +63,7 @@ impl Workspace {
         fs::write(path.join("facts.json"), facts.to_string())?;
         let spec = json!({
             "schema_version": 1,
-            "cover": {"meta_extra": META_EXTRA},
+            "cover": {"subtitle": SUBTITLE, "meta_extra": META_EXTRA},
             "page": {
                 "footer_left": FOOTER[0],
                 "footer_center": FOOTER[1],
@@ -506,6 +507,8 @@ fn assert_docx_marked(parts: &Files) -> Result<()> {
     let place = |wanted: &str| paragraphs.iter().position(|p| p == wanted);
     let order = [
         "점검 결과 Report 2026",
+        SUBTITLE,
+        "운영팀 2026-10-01",
         META_EXTRA[0],
         META_EXTRA[1],
         FIRST_BODY_TEXT,
@@ -514,7 +517,7 @@ fn assert_docx_marked(parts: &Files) -> Result<()> {
     assert!(order.iter().all(Option::is_some), "{paragraphs:?}");
     assert!(
         order.is_sorted(),
-        "제목, 추가 정보, 본문 순서: {paragraphs:?}"
+        "제목, 부제, 추가 정보, 본문 순서: {paragraphs:?}"
     );
     assert_text_uses_pretendard(xml)
 }
@@ -659,7 +662,8 @@ fn docx_marks_adds_footers_and_cover_lines_only_when_asked() -> Result<()> {
     let marked = office_parts(&work.path("marked/sample.docx"))?;
 
     assert_eq!(section_footers(&plain)?, [None, None, None]);
-    assert!(!part_text(&plain, "word/document.xml")?.contains("DOC-001"));
+    let plain_text = part_text(&plain, "word/document.xml")?;
+    assert!(!plain_text.contains("DOC-001") && !plain_text.contains("RTX 6000"));
     assert_docx_marked(&marked)?;
     assert!(!marked.keys().any(|name| name.starts_with("word/fonts/")));
     assert!(
@@ -683,12 +687,17 @@ fn docx_marks_must_match_the_cover_of_the_html() -> Result<()> {
     ])?;
     let page = work.path("marked/sample.html");
     let html = fs::read_to_string(&page)?;
-    assert!(html.contains(META_EXTRA[1]));
-    fs::write(&page, html.replace(META_EXTRA[1], "문서번호 DOC-002"))?;
-    let check = work.kami(&["check-facts", "report", "facts.json", "marked/sample.html"])?;
-    assert_eq!(check["deliver"]["ready"], false);
-    let message = check["deliver"].to_string();
-    assert!(message.contains("DOCX cover line"), "{message}");
+    for (shown, changed) in [
+        (META_EXTRA[1], "문서번호 DOC-002"),
+        ("RTX 6000", "RTX 5000"),
+    ] {
+        assert!(html.contains(shown));
+        fs::write(&page, html.replace(shown, changed))?;
+        let check = work.kami(&["check-facts", "report", "facts.json", "marked/sample.html"])?;
+        assert_eq!(check["deliver"]["ready"], false);
+        let message = check["deliver"].to_string();
+        assert!(message.contains("DOCX cover line"), "{message}");
+    }
     Ok(())
 }
 

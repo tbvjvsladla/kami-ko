@@ -114,13 +114,21 @@ fn validate_logo_bytes(mime: &str, bytes: &[u8], path: &Path) -> Result<()> {
         "image/png" => {
             const PNG_SIG: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
             if bytes.len() < 33 || &bytes[..8] != PNG_SIG || &bytes[12..16] != b"IHDR" {
-                return Err(format!("손상되었거나 유효하지 않은 PNG 로고 파일입니다: {}", path.display()).into());
+                return Err(format!(
+                    "손상되었거나 유효하지 않은 PNG 로고 파일입니다: {}",
+                    path.display()
+                )
+                .into());
             }
             let width = u32::from_be_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]);
             let height = u32::from_be_bytes([bytes[20], bytes[21], bytes[22], bytes[23]]);
             let has_iend = bytes.windows(4).any(|w| w == b"IEND");
             if width == 0 || height == 0 || !has_iend {
-                return Err(format!("PNG 로고 크기 또는 IEND 청크가 손상되었습니다: {}", path.display()).into());
+                return Err(format!(
+                    "PNG 로고 크기 또는 IEND 청크가 손상되었습니다: {}",
+                    path.display()
+                )
+                .into());
             }
         }
         "image/jpeg" => {
@@ -128,20 +136,36 @@ fn validate_logo_bytes(mime: &str, bytes: &[u8], path: &Path) -> Result<()> {
                 || !bytes.starts_with(&[0xFF, 0xD8, 0xFF])
                 || !bytes.ends_with(&[0xFF, 0xD9])
             {
-                return Err(format!("손상되었거나 유효하지 않은 JPEG 로고 파일입니다: {}", path.display()).into());
+                return Err(format!(
+                    "손상되었거나 유효하지 않은 JPEG 로고 파일입니다: {}",
+                    path.display()
+                )
+                .into());
             }
         }
         "image/webp" => {
             if bytes.len() < 12 || &bytes[..4] != b"RIFF" || &bytes[8..12] != b"WEBP" {
-                return Err(format!("손상되었거나 유효하지 않은 WebP 로고 파일입니다: {}", path.display()).into());
+                return Err(format!(
+                    "손상되었거나 유효하지 않은 WebP 로고 파일입니다: {}",
+                    path.display()
+                )
+                .into());
             }
         }
         "image/svg+xml" => {
-            let text = std::str::from_utf8(bytes)
-                .map_err(|_| format!("SVG 로고 파일이 UTF-8 텍스트가 아닙니다: {}", path.display()))?;
+            let text = std::str::from_utf8(bytes).map_err(|_| {
+                format!(
+                    "SVG 로고 파일이 UTF-8 텍스트가 아닙니다: {}",
+                    path.display()
+                )
+            })?;
             let lower = text.to_ascii_lowercase();
             if !lower.contains("<svg") || !lower.contains("</svg>") {
-                return Err(format!("유효한 SVG 루트 요소가 없는 로고 파일입니다: {}", path.display()).into());
+                return Err(format!(
+                    "유효한 SVG 루트 요소가 없는 로고 파일입니다: {}",
+                    path.display()
+                )
+                .into());
             }
         }
         _ => {
@@ -214,12 +238,8 @@ impl LoadedFormSpec {
                 canonical.display()
             )
         })?;
-        let spec: FormSpec = serde_json::from_str(&raw).map_err(|e| {
-            format!(
-                "form-spec JSON 파싱 실패({}): {e}",
-                canonical.display()
-            )
-        })?;
+        let spec: FormSpec = serde_json::from_str(&raw)
+            .map_err(|e| format!("form-spec JSON 파싱 실패({}): {e}", canonical.display()))?;
         if spec.schema_version != 1 {
             return Err(format!(
                 "지원하지 않는 form-spec schema_version입니다(기대값 1): {}",
@@ -370,10 +390,11 @@ impl LoadedFormSpec {
             .filter(|line| !line.trim().is_empty())
     }
 
-    /// DOCX에 글자로 넣을 표지 추가 정보와 바닥글.
+    /// DOCX에 글자로 넣을 표지 부제, 추가 정보와 바닥글.
     pub fn docx_marks(&self) -> Value {
         let page = &self.spec.page;
         json!({
+            "subtitle": self.spec.cover.subtitle.as_deref().unwrap_or_default(),
             "cover_lines": self.cover_lines().collect::<Vec<_>>(),
             "footer": {
                 "left": page.footer_left,
@@ -420,7 +441,10 @@ impl LoadedFormSpec {
         let extra_html = if extra_lines.is_empty() {
             String::new()
         } else {
-            format!("<div class=\"cover-extra\">{}</div>", extra_lines.join("<br>"))
+            format!(
+                "<div class=\"cover-extra\">{}</div>",
+                extra_lines.join("<br>")
+            )
         };
 
         format!(
@@ -563,7 +587,10 @@ mod tests {
                 format!(r#"{{"schema_version": 1, "output": {{"stem": "{bad}"}}}}"#),
             )
             .expect("write");
-            assert!(LoadedFormSpec::load(&spec_path).is_err(), "stem {bad} should fail");
+            assert!(
+                LoadedFormSpec::load(&spec_path).is_err(),
+                "stem {bad} should fail"
+            );
         }
         fs::remove_dir_all(dir).expect("cleanup");
     }
