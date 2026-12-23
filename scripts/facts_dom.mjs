@@ -135,7 +135,8 @@ try {
     return (slides.length ? slides : [document.body]).map(root => {
       const text = [], blocks = [], algorithms = {};
       let formula = 0, visual = 0;
-      const selector = '.cover-title,.cover-meta,' + within('h1,h2,h3,h4,h5,h6,p,li,figcaption');
+      const headings = compose ? 'h1,h2,h3' : 'h1,h2,h3,h4,h5,h6';
+      const selector = '.cover-title,.cover-meta,' + within(headings + ',p,li,figcaption');
       const rich = !slides.length && expected !== null;
       const elements = root.querySelectorAll(slides.length ? '.txt' : selector + ',' + within('pre,img'));
       const places = (slides.length ? '.txt' : selector) + ',table';

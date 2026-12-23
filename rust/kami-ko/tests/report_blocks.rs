@@ -484,5 +484,15 @@ fn blank_cells_pass_only_where_they_are_declared() -> Result<()> {
             "{name}"
         );
     }
+
+    // 보이지 않는 문자만 든 칸도 빈칸이다.
+    let hidden = json!({"t1": [["항목", "서명"], ["전원", "\u{fe0e}"]]});
+    let work = Workspace::new("hidden-only")?;
+    work.declare_tables(&text, &hidden, &json!({}))?;
+    let build = work.build("| 항목 | 서명 |\n|---|---|\n| 전원 | |")?;
+    assert_eq!(
+        facts_check(&build).ok_or("no facts check")?["status"],
+        "ERROR"
+    );
     Ok(())
 }

@@ -153,7 +153,7 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 | 그림 | `.cover-logo` 밖의 `img` | `section.slide` 안의 `img` |
 | 노트 | | `section.slide` 바로 다음 `details` 안의 첫 `pre`. 없으면 빈 노트다 |
 
-글의 순서와 단위는 Office 모델과 같아야 한다. HTML의 글 하나가 문서 모델의 제목·문단·목록 항목 하나, 슬라이드 모델의 `text` 하나에 대응한다. 글 자리 안에 다른 글 자리나 표가 있으면 바깥 자리에서는 자기 글만 읽는다. 목록을 품은 `li`의 글에 안쪽 항목의 글은 들어가지 않는다. `facts.json`의 표 하나는 HTML 표 하나, Office 표 하나다. `text`에는 문자열만 적는다. 셀에서 줄을 바꿨으면 `facts.json`의 값에도 `\n`을 적는다. HTML 셀의 줄은 `<br>`과 블록 요소의 경계에서 나뉘며 줄마다 비교한다. `facts.json`의 필수 셀은 비울 수 없다. `section.slide`의 수는 슬라이드 모델의 `pages` 수와 같아야 하고 PDF도 같은 쪽수여야 한다.
+글의 순서와 단위는 Office 모델과 같아야 한다. HTML의 글 하나가 문서 모델의 제목·문단·목록 항목 하나, 슬라이드 모델의 `text` 하나에 대응한다. 글 자리 안에 다른 글 자리나 표가 있으면 바깥 자리에서는 자기 글만 읽는다. 목록을 품은 `li`의 글에 안쪽 항목의 글은 들어가지 않는다. `facts.json`의 표 하나는 HTML 표 하나, Office 표 하나다. `text`에는 문자열만 적는다. 셀에서 줄을 바꿨으면 `facts.json`의 값에도 `\n`을 적는다. HTML 셀의 줄은 `<br>`과 블록 요소의 경계에서 나뉘며 줄마다 비교한다. `facts.json`의 셀은 `blank_cells`에 적은 자리만 비울 수 있다([표의 빈칸](facts.md)). `section.slide`의 수는 슬라이드 모델의 `pages` 수와 같아야 하고 PDF도 같은 쪽수여야 한다.
 
 위 자리에 들지 않는 보이는 글이 HTML에 있으면 대조에 실패한다. 화면과 인쇄 중 한쪽에만 보이는 글, 접은 `details` 안의 글, 표의 `caption`, 인라인 SVG의 글자, CSS의 `content`나 `list-style-type` 문자열로 넣은 글자와 숫자도 해당한다. `display: none`처럼 보이지 않는 글, 노트 `details`의 `summary`, `content`의 기호와 `counter()`는 막지 않는다.
 

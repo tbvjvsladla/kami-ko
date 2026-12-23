@@ -97,7 +97,7 @@ def check_cells(source, key):
     """Refuse an undeclared empty cell. `blank_cells` lists the ones meant to be filled in by hand."""
     rows = source["tables"][key]
     declared = source.get("blank_cells", {}).get(key, [])
-    blank = [[i, j] for i, row in enumerate(rows) for j, value in enumerate(row) if not value.strip()]
+    blank = [[i, j] for i, row in enumerate(rows) for j, value in enumerate(row) if not shown(value).strip()]
     if any("[DATA NEEDED" in value for row in rows for value in row) or any(cell not in declared for cell in blank):
         raise ValueError(f"facts.json table {key} required cell")
     if sorted(declared) != blank or any(row == 0 for row, _ in blank):
