@@ -1,0 +1,165 @@
+# 완성된 HTML과 Office 모델의 조판
+
+`compose`는 호출자가 디자인까지 끝낸 HTML과, 같은 내용을 담은 Office 모델을 받아 HTML·PDF와 DOCX 또는 PPTX를 만든다. 표지·목차·색·배치를 kami-ko가 정하지 않는다. 기본 디자인으로 충분한 문서는 `report`나 `slides`를 쓴다.
+
+```bash
+kami-ko compose SPEC.json OUTPUT
+```
+
+| `kind` | 산출물 | Office 모델 기록 |
+|---|---|---|
+| `document` | `report.html`, `report.pdf`, `report.docx` | `document.json` |
+| `slides` | `report.html`, `report.pdf`, `report.pptx` | `scene.json` |
+
+두 경우 모두 `source.md`(원고 사본), `build.json`, `assets/`를 함께 남긴다.
+
+## SPEC
+
+모든 객체는 아래에 없는 키를 거절한다. 상대 경로는 SPEC 파일이 있는 폴더를 기준으로 한다.
+
+| 키 | 필수 | 뜻 |
+|---|---|---|
+| `schema_version` | 예 | `1` |
+| `kind` | 예 | `document` 또는 `slides` |
+| `title` | 예 | 문서 제목. Office 문서 속성에 넣는다 |
+| `author` | | Office 문서 속성의 작성자 |
+| `lang` | | `ko`(기본) 또는 `en` |
+| `source` | 예 | 원고 Markdown. `facts.json`과 `content.json`은 `report`처럼 이 파일 옆에서 찾는다 |
+| `html` | 예 | 완성된 HTML 파일 |
+| `no_visuals_reason` | | 표가 4개 이상인데 시각자료가 없을 때의 사유 |
+| `document` | `kind`가 `document`일 때 | 문서 모델 |
+| `slides` | `kind`가 `slides`일 때 | 슬라이드 모델 |
+
+`kind`와 다른 모델을 함께 넣으면 오류다.
+
+### 공통 값
+
+- **글(`text`)**: 문자열, 또는 문자열과 `{"text", "bold", "color"}`를 섞은 배열. `\n`은 문단을 나누지 않는 줄바꿈이다. 빈 글은 오류다. 표의 셀은 빈 문자열을 허용한다.
+- **색**: `#RGB` 또는 `#RRGGBB`.
+- **정렬**: `align`은 `left`(기본)·`center`·`right`, `valign`은 `top`·`middle`·`bottom`.
+- **글꼴**: 모두 Pretendard다. 굵기는 Regular와 Bold 둘만 쓴다.
+- **그림 파일**: `png`, `jpg`, `jpeg`, `svg`. SVG는 Office에 PNG로 바꿔 넣는다.
+
+### 문서 모델
+
+```json
+{
+  "style": {"size_pt": 10.5, "line_height": 1.55, "color": "#141413", "heading_color": "#1B365D"},
+  "sections": [
+    {
+      "orientation": "landscape",
+      "margins_mm": {"top": 15, "right": 15, "bottom": 15, "left": 15},
+      "footer": {"left": "내부용", "right": "{page} / {pages}"},
+      "blocks": [{"type": "title", "text": "회의 기록"}]
+    }
+  ]
+}
+```
+
+`style`의 네 값은 위가 기본값이다. 구역은 하나 이상이며 새 쪽에서 시작한다. 용지는 A4다. `orientation`은 `portrait`(기본) 또는 `landscape`, `margins_mm`의 기본값은 위 20·오른쪽 22·아래 22·왼쪽 22다. `header`와 `footer`는 `left`·`center`·`right` 글자를 받고 `{page}`와 `{pages}`를 쪽 번호 필드로 바꾼다. 적지 않은 구역의 머리글과 바닥글은 비운다. 앞 구역의 것을 물려받지 않는다.
+
+| `type` | 키 |
+|---|---|
+| `title` | `text`, `size_pt`, `color`, `fill`, `align` |
+| `heading` | `level`(1~3, 필수), `text`, `size_pt`, `color`, `align` |
+| `paragraph` | `text`, `size_pt`, `color`, `fill`, `align`, `space_before_pt`, `space_after_pt` |
+| `list` | `ordered`(기본 `false`), `items`: 글 또는 `{"text", "level"}`의 배열. `level`은 0~2 |
+| `table` | 아래 표 모델. 열 너비는 `columns_mm`, 글자 크기는 `size_pt` |
+| `picture` | `src`, `alt`, `width_mm`(필수), `align`, `visual`, `decorative` |
+
+`fill`은 문단 배경색이다. 순서 있는 목록은 목록마다 1부터 다시 센다. 그림 높이는 원본 비율로 정한다. 표의 너비 합과 그림 너비는 구역의 본문 너비를 넘을 수 없다.
+
+### 슬라이드 모델
+
+```json
+{
+  "width": 1280, "height": 720, "background": "#FFFFFF",
+  "pages": [
+    {"notes": "발표자 노트", "elements": [
+      {"type": "text", "x": 60, "y": 40, "w": 1160, "h": 60, "text": "제목", "size_px": 40, "bold": true}
+    ]}
+  ]
+}
+```
+
+길이와 글자 크기는 모두 px이고 96px이 1인치다. `width`·`height`·`background`의 기본값은 위와 같다. 요소는 배열 순서대로 뒤에서 앞으로 쌓는다. 모든 요소에 `x`, `y`, `w`, `h`가 있어야 하고 슬라이드 밖으로 나가면 오류다. `notes`는 없으면 빈 노트다.
+
+| `type` | 키 |
+|---|---|
+| `text` | `text`, `size_px`(필수), `bold`, `color`, `align`, `valign`, `line_height`(기본 1.3, 글자 크기의 배수인 고정 간격) |
+| `shape` | `shape`: `rect`·`round_rect`·`ellipse`·`right_arrow`, `fill`, `stroke`, `stroke_px`(기본 1), `radius_px`(`round_rect`에만) |
+| `table` | 아래 표 모델. 열 너비는 `columns`, 행 높이는 `row_heights`, 글자 크기는 `size_px` |
+| `picture` | `src`, `alt`, `visual`, `decorative`. 그림을 `w`×`h`로 넣는다. 원본과 비율이 1% 넘게 다르면 오류다 |
+
+`shape`에는 `fill`과 `stroke` 중 하나가 있어야 한다. 도형 안의 글은 별도 `text`로 얹는다.
+
+### 표
+
+표는 언제나 Office에서 고칠 수 있는 표로 들어간다. 그림으로 바꾸지 않는다.
+
+| 키 | 뜻 |
+|---|---|
+| `rows` | 행의 배열. 모든 행의 열 수가 같아야 한다. 셀은 글 또는 `{"text", "bold", "color", "fill", "align", "valign"}` |
+| `header_rows` | 머리행 수. 기본 1, 본문 행이 하나 이상 남아야 한다. 문서에서는 쪽이 바뀔 때 되풀이한다 |
+| `columns_mm` / `columns` | 열 너비. 없으면 같은 너비로 나눈다. 슬라이드에서는 합이 `w`와 같아야 한다 |
+| `row_heights` | 슬라이드 행 높이. 없으면 같은 높이로 나눈다. 합이 `h`와 같아야 한다 |
+| `size_pt` / `size_px` | 글자 크기. 기본은 9.5pt, 슬라이드는 16px |
+| `header_fill`, `header_color` | 머리행 배경색과 글자색. 머리행은 굵게 쓴다 |
+| `border_color`, `border_pt` | 선 색과 굵기. 기본 `#E8E6DC`, 0.5 |
+
+셀의 값이 표의 값보다 우선한다. 셀 병합은 지원하지 않는다.
+
+### 그림
+
+- `visual`은 `facts.json`의 `visuals` 키다. 원자료와 대조할 SVG에 적는다. `visuals_coverage`는 이 그림만 시각자료로 센다.
+- `decorative: true`는 로고 같은 장식이다. HTML에서는 같은 그림을 `.cover-logo` 안에 둔다. 내용 대조에서 빠진다. `visual`과 함께 쓸 수 없다.
+- 둘 다 없는 그림은 HTML과 Office에 같은 순서로 같은 파일이 들어갔는지만 확인한다.
+
+## HTML이 지킬 것
+
+- `<img src>`의 상대 경로 파일은 kami-ko가 결과 HTML 안에 넣는다. Pretendard Regular와 Bold의 `@font-face`도 넣는다. 결과 HTML은 파일 하나로 열린다.
+- 그 밖의 외부 참조는 오류다. `http(s)` 주소, `<link>` 스타일시트, `<script src>`, CSS의 `@import`와 `data:`가 아닌 `url()`이 해당한다.
+- TeX 수식은 처리하지 않는다. 남아 있으면 오류다. 수식은 그림으로 넣는다.
+- 쪽 크기·방향·바닥글은 HTML의 `@page`로 정한다. Office 모델과 맞추는 책임은 호출자에게 있다.
+
+[원자료 대조](facts.md)는 HTML의 다음 자리에서 글을 읽는다. 문서는 `facts.json`의 `report`를, 슬라이드는 `slides`를 쓴다.
+
+| 내용 | `document` | `slides` |
+|---|---|---|
+| 글 | `.cover-title`, `.cover-meta`, `main` 안의 `h1`~`h3`·`p`·`li`·`figcaption` | `section.slide` 안의 `.txt` |
+| 표 | `table` | `section.slide` 안의 `table` |
+| 그림 | `.cover-logo` 밖의 `img` | `section.slide` 안의 `img` |
+| 노트 | | `section.slide` 바로 다음 `details` 안의 `pre` |
+
+글의 순서와 단위는 Office 모델과 같아야 한다. HTML의 글 하나가 문서 모델의 제목·문단·목록 항목 하나, 슬라이드 모델의 `text` 하나에 대응한다. `li` 안에 `p`를 넣으면 두 번 읽히므로 넣지 않는다. 셀에서 줄을 바꿨으면 `facts.json`의 값에도 `\n`을 적는다. `facts.json`의 필수 셀은 비울 수 없다. `section.slide`의 수는 슬라이드 모델의 `pages` 수와 같아야 하고 PDF도 같은 쪽수여야 한다.
+
+## 결과 기록
+
+`build.json`은 `report`와 같은 꼴이다.
+
+| 키 | 값 |
+|---|---|
+| `form_spec` | `{"applied": true, "path": SPEC의 절대 경로, "stem": "report"}` |
+| `kind`, `source`, `title`, `lang`, `output` | 입력과 출력 위치 |
+| `pdf.pages` | PDF 쪽수 |
+| `docx` 또는 `pptx` | Office 파일 경로와 만든 요소의 수 |
+| `tables`, `visuals`, `source_images` | 편집 가능한 표, `visual` 그림, 그 밖의 장식이 아닌 그림의 수 |
+| `deliver` | `checks`, `gaps`, `ready`, `verdict`, 검토 항목 |
+
+`deliver.checks`에는 `placeholders`, `render`, `table_svg_coverage`, `visuals_coverage`, `content coverage`, `source facts`가 있다. `table_svg_coverage`에는 SVG 표가 아니라 `편집 가능한 표 N개`를 적는다. `visuals_coverage`의 기준은 `report`와 같다.
+
+## 오류와 미통과
+
+다음은 종료 코드가 0이 아닌 오류다. SPEC과 입력 파일의 오류는 OUTPUT을 만들기 전에 알리고, 메시지에 잘못된 자리를 적는다. 값의 오류는 `document.sections[0].blocks[2]`처럼, JSON 문법과 모르는 키는 줄과 열로 적는다.
+
+- SPEC을 읽을 수 없음, 모르는 키, 지원하지 않는 `schema_version`·`kind`·`lang`, `kind`와 모델의 불일치
+- 빈 구역·슬라이드·표, 열 수가 다른 행, 본문 행이 없는 표, 범위를 벗어난 크기·색·위치
+- 없는 원고·HTML·그림, 지원하지 않는 그림 형식, HTML의 외부 참조나 TeX
+- `section.slide` 수와 `pages` 수의 불일치
+- OUTPUT에 `report.pdf`, `report.docx`, `report.pptx` 중 하나가 이미 있음
+- 렌더 실패, 슬라이드 수와 PDF 쪽수의 불일치
+
+다음은 파일을 만들고 `deliver.ready`를 `false`로 남긴다. 발행하지 않는다.
+
+- `facts.json`이 없거나 HTML·PDF·Office 중 하나라도 원자료와 다름
+- 채우지 않은 `{{자리표시}}`, `content.json`의 내용 누락

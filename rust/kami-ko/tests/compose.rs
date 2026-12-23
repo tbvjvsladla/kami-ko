@@ -1,0 +1,668 @@
+//! `compose`가 완성된 HTML과 Office 모델을 계약대로 만들고 잘못된 입력을 거절하는지 검사한다.
+mod support;
+use serde_json::{Value, json};
+use std::error::Error;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+
+/// 시험마다 새로 만드는 입력 폴더. 성공과 실패 모두에서 지운다.
+struct Case {
+    dir: PathBuf,
+}
+
+impl Case {
+    fn new(kind: &str) -> Result<Self> {
+        let id = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+        let dir =
+            std::env::temp_dir().join(format!("kami-ko 조판 {kind} {}-{id}", std::process::id()));
+        fs::create_dir(&dir)?;
+        let case = Self { dir };
+        let root = support::root();
+        let fixture = root.join("rust/kami-ko/tests/fixtures/compose").join(kind);
+        for name in ["source.md", "page.html", "spec.json", "facts.json"] {
+            fs::copy(fixture.join(name), case.path(name))?;
+        }
+        fs::copy(
+            root.join("examples/slides/radar.png"),
+            case.path("photo.png"),
+        )?;
+        if kind == "document" {
+            fs::copy(root.join("examples/slides/math.png"), case.path("logo.png"))?;
+            fs::copy(
+                root.join("examples/facts/heatmap.svg"),
+                case.path("heatmap.svg"),
+            )?;
+            let svg = fs::read_to_string(case.path("heatmap.svg"))?;
+            case.edit_json("facts.json", |facts| {
+                facts["visuals"]["heat"]["svg"] = json!(svg)
+            })?;
+        }
+        Ok(case)
+    }
+
+    fn path(&self, name: &str) -> PathBuf {
+        self.dir.join(name)
+    }
+
+    fn output(&self) -> PathBuf {
+        self.path("output")
+    }
+
+    fn json(&self, name: &str) -> Result<Value> {
+        Ok(serde_json::from_slice(&fs::read(self.path(name))?)?)
+    }
+
+    fn edit_json(&self, name: &str, edit: impl FnOnce(&mut Value)) -> Result<()> {
+        let mut value = self.json(name)?;
+        edit(&mut value);
+        fs::write(self.path(name), serde_json::to_vec_pretty(&value)?)?;
+        Ok(())
+    }
+
+    fn edit_html(&self, from: &str, to: &str) -> Result<()> {
+        let html = fs::read_to_string(self.path("page.html"))?;
+        assert!(html.contains(from), "견본 HTML에 바꿀 글이 없다: {from}");
+        fs::write(self.path("page.html"), html.replacen(from, to, 1))?;
+        Ok(())
+    }
+
+    fn run(&self) -> Result<Output> {
+        Ok(Command::new(support::binary())
+            .arg("--root")
+            .arg(support::root())
+            .arg("compose")
+            .arg(self.path("spec.json"))
+            .arg(self.output())
+            .output()?)
+    }
+
+    fn build(&self) -> Result<Value> {
+        let output = self.run()?;
+        assert!(output.status.success(), "{}", stderr(&output));
+        let printed: Value = serde_json::from_slice(&output.stdout)?;
+        let recorded = self.json("output/build.json")?;
+        assert_eq!(printed, recorded, "출력과 build.json이 같아야 한다");
+        Ok(recorded)
+    }
+}
+
+impl Drop for Case {
+    fn drop(&mut self) {
+        // 임시 폴더 정리의 실패가 시험 결과를 가리지 않게 알리기만 한다.
+        if let Err(error) = fs::remove_dir_all(&self.dir) {
+            eprintln!("{}: {error}", self.dir.display());
+        }
+    }
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+/// 패키지 Python으로 Office 파일을 다시 열어 JSON으로 읽는다.
+fn read_office(script: &str, file: &Path) -> Result<Value> {
+    let python = support::root().join(if cfg!(windows) {
+        "runtime/.venv/Scripts/python.exe"
+    } else {
+        "runtime/.venv/bin/python"
+    });
+    let output = Command::new(python)
+        .args(["-IB", "-c", script])
+        .arg(file)
+        .env("PYTHONUTF8", "1")
+        .output()?;
+    assert!(output.status.success(), "{}", stderr(&output));
+    Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+fn check<'a>(build: &'a Value, name: &str) -> Result<&'a Value> {
+    build["deliver"]["checks"]
+        .as_array()
+        .and_then(|checks| checks.iter().find(|check| check["check"] == name))
+        .ok_or_else(|| format!("deliver에 {name} 검사가 없다").into())
+}
+
+fn assert_ready(build: &Value) {
+    assert_eq!(build["deliver"]["ready"], true, "{:#}", build["deliver"]);
+}
+
+fn assert_form_record(case: &Case, build: &Value) -> Result<()> {
+    assert_eq!(
+        build["form_spec"],
+        json!({
+            "applied": true,
+            "path": fs::canonicalize(case.path("spec.json"))?,
+            "stem": "report",
+        })
+    );
+    Ok(())
+}
+
+fn assert_standalone_html(html: &str) {
+    assert!(
+        html.contains("data:font/ttf;base64,"),
+        "글꼴이 HTML 안에 있어야 한다"
+    );
+    for name in ["logo.png", "photo.png", "heatmap.svg"] {
+        assert!(
+            !html.contains(&format!("src=\"{name}\"")),
+            "{name} 참조가 남았다"
+        );
+    }
+}
+
+const READ_DOCX: &str = r#"
+import json, sys
+from docx import Document
+from docx.oxml.ns import qn
+doc = Document(sys.argv[1])
+body = doc.element.body
+def footer(section):
+    part = section.footer._element
+    return {"text": "".join(t.text or "" for t in part.iter(qn("w:t"))),
+            "fields": " ".join([t.text or "" for t in part.iter(qn("w:instrText"))]
+                               + [f.get(qn("w:instr")) for f in part.iter(qn("w:fldSimple"))])}
+print(json.dumps({
+    "title": doc.core_properties.title,
+    "author": doc.core_properties.author,
+    "sections": [{"mm": [round(s.page_width.mm), round(s.page_height.mm)],
+                  "orient": str(s.orientation).split()[0],
+                  "left": round(s.left_margin.mm), "footer": footer(s)} for s in doc.sections],
+    "paragraphs": [[p.style.name, p.text] for p in doc.paragraphs if p.text.strip()],
+    "bold": [r.text for p in doc.paragraphs for r in p.runs if r.bold and r.text.strip()],
+    "tables": [[[c.text for c in row.cells] for row in t.rows] for t in doc.tables],
+    "columns_mm": [[round(c.width.mm) for c in t.columns] for t in doc.tables],
+    "repeated_headers": [len(t._tbl.xpath("./w:tr[w:trPr/w:tblHeader]")) for t in doc.tables],
+    "fills": [s.get(qn("w:fill")) for s in body.iter(qn("w:shd"))],
+    "pictures_mm": [round(s.width.mm) for s in doc.inline_shapes],
+    "alts": [e.get("descr") for e in body.iter(qn("wp:docPr"))],
+    "fonts": sorted({f.get(qn("w:eastAsia")) for f in body.iter(qn("w:rFonts"))}),
+}))
+"#;
+
+const READ_PPTX: &str = r#"
+import json, sys
+from pptx import Presentation
+deck = Presentation(sys.argv[1])
+px = lambda *v: [round(x / 9525) for x in v]
+print(json.dumps({
+    "title": deck.core_properties.title,
+    "size": px(deck.slide_width, deck.slide_height),
+    "slides": [{
+        "notes": s.notes_slide.notes_text_frame.text,
+        "texts": [[x.text_frame.text.replace("\v", "\n"), px(x.left, x.top, x.width, x.height)]
+                  for x in s.shapes if x.has_text_frame and x.text_frame.text],
+        "shapes": [x.auto_shape_type.name for x in s.shapes if x.shape_type == 1],
+        "tables": [{"rows": [[c.text for c in r.cells] for r in x.table.rows],
+                    "columns": px(*[c.width for c in x.table.columns]),
+                    "heights": px(*[r.height for r in x.table.rows])}
+                   for x in s.shapes if x.has_table],
+        "pictures": [px(x.left, x.top, x.width, x.height) for x in s.shapes if x.shape_type == 13],
+    } for s in deck.slides],
+    "fonts": sorted({str(t) for s in deck.slides
+                     for t in s.element.xpath(".//a:latin/@typeface|.//a:ea/@typeface")}),
+}))
+"#;
+
+#[test]
+fn help_names_the_command() -> Result<()> {
+    let output = Command::new(support::binary()).arg("--help").output()?;
+    assert!(output.status.success());
+    assert!(String::from_utf8(output.stdout)?.contains("compose SPEC.json OUTPUT"));
+    Ok(())
+}
+
+#[test]
+fn document_becomes_html_pdf_and_editable_docx() -> Result<()> {
+    let case = Case::new("document")?;
+    let build = case.build()?;
+    assert_ready(&build);
+    assert_form_record(&case, &build)?;
+    assert_eq!(build["kind"], "document");
+    assert_eq!(build["pdf"]["pages"], 2);
+    assert_eq!(build["tables"], 2);
+    assert_eq!(build["visuals"], 1);
+    assert_eq!(build["source_images"], 1);
+    let coverage = check(&build, "table_svg_coverage")?;
+    assert_eq!(coverage["status"], "OK");
+    let detail = coverage["detail"].as_str().ok_or("detail 없음")?;
+    assert!(detail.contains("편집 가능한 표 2개"), "{detail}");
+    assert!(!detail.contains("SVG로 렌더됨"), "{detail}");
+
+    for name in ["report.html", "report.pdf", "report.docx", "document.json"] {
+        assert!(case.output().join(name).is_file(), "{name}");
+    }
+    assert_eq!(
+        fs::read(case.output().join("source.md"))?,
+        fs::read(case.path("source.md"))?
+    );
+    assert_standalone_html(&fs::read_to_string(case.output().join("report.html"))?);
+
+    let docx = read_office(READ_DOCX, &case.output().join("report.docx"))?;
+    assert_eq!(docx["title"], "새벽 배합 협의 기록");
+    assert_eq!(docx["author"], "가상 제과점");
+    let sections = docx["sections"].as_array().ok_or("구역 없음")?;
+    assert_eq!(sections.len(), 2);
+    assert_eq!(sections[0]["mm"], json!([297, 210]));
+    assert_eq!(sections[0]["orient"], "LANDSCAPE");
+    assert_eq!(sections[0]["left"], 15);
+    assert_eq!(sections[1]["mm"], json!([210, 297]));
+    assert_eq!(sections[1]["orient"], "PORTRAIT");
+    assert_eq!(sections[1]["left"], 22);
+    let first_footer = &sections[0]["footer"];
+    assert!(
+        first_footer["text"]
+            .as_str()
+            .ok_or("바닥글 없음")?
+            .contains("내부용")
+    );
+    let fields = first_footer["fields"].as_str().ok_or("필드 없음")?;
+    assert!(
+        fields.contains("PAGE") && fields.contains("NUMPAGES"),
+        "{fields}"
+    );
+    let second_footer = sections[1]["footer"]["text"]
+        .as_str()
+        .ok_or("바닥글 없음")?;
+    assert!(second_footer.contains("외부 배포 금지"));
+    assert!(
+        !second_footer.contains("내부용"),
+        "앞 구역의 바닥글을 물려받았다"
+    );
+
+    assert_eq!(
+        docx["paragraphs"],
+        json!([
+            ["Title", "새벽 배합 협의 기록"],
+            ["Normal", "결정한 배합을 세 가지로 정리한다."],
+            ["Heading 1", "후속 일정"],
+            ["Normal", "시험 반죽은 두 번 만든다."],
+            ["List Bullet", "월요일에 재료를 확인한다"],
+            ["List Bullet 2", "화요일에 첫 반죽을 굽는다"],
+            ["List Number", "결과를 적는다"],
+            ["List Number", "배합을 확정한다"],
+            ["Normal", "오븐 온도 분포"],
+            ["Normal", "굽기 색 비교"],
+        ])
+    );
+    let bold = docx["bold"].as_array().ok_or("굵은 글 없음")?;
+    assert!(bold.contains(&json!("세 가지")));
+    assert!(!bold.contains(&json!("결정한 배합을 ")));
+    assert_eq!(
+        docx["tables"][0][1],
+        json!(["1", "식빵 배합", "물 68%\n소금 2%"])
+    );
+    assert_eq!(
+        docx["tables"][1],
+        json!([["담당", "기한"], ["제빵", "12월 28일"]])
+    );
+    assert_eq!(docx["columns_mm"], json!([[20, 100, 147], [83, 83]]));
+    assert_eq!(docx["repeated_headers"], json!([1, 1]));
+    let fills = docx["fills"].as_array().ok_or("배경색 없음")?;
+    assert!(fills.contains(&json!("1B365D")) && fills.contains(&json!("E4ECF6")));
+    assert_eq!(docx["pictures_mm"], json!([20, 120, 60]));
+    assert_eq!(
+        docx["alts"],
+        json!(["로고", "오븐 온도 분포", "굽기 색 비교"])
+    );
+    assert_eq!(docx["fonts"], json!(["Pretendard"]));
+    Ok(())
+}
+
+#[test]
+fn slides_become_html_pdf_and_editable_pptx() -> Result<()> {
+    let case = Case::new("slides")?;
+    let build = case.build()?;
+    assert_ready(&build);
+    assert_form_record(&case, &build)?;
+    assert_eq!(build["kind"], "slides");
+    assert_eq!(build["lang"], "ko");
+    assert_eq!(build["pdf"]["pages"], 2);
+    assert_eq!(build["tables"], 1);
+    for name in ["report.html", "report.pdf", "report.pptx", "scene.json"] {
+        assert!(case.output().join(name).is_file(), "{name}");
+    }
+    assert!(!case.output().join("report.docx").exists());
+    assert_standalone_html(&fs::read_to_string(case.output().join("report.html"))?);
+
+    let deck = read_office(READ_PPTX, &case.output().join("report.pptx"))?;
+    assert_eq!(deck["title"], "주간 굽기 요약");
+    assert_eq!(deck["size"], json!([1280, 720]));
+    assert_eq!(deck["fonts"], json!(["Pretendard"]));
+    let slides = deck["slides"].as_array().ok_or("슬라이드 없음")?;
+    assert_eq!(slides.len(), 2);
+    let first = &slides[0];
+    assert_eq!(first["notes"], "수량은 합성 값이다.");
+    assert_eq!(
+        first["texts"],
+        json!([
+            ["주간 굽기 요약", [60, 40, 1160, 60]],
+            ["월요일 120개\n화요일 140개", [80, 135, 320, 60]],
+        ])
+    );
+    let shapes = first["shapes"].as_array().ok_or("도형 없음")?;
+    for shape in ["ROUNDED_RECTANGLE", "RIGHT_ARROW"] {
+        assert!(shapes.contains(&json!(shape)), "{shape}: {shapes:?}");
+    }
+    assert_eq!(
+        first["tables"],
+        json!([{
+            "rows": [["품목", "수량"], ["식빵", "180"], ["소금빵", "80"]],
+            "columns": [300, 300],
+            "heights": [50, 50, 50],
+        }])
+    );
+    assert_eq!(first["pictures"], json!([[760, 250, 400, 259]]));
+    assert_eq!(slides[1]["notes"], "계획만 말한다.");
+    Ok(())
+}
+
+/// 원자료·HTML·Office 중 하나만 달라져도 파일은 남기고 발행 가능으로 적지 않는다.
+#[test]
+fn mismatched_content_is_built_but_not_ready() -> Result<()> {
+    let missing = Case::new("slides")?;
+    fs::remove_file(missing.path("facts.json"))?;
+
+    let html = Case::new("slides")?;
+    html.edit_html("<td>180</td>", "<td>190</td>")?;
+
+    let table = Case::new("slides")?;
+    table.edit_json("spec.json", |spec| {
+        spec["slides"]["pages"][0]["elements"][4]["rows"][2][1] = json!("90");
+    })?;
+
+    let notes = Case::new("slides")?;
+    notes.edit_json("spec.json", |spec| {
+        spec["slides"]["pages"][1]["notes"] = json!("다른 노트");
+    })?;
+
+    let paragraph = Case::new("document")?;
+    paragraph.edit_json("spec.json", |spec| {
+        spec["document"]["sections"][1]["blocks"][1]["text"] = json!("시험 반죽은 세 번 만든다.");
+    })?;
+
+    let picture = Case::new("document")?;
+    picture.edit_html("src=\"photo.png\"", "src=\"logo.png\"")?;
+
+    for (name, case) in [
+        ("원자료 없음", missing),
+        ("HTML 셀", html),
+        ("Office 셀", table),
+        ("Office 노트", notes),
+        ("Office 문단", paragraph),
+        ("다른 그림", picture),
+    ] {
+        let build = case.build()?;
+        assert_eq!(build["deliver"]["ready"], false, "{name}");
+        assert_eq!(check(&build, "source facts")?["status"], "ERROR", "{name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn unfilled_placeholder_blocks_delivery() -> Result<()> {
+    let case = Case::new("slides")?;
+    case.edit_html("계획만 말한다.", "{{노트}}")?;
+    let build = case.build()?;
+    assert_eq!(check(&build, "placeholders")?["status"], "ERROR");
+    assert_eq!(build["deliver"]["ready"], false);
+    Ok(())
+}
+
+fn assert_rejected(case: &Case, name: &str, expected: &str) -> Result<()> {
+    let output = case.run()?;
+    assert!(!output.status.success(), "{name}: 거절해야 한다");
+    let message = stderr(&output);
+    assert!(
+        message.contains(expected),
+        "{name}: {expected:?} 없음: {message}"
+    );
+    assert!(!case.output().exists(), "{name}: OUTPUT을 만들었다");
+    Ok(())
+}
+
+#[test]
+fn invalid_specs_are_rejected_before_output_exists() -> Result<()> {
+    type Edit = fn(&mut Value);
+    let cases: &[(&str, &str, Edit, &str)] = &[
+        (
+            "모르는 키",
+            "document",
+            |s| s["brand"] = json!("x"),
+            "brand",
+        ),
+        (
+            "모르는 블록 키",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][1]["font"] = json!("Arial");
+            },
+            "font",
+        ),
+        (
+            "판 번호",
+            "document",
+            |s| s["schema_version"] = json!(2),
+            "schema_version",
+        ),
+        ("종류", "document", |s| s["kind"] = json!("sheet"), "kind"),
+        ("언어", "document", |s| s["lang"] = json!("ja"), "lang"),
+        (
+            "모델 불일치",
+            "document",
+            |s| s["kind"] = json!("slides"),
+            "slides",
+        ),
+        ("빈 제목", "document", |s| s["title"] = json!(" "), "title"),
+        (
+            "없는 원고",
+            "document",
+            |s| s["source"] = json!("none.md"),
+            "none.md",
+        ),
+        (
+            "없는 HTML",
+            "document",
+            |s| s["html"] = json!("none.html"),
+            "none.html",
+        ),
+        (
+            "구역 없음",
+            "document",
+            |s| s["document"]["sections"] = json!([]),
+            "document.sections",
+        ),
+        (
+            "빈 구역",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"] = json!([]);
+            },
+            "document.sections[1].blocks",
+        ),
+        (
+            "제목 단계",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][0]["level"] = json!(4);
+            },
+            "document.sections[1].blocks[0]",
+        ),
+        (
+            "빈 글",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][1]["text"] = json!("");
+            },
+            "document.sections[1].blocks[1]",
+        ),
+        (
+            "색",
+            "document",
+            |s| {
+                s["document"]["style"]["heading_color"] = json!("navy");
+            },
+            "document.style.heading_color",
+        ),
+        (
+            "열 수",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][4]["rows"][1] = json!(["제빵"]);
+            },
+            "document.sections[1].blocks[4]",
+        ),
+        (
+            "본문 행 없음",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][4]["header_rows"] = json!(2);
+            },
+            "document.sections[1].blocks[4]",
+        ),
+        (
+            "넓은 표",
+            "document",
+            |s| {
+                s["document"]["sections"][0]["blocks"][3]["columns_mm"] = json!([20, 100, 200]);
+            },
+            "document.sections[0].blocks[3]",
+        ),
+        (
+            "없는 그림",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][7]["src"] = json!("none.png");
+            },
+            "none.png",
+        ),
+        (
+            "그림 형식",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][7]["src"] = json!("source.md");
+            },
+            "document.sections[1].blocks[7]",
+        ),
+        (
+            "장식과 시각자료",
+            "document",
+            |s| {
+                s["document"]["sections"][1]["blocks"][5]["decorative"] = json!(true);
+            },
+            "document.sections[1].blocks[5]",
+        ),
+        (
+            "화면 밖",
+            "slides",
+            |s| {
+                s["slides"]["pages"][0]["elements"][0]["w"] = json!(1300);
+            },
+            "slides.pages[0].elements[0]",
+        ),
+        (
+            "보이지 않는 도형",
+            "slides",
+            |s| {
+                if let Some(shape) = s["slides"]["pages"][0]["elements"][1].as_object_mut() {
+                    shape.remove("fill");
+                }
+            },
+            "slides.pages[0].elements[1]",
+        ),
+        (
+            "열 너비 합",
+            "slides",
+            |s| {
+                s["slides"]["pages"][0]["elements"][4]["columns"] = json!([300, 200]);
+            },
+            "slides.pages[0].elements[4]",
+        ),
+        (
+            "행 높이 수",
+            "slides",
+            |s| {
+                s["slides"]["pages"][0]["elements"][4]["row_heights"] = json!([75, 75]);
+            },
+            "slides.pages[0].elements[4]",
+        ),
+        (
+            "그림 비율",
+            "slides",
+            |s| {
+                s["slides"]["pages"][0]["elements"][5]["h"] = json!(400);
+            },
+            "slides.pages[0].elements[5]",
+        ),
+        (
+            "슬라이드 수",
+            "slides",
+            |s| {
+                if let Some(pages) = s["slides"]["pages"].as_array_mut() {
+                    pages.pop();
+                }
+            },
+            "section.slide",
+        ),
+    ];
+    for (name, kind, edit, expected) in cases {
+        let case = Case::new(kind)?;
+        case.edit_json("spec.json", edit)?;
+        assert_rejected(&case, name, expected)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn html_with_outside_references_or_tex_is_rejected() -> Result<()> {
+    for (name, html, expected) in [
+        (
+            "웹 그림",
+            "<img src=\"https://example.com/a.png\" alt=\"\">",
+            "https://example.com/a.png",
+        ),
+        ("없는 그림", "<img src=\"none.png\" alt=\"\">", "none.png"),
+        (
+            "스타일시트",
+            "<link rel=\"stylesheet\" href=\"theme.css\">",
+            "theme.css",
+        ),
+        ("스크립트", "<script src=\"app.js\"></script>", "app.js"),
+        (
+            "CSS 주소",
+            "<style>body{background:url(paper.png)}</style>",
+            "paper.png",
+        ),
+        (
+            "CSS 가져오기",
+            "<style>@import \"theme.css\";</style>",
+            "@import",
+        ),
+        ("수식", "<p>\\[x^2\\]</p>", "TeX"),
+    ] {
+        let case = Case::new("document")?;
+        case.edit_html("</main>", &format!("{html}</main>"))?;
+        assert_rejected(&case, name, expected)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn existing_result_is_not_overwritten() -> Result<()> {
+    for name in ["report.pdf", "report.docx", "report.pptx"] {
+        let case = Case::new("slides")?;
+        fs::create_dir(case.output())?;
+        fs::write(case.output().join(name), "앞선 결과")?;
+        let output = case.run()?;
+        assert!(!output.status.success(), "{name}");
+        let message = stderr(&output);
+        assert!(message.contains("이미 있습니다"), "{name}: {message}");
+        assert_eq!(fs::read_to_string(case.output().join(name))?, "앞선 결과");
+        assert_eq!(fs::read_dir(case.output())?.count(), 1, "{name}");
+    }
+    Ok(())
+}
