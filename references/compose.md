@@ -67,7 +67,7 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 | `heading` | `level`(1~3, 필수), `text`, `size_pt`, `color`, `align` |
 | `paragraph` | `text`, `size_pt`, `color`, `fill`, `align`, `space_before_pt`, `space_after_pt` |
 | `list` | `ordered`(기본 `false`), `items`: 글 또는 `{"text", "level"}`의 배열. `level`은 0~2 |
-| `table` | 아래 표 모델. 열 너비는 `columns_mm`, 글자 크기는 `size_pt` |
+| `table` | 아래 표 모델. 열 너비는 `columns_mm`, 글자 크기는 `size_pt`. 띠 행, `line_height`, `cell_margins_pt`를 쓸 수 있다 |
 | `picture` | `src`, `alt`, `width_mm`(필수), `align`, `visual`, `decorative` |
 
 `fill`은 문단이나 배너의 배경색이다. 순서 있는 목록은 목록마다 1부터 다시 센다. 그림 높이는 원본 비율로 정한다. 표의 너비 합과 그림 너비는 구역의 본문 너비를, 그림 높이는 본문 높이를 넘을 수 없다. 본문은 가로세로 모두 20mm 이상 남아야 한다. `space_before_pt`와 `space_after_pt`는 0~400이다.
@@ -104,15 +104,31 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 
 | 키 | 뜻 |
 |---|---|
-| `rows` | 행의 배열. 모든 행의 열 수가 같아야 한다. 셀은 글 또는 `{"text", "bold", "color", "fill", "align", "valign"}` |
+| `rows` | 행의 배열. 모든 행의 열 수가 같아야 한다. 셀은 글 또는 `{"text", "bold", "color", "fill", "align", "valign"}`. 문서에서는 행 자리에 띠 `{"band": 셀}`을 둘 수 있다 |
 | `header_rows` | 머리행 수. 기본 1, 본문 행이 하나 이상 남아야 한다. 문서에서는 쪽이 바뀔 때 되풀이한다 |
 | `columns_mm` / `columns` | 열 너비. 없으면 같은 너비로 나눈다. 슬라이드에서는 합이 `w`와 같아야 한다 |
 | `row_heights` | 슬라이드 행 높이. 없으면 같은 높이로 나눈다. 합이 `h`와 같아야 한다 |
 | `size_pt` / `size_px` | 글자 크기. 기본은 9.5pt, 슬라이드는 16px |
+| `line_height` | 문서 표의 줄 간격 배수(0.5~5). 기본 1.4. 띠와 머리행에도 적용한다 |
+| `cell_margins_pt` | 문서 표의 셀 안쪽 여백 `{"top", "right", "bottom", "left"}`(0~50pt). 기본은 위아래 3, 좌우 5. 적지 않은 쪽은 기본값이다 |
 | `header_fill`, `header_color` | 머리행 배경색과 글자색. 머리행은 굵게 쓴다 |
 | `border_color`, `border_pt` | 선 색과 굵기(0~12pt). 기본 `#E8E6DC`, 0.5. 0이면 선이 없다 |
 
-셀의 값이 표의 값보다 우선한다. 셀 병합은 지원하지 않는다.
+셀의 값이 표의 값보다 우선한다. 띠 행을 빼면 셀 병합은 지원하지 않는다.
+
+`line_height`의 1은 Word가 정한 글꼴의 한 줄 높이이지 글자 크기가 아니다. Word 16에서 잰 Pretendard의 한 줄은 글자 크기의 약 1.55배이므로 CSS의 `line-height: 1.35`에 맞추려면 0.87쯤을 적는다.
+
+띠는 열 전부를 덮는 행이다. 표를 나누지 않고 구분 제목을 넣을 때 쓴다.
+
+```json
+{"band": {"text": "1장 | 주요 결과", "fill": "#C9D6E8", "color": "#1B365D", "bold": true}}
+```
+
+- `band`의 값은 셀과 같다. 글만 적어도 되고, 굵기의 기본도 본문 셀과 같은 보통 굵기다. 빈 글은 오류다.
+- 문서 표에만 쓴다. 머리행과 마지막 행에는 둘 수 없다. 열 수는 띠가 아닌 첫 행이 정한다.
+- Word에서는 병합한 셀 하나이며 다음 행과 같은 쪽에 놓인다.
+- HTML에서는 `colspan`으로 열 전부를 덮은 셀 하나로 적는다. 덮지 않은 열이 있으면 대조에 실패한다. PDF에서 띠가 쪽 끝에 홀로 남지 않게 하려면 그 `tr`에 `break-after: avoid`를 준다.
+- `facts.json`에서는 값이 하나인 행 `["1장 | 주요 결과"]`로 적는다. `calculations`의 행 번호를 셀 때 띠도 센다.
 
 ### 그림
 

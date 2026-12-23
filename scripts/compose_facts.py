@@ -12,6 +12,8 @@ import subprocess
 
 from docx import Document
 from docx.oxml.ns import qn
+from docx.table import _Cell
+from lxml import etree
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
@@ -33,10 +35,24 @@ def _read_html(html):
     return json.loads(result.stdout)
 
 
+def _check_bands(html):
+    """HTML 표에서 셀이 하나인 행이 열 전부를 덮는지 본다. Word의 띠는 언제나 열 전부를 덮는다."""
+    # 결과 HTML에는 글꼴이 들어 있어 lxml의 기본 크기 제한을 넘을 수 있다.
+    tree = etree.parse(html, etree.HTMLParser(encoding="utf-8", huge_tree=True))
+    for index, table in enumerate(tree.iter("table"), 1):
+        rows = [row.xpath("./th|./td") for row in table.iter("tr")]
+        columns = max(map(len, rows), default=0)
+        for number, cells in enumerate(rows, 1):
+            if len(cells) == 1:
+                facts.equal(f"HTML table {index} row {number} colspan", str(columns), cells[0].get("colspan", "1"))
+
+
 def _expected_table(source, key):
+    """원자료의 표를 돌려준다. 문서의 표에서 값이 하나인 행은 열 전부를 덮는 띠다."""
     rows = source["tables"][key]
     cells = [cell for row in rows for cell in row]
-    if len(rows) < 2 or any(len(row) != len(rows[0]) for row in rows):
+    columns = max(map(len, rows), default=0)
+    if len(rows) < 2 or any(len(row) not in (1, columns) for row in rows):
         raise ValueError(f"facts.json table {key} shape")
     if any(not cell.strip() or "[DATA NEEDED" in cell for cell in cells):
         raise ValueError(f"facts.json table {key} required cell")
@@ -116,6 +132,11 @@ def _check_html(want, got, pictures, base, source, charts, where, slides):
             _check_picture(asset, uri)
 
 
+def _docx_rows(table):
+    """표를 행마다 읽는다. `row.cells`는 병합한 셀을 덮은 열의 수만큼 되풀이하므로 쓰지 않는다."""
+    return [[_Cell(tc, table).text for tc in row._tr.tc_lst] for row in table.rows]
+
+
 def _check_docx(path, want, images):
     doc = Document(path)
     if doc.element.xpath(".//w:vanish|.//w:webHidden"):
@@ -123,8 +144,8 @@ def _check_docx(path, want, images):
     paragraphs, tables = body_content(doc)
     facts.compare_list("DOCX paragraph", want["text"], [p.text for p in paragraphs if p.text.strip()])
     facts.equal("DOCX tables", len(want["tables"]), len(tables))
-    for index, (rows, observed) in enumerate(zip(want["tables"], facts.office_tables(tables), strict=True), 1):
-        facts.compare_rows(f"DOCX table {index}", rows, observed)
+    for index, (rows, table) in enumerate(zip(want["tables"], tables, strict=True), 1):
+        facts.compare_rows(f"DOCX table {index}", rows, _docx_rows(table))
     pictures = [doc.part.related_parts[blip.get(qn("r:embed"))].blob for blip in doc.element.xpath(".//a:blip")]
     facts.equal("DOCX pictures", True, images == pictures)
 
@@ -172,6 +193,7 @@ def verify(raw: str, charts: dict, html: Path, slides: bool) -> str:
     for kind in ("tables", "visuals"):
         used = sorted(key for item in items for key in item[kind])
         facts.equal(f"facts.json {kind} coverage", sorted(source[kind]), used)
+    _check_bands(html)
     dom = _read_html(html)
     pictures = _model_pictures(html, slides)
     facts.equal("HTML pages", len(pages), len(dom))

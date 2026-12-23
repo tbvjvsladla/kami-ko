@@ -24,6 +24,7 @@ const LINE_HEIGHT: RangeInclusive<f64> = 0.5..=5.0;
 const PARAGRAPH_SPACE_PT: RangeInclusive<f64> = 0.0..=400.0;
 /// Word가 받는 표 선 굵기의 상한이 12pt다.
 const BORDER_PT: RangeInclusive<f64> = 0.0..=12.0;
+const CELL_MARGIN_PT: RangeInclusive<f64> = 0.0..=50.0;
 const STROKE_PX: RangeInclusive<f64> = 0.1..=100.0;
 /// 치수의 합을 비교할 때 소수 반올림으로 보고 넘기는 차이.
 const SUM_TOLERANCE: f64 = 0.05;
@@ -227,6 +228,12 @@ impl Cell {
     fn default_valign() -> Valign {
         Valign::Middle
     }
+
+    fn normalize_colors(&mut self, at: &str) -> Result<()> {
+        self.text.normalize_colors(at)?;
+        normalize_optional(&format!("{at}.color"), &mut self.color)?;
+        normalize_optional(&format!("{at}.fill"), &mut self.fill)
+    }
 }
 
 impl From<Text> for Cell {
@@ -278,32 +285,31 @@ where
         .collect()
 }
 
-type Rows = Vec<Vec<TextOr<Cell>>>;
+type Cells = Vec<TextOr<Cell>>;
 
-/// 표의 모양과 셀 색을 검사하고 열 수를 돌려준다.
-fn check_rows(at: &str, rows: &mut Rows, header_rows: usize) -> Result<usize> {
-    let columns = rows.first().map_or(0, Vec::len);
+/// 표에 열과 본문 행이 있는지 검사한다. `rows`는 머리행을 포함한 행 수다.
+fn check_shape(at: &str, columns: usize, rows: usize, header_rows: usize) -> Result<()> {
     if columns == 0 {
         return fail(at, "표가 비어 있습니다");
     }
-    if header_rows >= rows.len() {
+    if header_rows >= rows {
         return fail(at, "머리행을 뺀 본문 행이 하나 이상 필요합니다");
     }
-    for (ri, row) in rows.iter_mut().enumerate() {
-        if row.len() != columns {
-            return fail(
-                &format!("{at}.rows[{ri}]"),
-                format!("열 수가 첫 행과 다릅니다: {columns}/{}", row.len()),
-            );
-        }
-        for (ci, TextOr(cell)) in row.iter_mut().enumerate() {
-            let at = format!("{at}.rows[{ri}][{ci}]");
-            cell.text.normalize_colors(&at)?;
-            normalize_optional(&format!("{at}.color"), &mut cell.color)?;
-            normalize_optional(&format!("{at}.fill"), &mut cell.fill)?;
-        }
+    Ok(())
+}
+
+/// 행 하나의 열 수와 셀 색을 검사한다.
+fn check_cells(at: &str, cells: &mut Cells, columns: usize) -> Result<()> {
+    if cells.len() != columns {
+        return fail(
+            at,
+            format!("열 수가 표와 다릅니다: {columns}/{}", cells.len()),
+        );
     }
-    Ok(columns)
+    for (i, TextOr(cell)) in cells.iter_mut().enumerate() {
+        cell.normalize_colors(&format!("{at}[{i}]"))?;
+    }
+    Ok(())
 }
 
 /// 생략한 치수를 같은 크기로 채우고, 적은 치수는 개수와 부호를 검사한다.
@@ -489,16 +495,95 @@ struct Band {
     right: Option<String>,
 }
 
+/// 열 전부를 덮는 셀 하나로 이뤄진 행.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct BandRow {
+    band: TextOr<Cell>,
+}
+
+/// 문서 표의 행. 셀의 배열이나 [`BandRow`] 객체로 적는다.
+#[derive(Debug, Serialize)]
+#[serde(untagged)]
+enum DocumentRow {
+    Cells(Cells),
+    Band(BandRow),
+}
+
+impl<'de> Deserialize<'de> for DocumentRow {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
+        struct RowVisitor;
+        impl<'de> Visitor<'de> for RowVisitor {
+            type Value = DocumentRow;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("셀의 배열 또는 {band}")
+            }
+            fn visit_seq<A: SeqAccess<'de>>(
+                self,
+                seq: A,
+            ) -> std::result::Result<DocumentRow, A::Error> {
+                Cells::deserialize(SeqAccessDeserializer::new(seq)).map(DocumentRow::Cells)
+            }
+            fn visit_map<A: MapAccess<'de>>(
+                self,
+                map: A,
+            ) -> std::result::Result<DocumentRow, A::Error> {
+                BandRow::deserialize(MapAccessDeserializer::new(map)).map(DocumentRow::Band)
+            }
+        }
+        deserializer.deserialize_any(RowVisitor)
+    }
+}
+
+/// 셀 테두리와 글 사이의 간격.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+struct CellMargins {
+    top: f64,
+    right: f64,
+    bottom: f64,
+    left: f64,
+}
+
+impl Default for CellMargins {
+    fn default() -> Self {
+        Self {
+            top: 3.0,
+            right: 5.0,
+            bottom: 3.0,
+            left: 5.0,
+        }
+    }
+}
+
+impl CellMargins {
+    fn check(&self, at: &str) -> Result<()> {
+        for (side, margin) in [
+            ("top", self.top),
+            ("right", self.right),
+            ("bottom", self.bottom),
+            ("left", self.left),
+        ] {
+            check_range(&format!("{at}.{side}"), margin, &CELL_MARGIN_PT)?;
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct DocumentTable {
-    rows: Rows,
+    rows: Vec<DocumentRow>,
     #[serde(default = "one")]
     header_rows: usize,
     #[serde(default)]
     columns_mm: Vec<f64>,
     #[serde(default = "DocumentTable::default_size")]
     size_pt: f64,
+    #[serde(default = "DocumentTable::default_line_height")]
+    line_height: f64,
+    #[serde(default)]
+    cell_margins_pt: CellMargins,
     header_fill: Option<String>,
     header_color: Option<String>,
     #[serde(default = "border_color")]
@@ -512,8 +597,42 @@ impl DocumentTable {
         9.5
     }
 
+    fn default_line_height() -> f64 {
+        1.4
+    }
+
+    /// 행을 검사하고 열 수를 돌려준다. 열 수는 띠가 아닌 첫 행이 정한다.
+    fn check_rows(&mut self, at: &str) -> Result<usize> {
+        let Some(columns) = self.rows.iter().find_map(|row| match row {
+            DocumentRow::Cells(cells) => Some(cells.len()),
+            DocumentRow::Band(_) => None,
+        }) else {
+            return fail(at, "띠가 아닌 행이 하나 이상 필요합니다");
+        };
+        let count = self.rows.len();
+        check_shape(at, columns, count, self.header_rows)?;
+        for (i, row) in self.rows.iter_mut().enumerate() {
+            let at = format!("{at}.rows[{i}]");
+            match row {
+                DocumentRow::Cells(cells) => check_cells(&at, cells, columns)?,
+                DocumentRow::Band(_) if i < self.header_rows => {
+                    return fail(&at, "머리행에는 띠를 쓸 수 없습니다");
+                }
+                DocumentRow::Band(_) if i + 1 == count => {
+                    return fail(&at, "띠 다음에는 행이 있어야 합니다");
+                }
+                DocumentRow::Band(BandRow { band: TextOr(cell) }) => {
+                    let at = format!("{at}.band");
+                    cell.text.check(&at)?;
+                    cell.normalize_colors(&at)?;
+                }
+            }
+        }
+        Ok(columns)
+    }
+
     fn check(&mut self, at: &str, body_width: f64) -> Result<()> {
-        let columns = check_rows(at, &mut self.rows, self.header_rows)?;
+        let columns = self.check_rows(at)?;
         let widths_at = format!("{at}.columns_mm");
         fill_sizes(&widths_at, &mut self.columns_mm, columns, body_width)?;
         let sum: f64 = self.columns_mm.iter().sum();
@@ -524,6 +643,9 @@ impl DocumentTable {
             );
         }
         check_range(&format!("{at}.size_pt"), self.size_pt, &FONT_SIZE)?;
+        check_range(&format!("{at}.line_height"), self.line_height, &LINE_HEIGHT)?;
+        self.cell_margins_pt
+            .check(&format!("{at}.cell_margins_pt"))?;
         check_range(&format!("{at}.border_pt"), self.border_pt, &BORDER_PT)?;
         normalize_optional(&format!("{at}.header_fill"), &mut self.header_fill)?;
         normalize_optional(&format!("{at}.header_color"), &mut self.header_color)?;
@@ -884,7 +1006,7 @@ struct SlideTable {
     y: f64,
     w: f64,
     h: f64,
-    rows: Rows,
+    rows: Vec<Cells>,
     #[serde(default = "one")]
     header_rows: usize,
     #[serde(default)]
@@ -907,8 +1029,12 @@ impl SlideTable {
     }
 
     fn check(&mut self, at: &str) -> Result<()> {
-        let columns = check_rows(at, &mut self.rows, self.header_rows)?;
+        let columns = self.rows.first().map_or(0, Vec::len);
         let rows = self.rows.len();
+        check_shape(at, columns, rows, self.header_rows)?;
+        for (i, cells) in self.rows.iter_mut().enumerate() {
+            check_cells(&format!("{at}.rows[{i}]"), cells, columns)?;
+        }
         for (key, sizes, count, total) in [
             ("columns", &mut self.columns, columns, self.w),
             ("row_heights", &mut self.row_heights, rows, self.h),

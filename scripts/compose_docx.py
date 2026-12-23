@@ -24,11 +24,11 @@ BAND_COLOR = "6B6A64"
 BAND_SIZE_PT = 8.5
 # 머리글·바닥글과 종이 끝의 간격. Word 기본값이며 여백이 좁으면 여백의 절반을 쓴다.
 BAND_DISTANCE_MM = 12.7
-TABLE_LINE_HEIGHT = 1.4
 TABLE_GAP_PT = 8
 NO_LINE = {"val": "nil"}
 PAGE_FIELDS = {"{page}": "PAGE", "{pages}": "NUMPAGES"}
-CELL_MARGINS_PT = {"top": 3, "left": 5, "bottom": 3, "right": 5}
+# OOXML 스키마가 정한 셀 여백 요소의 순서.
+MARGIN_EDGES = ("top", "left", "bottom", "right")
 # 배너는 배치용 표다. 이 표 스타일로 편집 가능한 표와 구별한다.
 BANNER_STYLE = "Kami Banner"
 BANNER_MARGINS_PT = {"top": 11, "left": 14, "bottom": 11, "right": 14}
@@ -145,8 +145,8 @@ def _format_table(table, columns_mm, margins_pt, line):
     for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
         borders.append(_element("w:" + edge, **line))
     margins = _element("w:tblCellMar")
-    for edge, points in margins_pt.items():
-        margins.append(_element("w:" + edge, w=points * 20, type="dxa"))
+    for edge in MARGIN_EDGES:
+        margins.append(_element("w:" + edge, w=round(margins_pt[edge] * 20), type="dxa"))
     layout = properties.find(qn("w:tblLayout"))
     layout.addprevious(borders)
     layout.addnext(margins)
@@ -166,7 +166,7 @@ def _fill_cell(cell, value, block, *, header):
     paragraph = cell.paragraphs[0]
     paragraph.alignment = ALIGNMENTS[value["align"]]
     paragraph.paragraph_format.space_after = Pt(0)
-    paragraph.paragraph_format.line_spacing = TABLE_LINE_HEIGHT
+    paragraph.paragraph_format.line_spacing = block["line_height"]
     _add_runs(
         paragraph,
         value["text"],
@@ -184,21 +184,31 @@ def _add_gap(doc, points):
     paragraph.paragraph_format.line_spacing = Pt(points)
 
 
+def _fill_band(row, value, block):
+    """행의 셀을 하나로 합쳐 띠를 만든다. 띠만 쪽 끝에 남지 않게 다음 행과 같은 쪽에 둔다."""
+    cell = row.cells[0].merge(row.cells[-1])
+    _fill_cell(cell, value, block, header=False)
+    cell.paragraphs[0].paragraph_format.keep_with_next = True
+
+
 def _add_table(doc, block, _base):
     rows = block["rows"]
-    table = doc.add_table(len(rows), len(rows[0]))
+    table = doc.add_table(len(rows), len(block["columns_mm"]))
     line = NO_LINE
     if block["border_pt"]:
         # 선 굵기의 단위는 1/8pt이고 Word가 그리는 가장 가는 선은 2다.
         size = max(2, round(block["border_pt"] * 8))
         line = {"val": "single", "sz": size, "space": 0, "color": block["border_color"]}
-    _format_table(table, block["columns_mm"], CELL_MARGINS_PT, line)
+    _format_table(table, block["columns_mm"], block["cell_margins_pt"], line)
     for index, (row, values) in enumerate(zip(table.rows, rows, strict=True)):
         header = index < block["header_rows"]
         properties = row._tr.get_or_add_trPr()
         properties.append(_element("w:cantSplit"))
         if header:
             properties.append(_element("w:tblHeader"))
+        if isinstance(values, dict):
+            _fill_band(row, values["band"], block)
+            continue
         for cell, value in zip(row.cells, values, strict=True):
             _fill_cell(cell, value, block, header=header)
     _add_gap(doc, TABLE_GAP_PT)

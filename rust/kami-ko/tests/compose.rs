@@ -849,6 +849,212 @@ fn invalid_banners_are_rejected_before_output_exists() -> Result<()> {
     Ok(())
 }
 
+const READ_TABLE: &str = r#"
+import json, sys
+from docx import Document
+from docx.oxml.ns import qn
+table = Document(sys.argv[1]).tables[0]
+def cell(tc):
+    span = tc.tcPr.find(qn("w:gridSpan"))
+    shade = tc.tcPr.find(qn("w:shd"))
+    return {"text": "".join(t.text for t in tc.iter(qn("w:t"))),
+            "span": 1 if span is None else int(span.get(qn("w:val"))),
+            "mm": round(tc.width.mm),
+            "fill": None if shade is None else shade.get(qn("w:fill")),
+            "bold": [r.find(qn("w:b")) is not None and r.find(qn("w:b")).get(qn("w:val")) != "0"
+                     for r in tc.iter(qn("w:rPr"))],
+            "colors": [c.get(qn("w:val")) for c in tc.iter(qn("w:color"))]}
+print(json.dumps({
+    "rows": [[cell(tc) for tc in row._tr.tc_lst] for row in table.rows],
+    "keep_next": [bool(row._tr.xpath(".//w:keepNext")) for row in table.rows],
+    "repeated_headers": len(table._tbl.xpath("./w:tr[w:trPr/w:tblHeader]")),
+    "margins": {e.tag.split("}")[1]: int(e.get(qn("w:w"))) for e in table._tbl.tblPr.find(qn("w:tblCellMar"))},
+    "line": sorted({p.paragraph_format.line_spacing for row in table.rows for c in row.cells for p in c.paragraphs}),
+}))
+"#;
+
+/// 견본의 첫 표에서 본문 행마다 앞에 띠를 넣는다.
+fn band_case() -> Result<Case> {
+    let case = Case::new("document")?;
+    for (row, band) in [("1", "1장 | 배합"), ("2", "2장 | 굽기")] {
+        let start = format!("<tr><td>{row}</td>");
+        case.edit_html(
+            &start,
+            &format!("<tr><td colspan=\"3\">{band}</td></tr>{start}"),
+        )?;
+    }
+    case.edit_json("facts.json", |facts| {
+        if let Some(rows) = facts["tables"]["decisions"].as_array_mut() {
+            rows.insert(2, json!(["2장 | 굽기"]));
+            rows.insert(1, json!(["1장 | 배합"]));
+        }
+    })?;
+    case.edit_json("spec.json", |spec| {
+        let table = &mut spec["document"]["sections"][0]["blocks"][3];
+        if let Some(rows) = table["rows"].as_array_mut() {
+            rows.insert(2, json!({"band": "2장 | 굽기"}));
+            rows.insert(
+                1,
+                json!({"band": {"text": "1장 | 배합", "fill": "#C9D6E8", "color": "#1B365D", "bold": true}}),
+            );
+        }
+    })?;
+    Ok(case)
+}
+
+/// 띠는 Word에서 병합한 셀 하나, HTML에서 `colspan` 셀 하나이고 원자료에서도 값 하나다.
+#[test]
+fn band_rows_span_the_table_and_stay_with_the_next_row() -> Result<()> {
+    let case = band_case()?;
+    let build = case.build()?;
+    assert_ready(&build);
+    assert_eq!(build["tables"], 2);
+
+    let table = read_office(READ_TABLE, &case.output().join("report.docx"))?;
+    let rows = table["rows"].as_array().ok_or("행 없음")?;
+    assert_eq!(rows.len(), 5);
+    assert_eq!(
+        rows[1],
+        json!([{"text": "1장 | 배합", "span": 3, "mm": 267, "fill": "C9D6E8", "bold": [true], "colors": ["1B365D"]}])
+    );
+    assert_eq!(
+        rows[3],
+        json!([{"text": "2장 | 굽기", "span": 3, "mm": 267, "fill": null, "bold": [false], "colors": []}])
+    );
+    for row in [0, 2, 4] {
+        assert_eq!(rows[row].as_array().map(Vec::len), Some(3), "{row}행");
+    }
+    assert_eq!(table["keep_next"], json!([false, true, false, true, false]));
+    assert_eq!(table["repeated_headers"], 1);
+    Ok(())
+}
+
+/// 띠의 글이 다르거나, 띠가 열 전부를 덮지 않거나, 띠 자리에 보통 행이 있으면 발행 가능으로 적지 않는다.
+#[test]
+fn band_that_differs_from_facts_is_not_ready() -> Result<()> {
+    let word = band_case()?;
+    word.edit_json("spec.json", |spec| {
+        spec["document"]["sections"][0]["blocks"][3]["rows"][1] = json!({"band": "3장 | 배합"});
+    })?;
+
+    let split = band_case()?;
+    split.edit_json("spec.json", |spec| {
+        spec["document"]["sections"][0]["blocks"][3]["rows"][1] = json!(["1장 | 배합", "", ""]);
+    })?;
+
+    let html = band_case()?;
+    html.edit_html("colspan=\"3\">1장 | 배합", "colspan=\"3\">3장 | 배합")?;
+
+    let short = band_case()?;
+    short.edit_html("<td colspan=\"3\">2장", "<td colspan=\"2\">2장")?;
+
+    let missing = band_case()?;
+    missing.edit_html("<td colspan=\"3\">2장", "<td>2장")?;
+
+    for (name, case, reason) in [
+        ("모자란 colspan", short, "HTML table 1 row 4 colspan"),
+        ("없는 colspan", missing, "HTML table 1 row 4 colspan"),
+        ("Word 띠", word, "DOCX table 1 row 2 col 1"),
+        ("나뉜 행", split, "DOCX table 1 row 2 columns"),
+        ("HTML 띠", html, "HTML 1 table 1 row 2 col 1"),
+    ] {
+        let build = case.build()?;
+        assert_eq!(build["deliver"]["ready"], false, "{name}");
+        let detail = &check(&build, "source facts")?["detail"];
+        assert!(
+            detail
+                .as_str()
+                .is_some_and(|detail| detail.contains(reason)),
+            "{name}: {detail}"
+        );
+    }
+    Ok(())
+}
+
+/// 적지 않은 쪽의 여백은 기본값을 지킨다.
+#[test]
+fn table_row_spacing_comes_from_the_model() -> Result<()> {
+    let case = Case::new("document")?;
+    case.edit_json("spec.json", |spec| {
+        let table = &mut spec["document"]["sections"][0]["blocks"][3];
+        table["line_height"] = json!(1.15);
+        table["cell_margins_pt"] = json!({"top": 1.5, "bottom": 0});
+    })?;
+    assert_ready(&case.build()?);
+    let table = read_office(READ_TABLE, &case.output().join("report.docx"))?;
+    assert_eq!(
+        table["margins"],
+        json!({"top": 30, "left": 100, "bottom": 0, "right": 100})
+    );
+    assert_eq!(table["line"], json!([1.15]));
+    Ok(())
+}
+
+#[test]
+fn invalid_bands_and_spacing_are_rejected_before_output_exists() -> Result<()> {
+    type Edit = fn(&mut Value);
+    let cases: &[(&str, Edit, &str)] = &[
+        (
+            "빈 띠",
+            |t| t["rows"][1] = json!({"band": " "}),
+            "blocks[3].rows[1].band",
+        ),
+        (
+            "띠 색",
+            |t| t["rows"][1]["band"]["fill"] = json!("navy"),
+            "blocks[3].rows[1].band.fill",
+        ),
+        ("모르는 띠 키", |t| t["rows"][1]["span"] = json!(2), "span"),
+        (
+            "머리행의 띠",
+            |t| t["header_rows"] = json!(2),
+            "blocks[3].rows[1]: 머리행",
+        ),
+        (
+            "끝에 남은 띠",
+            |t| t["rows"][4] = json!({"band": "끝"}),
+            "blocks[3].rows[4]: 띠 다음",
+        ),
+        (
+            "띠만 있는 표",
+            |t| {
+                t["header_rows"] = json!(0);
+                t["rows"] = json!([{"band": "가"}, {"band": "나"}]);
+            },
+            "blocks[3]: 띠가 아닌 행",
+        ),
+        (
+            "띠 뒤의 열 수",
+            |t| t["rows"][2] = json!(["1"]),
+            "blocks[3].rows[2]: 열 수",
+        ),
+        (
+            "줄 간격",
+            |t| t["line_height"] = json!(0),
+            "blocks[3].line_height",
+        ),
+        (
+            "셀 여백",
+            |t| t["cell_margins_pt"] = json!({"left": -1}),
+            "blocks[3].cell_margins_pt.left",
+        ),
+    ];
+    for (name, edit, expected) in cases {
+        let case = band_case()?;
+        case.edit_json("spec.json", |spec| {
+            edit(&mut spec["document"]["sections"][0]["blocks"][3]);
+        })?;
+        assert_rejected(&case, name, expected)?;
+    }
+
+    let slides = Case::new("slides")?;
+    slides.edit_json("spec.json", |spec| {
+        spec["slides"]["pages"][0]["elements"][4]["rows"][1] = json!({"band": "식빵"});
+    })?;
+    assert_rejected(&slides, "슬라이드의 띠", "elements[4]")?;
+    Ok(())
+}
+
 #[test]
 fn html_with_outside_references_or_tex_is_rejected() -> Result<()> {
     for (name, html, expected) in [
