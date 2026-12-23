@@ -676,6 +676,179 @@ fn invalid_specs_are_rejected_before_output_exists() -> Result<()> {
     Ok(())
 }
 
+const READ_BANNER: &str = r#"
+import json, sys
+from docx import Document
+from docx.oxml.ns import qn
+doc = Document(sys.argv[1])
+body = doc.element.body
+def cell(c):
+    tc = c._tc
+    return {"texts": [[p.style.name, p.text] for p in c.paragraphs if p.text.strip()],
+            "colors": sorted({str(r.font.color.rgb) for p in c.paragraphs for r in p.runs if r.text}),
+            "sizes": [r.font.size.pt if r.font.size else None for p in c.paragraphs for r in p.runs if r.text],
+            "fill": tc.tcPr.find(qn("w:shd")).get(qn("w:fill")),
+            "valign": tc.tcPr.find(qn("w:vAlign")).get(qn("w:val")),
+            "logos_mm": [round(int(e.get("cx")) / 36000) for e in tc.iter(qn("wp:extent"))]}
+print(json.dumps({
+    "banners": [{"cells": [cell(c) for c in t.rows[0].cells], "rows": len(t.rows),
+                 "mm": round(sum(c.width.mm for c in t.columns)),
+                 "borders": [e.get(qn("w:val")) for e in t._tbl.tblPr.find(qn("w:tblBorders"))]}
+                for t in doc.tables if t.style.name == "Kami Banner"],
+    "tables": len(doc.tables),
+}))
+"#;
+
+/// 견본의 로고와 제목을 배너로 바꾸고, 둘째 구역은 제목만 있는 배너로 시작한다.
+fn banner_case() -> Result<Case> {
+    let case = Case::new("document")?;
+    case.edit_html(
+        "</h1>",
+        "</h1><p class=\"cover-meta\">가상 제과점 | 2026-12-23</p>",
+    )?;
+    case.edit_html(
+        "<h1>후속 일정</h1>",
+        "<h1 class=\"cover-title\">후속 일정</h1>",
+    )?;
+    case.edit_json("facts.json", |facts| {
+        if let Some(text) = facts["report"][0]["text"].as_array_mut() {
+            text.insert(1, json!("가상 제과점 | 2026-12-23"));
+        }
+    })?;
+    case.edit_json("spec.json", |spec| {
+        let sections = &mut spec["document"]["sections"];
+        if let Some(blocks) = sections[0]["blocks"].as_array_mut() {
+            blocks.remove(0);
+            blocks[0] = json!({
+                "type": "banner", "text": "새벽 배합 협의 기록",
+                "subtitle": "가상 제과점 | 2026-12-23",
+                "logo": {"src": "logo.png", "alt": "로고", "width_mm": 30},
+                "fill": "#1B365D", "color": "#FAFAFA", "size_pt": 18,
+            });
+        }
+        sections[1]["blocks"][0] = json!({"type": "banner", "text": "후속 일정", "fill": "#036"});
+    })?;
+    Ok(case)
+}
+
+/// 배너는 배치용 표이므로 글은 본문으로 대조하고 편집 가능한 표로는 세지 않는다.
+#[test]
+fn banner_puts_logo_and_titles_on_one_filled_band() -> Result<()> {
+    let case = banner_case()?;
+    let build = case.build()?;
+    assert_ready(&build);
+    assert_eq!(build["tables"], 2);
+    assert_eq!(build["docx"]["tables"], 2);
+    assert_eq!(build["docx"]["paragraphs"], 11);
+    assert_eq!(build["source_images"], 1, "로고는 장식이다");
+
+    let docx = read_office(READ_BANNER, &case.output().join("report.docx"))?;
+    assert_eq!(docx["tables"], 4);
+    let borders = json!(["nil", "nil", "nil", "nil", "nil", "nil"]);
+    assert_eq!(
+        docx["banners"],
+        json!([
+            {
+                "cells": [
+                    {"texts": [], "colors": [], "sizes": [], "fill": "1B365D", "valign": "center", "logos_mm": [30]},
+                    {
+                        "texts": [
+                            ["Title", "새벽 배합 협의 기록"],
+                            ["Normal", "가상 제과점 | 2026-12-23"],
+                        ],
+                        "colors": ["FAFAFA"], "sizes": [18.0, null], "fill": "1B365D", "valign": "center", "logos_mm": [],
+                    },
+                ],
+                "rows": 1, "mm": 267, "borders": borders,
+            },
+            {
+                "cells": [{
+                    "texts": [["Title", "후속 일정"]],
+                    "colors": ["FFFFFF"], "sizes": [null], "fill": "003366", "valign": "center", "logos_mm": [],
+                }],
+                "rows": 1, "mm": 166, "borders": borders,
+            },
+        ])
+    );
+    Ok(())
+}
+
+#[test]
+fn banner_text_that_differs_from_facts_is_not_ready() -> Result<()> {
+    let case = banner_case()?;
+    case.edit_json("spec.json", |spec| {
+        spec["document"]["sections"][0]["blocks"][0]["subtitle"] = json!("다른 부제");
+    })?;
+    let build = case.build()?;
+    assert_eq!(build["deliver"]["ready"], false);
+    let detail = &check(&build, "source facts")?["detail"];
+    assert!(
+        detail
+            .as_str()
+            .is_some_and(|detail| detail.contains("DOCX paragraph[2]")),
+        "{detail}"
+    );
+    Ok(())
+}
+
+#[test]
+fn invalid_banners_are_rejected_before_output_exists() -> Result<()> {
+    type Edit = fn(&mut Value);
+    let cases: &[(&str, Edit, &str)] = &[
+        ("빈 제목", |b| b["text"] = json!(" "), "blocks[0]"),
+        (
+            "빈 부제",
+            |b| b["subtitle"] = json!(""),
+            "blocks[0].subtitle",
+        ),
+        ("띠 색 없음", |b| b["fill"] = Value::Null, "blocks[0]"),
+        ("글자색", |b| b["color"] = json!("white"), "blocks[0].color"),
+        (
+            "글자 크기",
+            |b| b["size_pt"] = json!(0),
+            "blocks[0].size_pt",
+        ),
+        (
+            "넓은 로고",
+            |b| b["logo"]["width_mm"] = json!(134),
+            "blocks[0].logo.width_mm",
+        ),
+        (
+            "높은 로고",
+            |b| b["logo"]["src"] = json!("tall.svg"),
+            "blocks[0].logo: 그림 높이 120.0mm",
+        ),
+        (
+            "없는 로고",
+            |b| b["logo"]["src"] = json!("none.png"),
+            "blocks[0].logo",
+        ),
+        (
+            "모르는 로고 키",
+            |b| b["logo"]["visual"] = json!("heat"),
+            "visual",
+        ),
+    ];
+    for (name, edit, expected) in cases {
+        let case = banner_case()?;
+        fs::write(
+            case.path("tall.svg"),
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="40"><rect width="10" height="40"/></svg>"#,
+        )?;
+        case.edit_json("spec.json", |spec| {
+            edit(&mut spec["document"]["sections"][0]["blocks"][0]);
+        })?;
+        assert_rejected(&case, name, expected)?;
+    }
+
+    let narrow = banner_case()?;
+    narrow.edit_json("spec.json", |spec| {
+        spec["document"]["sections"][0]["margins_mm"] = json!({"left": 118.5, "right": 118.5});
+    })?;
+    assert_rejected(&narrow, "좁은 글 자리", "글 자리가 30mm")?;
+    Ok(())
+}
+
 #[test]
 fn html_with_outside_references_or_tex_is_rejected() -> Result<()> {
     for (name, html, expected) in [

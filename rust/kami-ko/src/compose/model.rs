@@ -29,6 +29,10 @@ const STROKE_PX: RangeInclusive<f64> = 0.1..=100.0;
 const SUM_TOLERANCE: f64 = 0.05;
 /// 그림 틀과 원본의 비율이 달라도 되는 정도.
 const RATIO_TOLERANCE: f64 = 0.01;
+/// 배너 로고가 본문의 너비와 높이에서 차지할 수 있는 몫.
+const BANNER_LOGO_SHARE: f64 = 0.5;
+/// 배너에서 로고를 뺀 너비의 하한(mm). 안쪽 여백을 빼고도 글이 들어가는 너비다.
+const MIN_BANNER_TEXT_MM: f64 = 35.0;
 
 fn fail<T>(at: &str, what: impl fmt::Display) -> Result<T> {
     Err(format!("{at}: {what}").into())
@@ -339,7 +343,7 @@ fn border_pt() -> f64 {
 /// 그림이 들어갈 자리. 원본 크기를 안 뒤에 비율과 높이를 검사한다.
 #[derive(Debug)]
 enum Fit {
-    /// 너비만 정한다. 높이는 원본 비율을 따르고 본문 높이를 넘지 못한다.
+    /// 너비만 정한다. 높이는 원본 비율을 따르고 `max_height`를 넘지 못한다.
     Width { width: f64, max_height: f64 },
     /// 너비와 높이를 모두 정한다.
     Frame { width: f64, height: f64 },
@@ -363,7 +367,7 @@ impl PictureSlot<'_> {
                 if height > max_height + SUM_TOLERANCE {
                     return fail(
                         &self.at,
-                        format!("그림 높이 {height:.1}mm가 본문 높이 {max_height:.1}mm를 넘습니다"),
+                        format!("그림 높이 {height:.1}mm가 허용 높이 {max_height:.1}mm를 넘습니다"),
                     );
                 }
             }
@@ -387,6 +391,16 @@ impl PictureSlot<'_> {
 fn check_picture_role(at: &str, visual: Option<&str>, decorative: bool) -> Result<()> {
     if visual.is_some() && decorative {
         return fail(at, "visual과 decorative는 함께 쓸 수 없습니다");
+    }
+    Ok(())
+}
+
+fn check_picture_width(at: &str, width: f64, limit: f64) -> Result<()> {
+    if width <= 0.0 || width > limit + SUM_TOLERANCE {
+        return fail(
+            &format!("{at}.width_mm"),
+            format!("0보다 크고 {limit}mm 이하여야 합니다: {width}"),
+        );
     }
     Ok(())
 }
@@ -553,6 +567,57 @@ struct Title {
     align: Align,
 }
 
+/// 배너 왼쪽의 장식 그림.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct BannerLogo {
+    src: String,
+    #[serde(default)]
+    alt: String,
+    width_mm: f64,
+}
+
+/// 바탕색 띠 하나에 로고와 제목, 부제를 놓은 머리.
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Banner {
+    text: Text,
+    subtitle: Option<Text>,
+    logo: Option<BannerLogo>,
+    fill: String,
+    #[serde(default = "Banner::default_color")]
+    color: String,
+    size_pt: Option<f64>,
+}
+
+impl Banner {
+    fn default_color() -> String {
+        "#FFFFFF".into()
+    }
+
+    fn check(&mut self, at: &str, body_width: f64) -> Result<()> {
+        self.text.check(at)?;
+        if let Some(subtitle) = &mut self.subtitle {
+            subtitle.check(&format!("{at}.subtitle"))?;
+        }
+        normalize_color(&format!("{at}.fill"), &mut self.fill)?;
+        normalize_color(&format!("{at}.color"), &mut self.color)?;
+        check_optional(&format!("{at}.size_pt"), self.size_pt, &FONT_SIZE)?;
+        if let Some(logo) = &self.logo {
+            let limit = body_width * BANNER_LOGO_SHARE;
+            check_picture_width(&format!("{at}.logo"), logo.width_mm, limit)?;
+            let rest = body_width - logo.width_mm;
+            if rest < MIN_BANNER_TEXT_MM {
+                return fail(
+                    &format!("{at}.logo.width_mm"),
+                    format!("글 자리가 {rest}mm입니다. {MIN_BANNER_TEXT_MM}mm 이상 남겨야 합니다"),
+                );
+            }
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Paragraph {
@@ -578,6 +643,7 @@ struct List {
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Block {
     Title(Title),
+    Banner(Banner),
     Heading(Heading),
     Paragraph(Paragraph),
     List(List),
@@ -607,6 +673,7 @@ impl Block {
                 check_text_look(at, &mut title.text, title.size_pt, &mut title.color)?;
                 normalize_optional(&format!("{at}.fill"), &mut title.fill)
             }
+            Self::Banner(banner) => banner.check(at, body_width),
             Self::Heading(heading) => {
                 if !(1..=3).contains(&heading.level) {
                     return fail(
@@ -646,16 +713,7 @@ impl Block {
             Self::Table(table) => table.check(at, body_width),
             Self::Picture(picture) => {
                 check_picture_role(at, picture.visual.as_deref(), picture.decorative)?;
-                if picture.width_mm <= 0.0 || picture.width_mm > body_width + SUM_TOLERANCE {
-                    return fail(
-                        &format!("{at}.width_mm"),
-                        format!(
-                            "0보다 크고 본문 너비 {body_width}mm 이하여야 합니다: {}",
-                            picture.width_mm
-                        ),
-                    );
-                }
-                Ok(())
+                check_picture_width(at, picture.width_mm, body_width)
             }
         }
     }
@@ -1018,17 +1076,29 @@ impl Model {
         match self {
             Self::Document(document) => {
                 for (si, section) in document.sections.iter_mut().enumerate() {
-                    let (_, max_height) = section.body_mm();
+                    let (_, body_height) = section.body_mm();
                     for (bi, block) in section.blocks.iter_mut().enumerate() {
-                        if let Block::Picture(picture) = block {
-                            slots.push(PictureSlot {
-                                at: format!("document.sections[{si}].blocks[{bi}]"),
+                        let at = format!("document.sections[{si}].blocks[{bi}]");
+                        match block {
+                            Block::Picture(picture) => slots.push(PictureSlot {
+                                at,
                                 src: &mut picture.src,
                                 fit: Fit::Width {
                                     width: picture.width_mm,
-                                    max_height,
+                                    max_height: body_height,
                                 },
-                            });
+                            }),
+                            Block::Banner(Banner {
+                                logo: Some(logo), ..
+                            }) => slots.push(PictureSlot {
+                                at: format!("{at}.logo"),
+                                src: &mut logo.src,
+                                fit: Fit::Width {
+                                    width: logo.width_mm,
+                                    max_height: body_height * BANNER_LOGO_SHARE,
+                                },
+                            }),
+                            _ => {}
                         }
                     }
                 }

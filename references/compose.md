@@ -63,13 +63,16 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 | `type` | 키 |
 |---|---|
 | `title` | `text`, `size_pt`, `color`, `fill`, `align` |
+| `banner` | `text`(제목), `subtitle`, `logo`: `{"src", "alt", "width_mm"(필수)}`, `fill`(필수), `color`(기본 `#FFFFFF`), `size_pt`(제목의 크기) |
 | `heading` | `level`(1~3, 필수), `text`, `size_pt`, `color`, `align` |
 | `paragraph` | `text`, `size_pt`, `color`, `fill`, `align`, `space_before_pt`, `space_after_pt` |
 | `list` | `ordered`(기본 `false`), `items`: 글 또는 `{"text", "level"}`의 배열. `level`은 0~2 |
 | `table` | 아래 표 모델. 열 너비는 `columns_mm`, 글자 크기는 `size_pt` |
 | `picture` | `src`, `alt`, `width_mm`(필수), `align`, `visual`, `decorative` |
 
-`fill`은 문단 배경색이다. 순서 있는 목록은 목록마다 1부터 다시 센다. 그림 높이는 원본 비율로 정한다. 표의 너비 합과 그림 너비는 구역의 본문 너비를, 그림 높이는 본문 높이를 넘을 수 없다. 본문은 가로세로 모두 20mm 이상 남아야 한다. `space_before_pt`와 `space_after_pt`는 0~400이다.
+`fill`은 문단이나 배너의 배경색이다. 순서 있는 목록은 목록마다 1부터 다시 센다. 그림 높이는 원본 비율로 정한다. 표의 너비 합과 그림 너비는 구역의 본문 너비를, 그림 높이는 본문 높이를 넘을 수 없다. 본문은 가로세로 모두 20mm 이상 남아야 한다. `space_before_pt`와 `space_after_pt`는 0~400이다.
+
+`banner`는 본문 너비의 바탕색 띠다. 왼쪽에 로고, 오른쪽에 제목과 부제를 놓고 세로로 가운데를 맞춘다. `subtitle`과 `logo`는 없어도 된다. 띠의 높이는 내용에 맞춰 늘어난다. `size_pt`를 생략하면 제목은 28pt이고, 부제는 언제나 `style.size_pt`다. 로고는 너비와 높이가 각각 본문의 절반을 넘을 수 없고, 로고를 뺀 너비가 35mm 이상 남아야 한다. 제목과 부제는 원자료 대조에서 글 두 개다. HTML의 `.cover-title`과 `.cover-meta`에 대응한다. Word에는 테두리 없는 표로 들어가지만 배치용이므로 편집 가능한 표의 수와 표 대조에서 뺀다. 이 표의 스타일 이름은 `Kami Banner`다.
 
 ### 슬라이드 모델
 
@@ -114,7 +117,7 @@ kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 ### 그림
 
 - `visual`은 `facts.json`의 `visuals` 키다. 원자료와 대조할 SVG에 적는다. `visuals_coverage`는 이 그림만 시각자료로 센다.
-- `decorative: true`는 로고 같은 장식이다. HTML에서는 같은 그림을 `.cover-logo` 안에 둔다. 내용 대조에서 빠진다. `visual`과 함께 쓸 수 없다.
+- `decorative: true`는 로고 같은 장식이다. 배너의 로고는 언제나 장식이라 `decorative`와 `visual`을 받지 않는다. HTML에서는 같은 그림을 `.cover-logo` 안에 둔다. 내용 대조에서 빠진다. `visual`과 함께 쓸 수 없다.
 - 둘 다 없는 그림은 HTML과 Office에 같은 순서로 같은 파일이 들어갔는지만 확인한다.
 
 ## HTML이 지킬 것

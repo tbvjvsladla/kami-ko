@@ -9,11 +9,13 @@ import re
 
 from docx import Document
 from docx.enum.section import WD_ORIENT, WD_SECTION
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
+from docx.table import Table
 
 from compose_images import office_file
 
@@ -24,8 +26,14 @@ BAND_SIZE_PT = 8.5
 BAND_DISTANCE_MM = 12.7
 TABLE_LINE_HEIGHT = 1.4
 TABLE_GAP_PT = 8
+NO_LINE = {"val": "nil"}
 PAGE_FIELDS = {"{page}": "PAGE", "{pages}": "NUMPAGES"}
 CELL_MARGINS_PT = {"top": 3, "left": 5, "bottom": 3, "right": 5}
+# 배너는 배치용 표다. 이 표 스타일로 편집 가능한 표와 구별한다.
+BANNER_STYLE = "Kami Banner"
+BANNER_MARGINS_PT = {"top": 11, "left": 14, "bottom": 11, "right": 14}
+BANNER_LINE_HEIGHT = 1.0
+BANNER_TITLE_GAP_PT = 3
 STYLE_SIZES_PT = {"Title": 28, "Heading 1": 21, "Heading 2": 16, "Heading 3": 12}
 ALIGNMENTS = {
     "left": WD_ALIGN_PARAGRAPH.LEFT,
@@ -126,24 +134,28 @@ def _add_list(doc, block, _base):
         properties.get_or_add_numId().val = numbers[level]
 
 
-def _format_table(table, block):
-    """표 전체의 선·여백·고정 너비를 정한다."""
+def _format_table(table, columns_mm, margins_pt, line):
+    """표 전체의 선·여백·고정 너비를 정한다. `line`은 선의 속성이다."""
     table.autofit = False
     properties = table._tbl.tblPr
     width = properties.find(qn("w:tblW"))
     width.set(qn("w:type"), "dxa")
-    width.set(qn("w:w"), str(sum(Mm(mm).twips for mm in block["columns_mm"])))
+    width.set(qn("w:w"), str(sum(Mm(mm).twips for mm in columns_mm)))
     borders = _element("w:tblBorders")
-    # 선 굵기의 단위는 1/8pt이고 Word가 그리는 가장 가는 선은 2다.
-    line = {"val": "single", "sz": max(2, round(block["border_pt"] * 8)), "space": 0, "color": block["border_color"]}
     for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
-        borders.append(_element("w:" + edge, **(line if block["border_pt"] else {"val": "nil"})))
+        borders.append(_element("w:" + edge, **line))
     margins = _element("w:tblCellMar")
-    for edge, points in CELL_MARGINS_PT.items():
+    for edge, points in margins_pt.items():
         margins.append(_element("w:" + edge, w=points * 20, type="dxa"))
     layout = properties.find(qn("w:tblLayout"))
     layout.addprevious(borders)
     layout.addnext(margins)
+    widths = [Mm(mm) for mm in columns_mm]
+    for column, width in zip(table.columns, widths, strict=True):
+        column.width = width
+    for row in table.rows:
+        for cell, width in zip(row.cells, widths, strict=True):
+            cell.width = width
 
 
 def _fill_cell(cell, value, block, *, header):
@@ -165,6 +177,7 @@ def _fill_cell(cell, value, block, *, header):
 
 
 def _add_gap(doc, points):
+    """간격 문단을 넣는다. Word는 사이에 문단이 없는 두 표를 하나로 합치므로 표 뒤에는 늘 넣는다."""
     paragraph = doc.add_paragraph()
     paragraph.paragraph_format.space_after = Pt(0)
     paragraph.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
@@ -174,34 +187,100 @@ def _add_gap(doc, points):
 def _add_table(doc, block, _base):
     rows = block["rows"]
     table = doc.add_table(len(rows), len(rows[0]))
-    _format_table(table, block)
-    widths = [Mm(mm) for mm in block["columns_mm"]]
-    for column, width in zip(table.columns, widths, strict=True):
-        column.width = width
+    line = NO_LINE
+    if block["border_pt"]:
+        # 선 굵기의 단위는 1/8pt이고 Word가 그리는 가장 가는 선은 2다.
+        size = max(2, round(block["border_pt"] * 8))
+        line = {"val": "single", "sz": size, "space": 0, "color": block["border_color"]}
+    _format_table(table, block["columns_mm"], CELL_MARGINS_PT, line)
     for index, (row, values) in enumerate(zip(table.rows, rows, strict=True)):
         header = index < block["header_rows"]
         properties = row._tr.get_or_add_trPr()
         properties.append(_element("w:cantSplit"))
         if header:
             properties.append(_element("w:tblHeader"))
-        for cell, value, width in zip(row.cells, values, widths, strict=True):
-            cell.width = width
+        for cell, value in zip(row.cells, values, strict=True):
             _fill_cell(cell, value, block, header=header)
-    # Word는 사이에 문단이 없는 두 표를 하나로 합친다.
     _add_gap(doc, TABLE_GAP_PT)
+
+
+def _insert_picture(paragraph, picture, base):
+    # Word는 줄 간격 배수를 글자처럼 놓인 그림의 높이에도 곱한다.
+    paragraph.paragraph_format.line_spacing = 1.0
+    shape = paragraph.add_run().add_picture(str(office_file(base / picture["src"])), width=Mm(picture["width_mm"]))
+    shape._inline.docPr.set("descr", picture["alt"])
 
 
 def _add_picture(doc, block, base):
     paragraph = doc.add_paragraph()
     paragraph.alignment = ALIGNMENTS[block["align"]]
-    # Word는 줄 간격 배수를 글자처럼 놓인 그림의 높이에도 곱한다.
-    paragraph.paragraph_format.line_spacing = 1.0
-    shape = paragraph.add_run().add_picture(str(office_file(base / block["src"])), width=Mm(block["width_mm"]))
-    shape._inline.docPr.set("descr", block["alt"])
+    _insert_picture(paragraph, block, base)
+
+
+def _fill_banner_logo(cell, logo, base):
+    # 글과의 간격은 글 셀의 왼쪽 여백이 만든다.
+    margins = _element("w:tcMar")
+    margins.append(_element("w:right", w=0, type="dxa"))
+    cell._tc.get_or_add_tcPr().append(margins)
+    paragraph = cell.paragraphs[0]
+    paragraph.paragraph_format.space_after = Pt(0)
+    _insert_picture(paragraph, logo, base)
+
+
+def _fill_banner_text(cell, block):
+    title = cell.paragraphs[0]
+    title.style = "Title"
+    title.paragraph_format.line_spacing = BANNER_LINE_HEIGHT
+    title.paragraph_format.space_after = Pt(0)
+    _add_runs(title, block["text"], size_pt=block["size_pt"], color=block["color"])
+    if block["subtitle"] is None:
+        return
+    title.paragraph_format.space_after = Pt(BANNER_TITLE_GAP_PT)
+    subtitle = cell.add_paragraph(style="Normal")
+    subtitle.paragraph_format.line_spacing = BANNER_LINE_HEIGHT
+    subtitle.paragraph_format.space_after = Pt(0)
+    _add_runs(subtitle, block["subtitle"], color=block["color"])
+
+
+def _add_banner(doc, block, base):
+    section = doc.sections[-1]
+    columns_mm = [(section.page_width - section.left_margin - section.right_margin) / Mm(1)]
+    logo = block["logo"]
+    if logo:
+        logo_mm = logo["width_mm"] + Pt(BANNER_MARGINS_PT["left"]) / Mm(1)
+        columns_mm = [logo_mm, columns_mm[0] - logo_mm]
+    if BANNER_STYLE not in doc.styles:
+        doc.styles.add_style(BANNER_STYLE, WD_STYLE_TYPE.TABLE)
+    table = doc.add_table(1, len(columns_mm), style=BANNER_STYLE)
+    _format_table(table, columns_mm, BANNER_MARGINS_PT, NO_LINE)
+    row = table.rows[0]
+    row._tr.get_or_add_trPr().append(_element("w:cantSplit"))
+    for cell in row.cells:
+        _shade(cell._tc.get_or_add_tcPr(), block["fill"])
+    if logo:
+        _fill_banner_logo(row.cells[0], logo, base)
+    _fill_banner_text(row.cells[-1], block)
+    for cell in row.cells:
+        cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+    _add_gap(doc, TABLE_GAP_PT)
+
+
+def body_content(doc) -> tuple[list, list]:
+    """본문 문단과 편집 가능한 표를 문서 순서로 돌려준다. 배너의 글은 본문 문단이다."""
+    paragraphs, tables = [], []
+    for item in doc.iter_inner_content():
+        if not isinstance(item, Table):
+            paragraphs.append(item)
+        elif item.style.name == BANNER_STYLE:
+            paragraphs += [paragraph for cell in item.rows[0].cells for paragraph in cell.paragraphs]
+        else:
+            tables.append(item)
+    return paragraphs, tables
 
 
 WRITERS = {
     "title": _add_title,
+    "banner": _add_banner,
     "heading": _add_heading,
     "paragraph": _add_paragraph,
     "list": _add_list,
@@ -329,10 +408,11 @@ def write(model: dict, base: Path, target: Path) -> dict:
         for block in section["blocks"]:
             WRITERS[block["type"]](doc, block, base)
     doc.save(target)
+    paragraphs, tables = body_content(doc)
     return {
         "docx": str(target),
         "sections": len(doc.sections),
-        "paragraphs": sum(1 for paragraph in doc.paragraphs if paragraph.text.strip()),
-        "tables": len(doc.tables),
+        "paragraphs": sum(1 for paragraph in paragraphs if paragraph.text.strip()),
+        "tables": len(tables),
         "pictures": len(doc.inline_shapes),
     }

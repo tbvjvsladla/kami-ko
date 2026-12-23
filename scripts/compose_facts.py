@@ -10,9 +10,12 @@ from pathlib import Path
 import re
 import subprocess
 
+from docx import Document
+from docx.oxml.ns import qn
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
+from compose_docx import body_content
 import facts
 from compose_images import office_file, screen_file
 
@@ -59,15 +62,23 @@ def _expected_page(source, item, values, number):
     }
 
 
+def _block_pictures(block):
+    """문서 블록 하나에 든 그림을 돌려준다. 배너의 로고는 언제나 장식이다."""
+    if block["type"] == "picture":
+        return [block]
+    if block["type"] == "banner" and block["logo"]:
+        return [{**block["logo"], "visual": None, "decorative": True}]
+    return []
+
+
 def _model_pictures(html, slides):
     """Office 모델의 그림을 쪽마다 놓인 순서로 돌려준다. 문서는 한 쪽으로 본다."""
     name = "scene.json" if slides else "document.json"
     model = json.loads((html.parent / name).read_text(encoding="utf-8"))
     if slides:
-        pages = [page["elements"] for page in model["pages"]]
-    else:
-        pages = [[block for section in model["sections"] for block in section["blocks"]]]
-    return [[item for item in page if item["type"] == "picture"] for page in pages]
+        return [[item for item in page["elements"] if item["type"] == "picture"] for page in model["pages"]]
+    blocks = [block for section in model["sections"] for block in section["blocks"]]
+    return [[picture for block in blocks for picture in _block_pictures(block)]]
 
 
 def _check_picture(asset, uri):
@@ -103,6 +114,19 @@ def _check_html(want, got, pictures, base, source, charts, where, slides):
             facts.visual(asset, source["visuals"][key], uri, charts.get(key))
         else:
             _check_picture(asset, uri)
+
+
+def _check_docx(path, want, images):
+    doc = Document(path)
+    if doc.element.xpath(".//w:vanish|.//w:webHidden"):
+        raise ValueError("DOCX hidden text")
+    paragraphs, tables = body_content(doc)
+    facts.compare_list("DOCX paragraph", want["text"], [p.text for p in paragraphs if p.text.strip()])
+    facts.equal("DOCX tables", len(want["tables"]), len(tables))
+    for index, (rows, observed) in enumerate(zip(want["tables"], facts.office_tables(tables), strict=True), 1):
+        facts.compare_rows(f"DOCX table {index}", rows, observed)
+    pictures = [doc.part.related_parts[blip.get(qn("r:embed"))].blob for blip in doc.element.xpath(".//a:blip")]
+    facts.equal("DOCX pictures", True, images == pictures)
 
 
 def _check_pptx(path, pages, blobs):
@@ -158,7 +182,7 @@ def verify(raw: str, charts: dict, html: Path, slides: bool) -> str:
     if slides:
         _check_pptx(html.with_suffix(".pptx"), pages, blobs)
     else:
-        facts.office(html.with_suffix(".docx"), pages, source, blobs, blocks=None, fragments=None, math_source=None)
+        _check_docx(html.with_suffix(".docx"), pages[0], blobs[0])
     positions = facts.pdf(html, pages, slides, fragments=None)
     record = html.parent / "assets" / (html.stem + ".facts.json")
     # 원문 JSON을 그대로 넣어 다시 대조할 때 같은 십진수 표기를 쓴다.
