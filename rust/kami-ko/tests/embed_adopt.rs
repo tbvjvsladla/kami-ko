@@ -1,4 +1,5 @@
-//! 글꼴 내장(`--embed-fonts`), DOCX 표식(`--docx-marks`), 패키지 확정(`adopt-package`)의 계약.
+//! 글꼴 내장(`--embed-fonts`), DOCX 표식(`--docx-marks`), DOCX 가로 용지(`--docx-landscape`),
+//! 패키지 확정(`adopt-package`)의 계약.
 mod support;
 use base64::Engine;
 use roxmltree::{Document, Node};
@@ -459,6 +460,25 @@ fn section_footers(parts: &Files) -> Result<Vec<Option<String>>> {
     Ok(footers)
 }
 
+/// 구역마다 용지의 방향과 너비·높이(twip).
+fn section_papers(parts: &Files) -> Result<Vec<(String, u32, u32)>> {
+    let document = Document::parse(part_text(parts, "word/document.xml")?)?;
+    let mut papers = Vec::new();
+    for section in document
+        .descendants()
+        .filter(|n| n.has_tag_name((W, "sectPr")))
+    {
+        let page = child(section, "pgSz").ok_or("pgSz 없음")?;
+        let value = |name| page.attribute((W, name));
+        papers.push((
+            value("orient").unwrap_or("portrait").to_owned(),
+            value("w").ok_or("w:w 없음")?.parse()?,
+            value("h").ok_or("w:h 없음")?.parse()?,
+        ));
+    }
+    Ok(papers)
+}
+
 /// 표식을 넣은 DOCX도 원자료 대조를 통과해야 발행할 수 있다.
 fn assert_ready(build: &Value) {
     assert_eq!(build["deliver"]["ready"], true, "{}", build["deliver"]);
@@ -506,6 +526,7 @@ fn help_lists_the_new_command_and_options() -> Result<()> {
     for wanted in [
         "--embed-fonts",
         "--docx-marks",
+        "--docx-landscape",
         "adopt-package DIR SUBJECT [--at RFC3339]",
     ] {
         assert!(help.contains(wanted), "{wanted}");
@@ -519,6 +540,12 @@ fn options_without_effect_are_rejected() -> Result<()> {
     for (args, option) in [
         (vec!["doctor", "--embed-fonts"], "--embed-fonts"),
         (vec!["doctor", "--docx-marks"], "--docx-marks"),
+        (vec!["doctor", "--docx-landscape"], "--docx-landscape"),
+        // compose의 용지 방향은 모델의 구역마다 정한다.
+        (
+            vec!["compose", "spec.json", "out", "--docx-landscape"],
+            "--docx-landscape",
+        ),
         // 넣을 값은 form-spec에만 있다.
         (
             vec!["report", "input.md", "out", "--docx-marks"],
@@ -642,8 +669,75 @@ fn docx_marks_adds_footers_and_cover_lines_only_when_asked() -> Result<()> {
     Ok(())
 }
 
+/// 전용 스타일이 원자료 대조를 피하는 길이 되면 안 된다.
 #[test]
-fn report_package_accepts_both_options_together() -> Result<()> {
+fn docx_marks_must_match_the_cover_of_the_html() -> Result<()> {
+    let work = Workspace::new("표식 대조")?;
+    work.kami(&[
+        "report",
+        "input.md",
+        "marked",
+        "--form-spec",
+        "form-spec.json",
+        "--docx-marks",
+    ])?;
+    let page = work.path("marked/sample.html");
+    let html = fs::read_to_string(&page)?;
+    assert!(html.contains(META_EXTRA[1]));
+    fs::write(&page, html.replace(META_EXTRA[1], "문서번호 DOC-002"))?;
+    let check = work.kami(&["check-facts", "report", "facts.json", "marked/sample.html"])?;
+    assert_eq!(check["deliver"]["ready"], false);
+    let message = check["deliver"].to_string();
+    assert!(message.contains("DOCX cover line"), "{message}");
+    Ok(())
+}
+
+#[test]
+fn docx_landscape_turns_every_section_only_when_asked() -> Result<()> {
+    const PORTRAIT: (&str, u32, u32) = ("portrait", 11906, 16838);
+    const LANDSCAPE: (&str, u32, u32) = ("landscape", 16838, 11906);
+    let work = Workspace::new("가로")?;
+    work.kami(&["report", "input.md", "plain"])?;
+    work.kami(&["report", "input.md", "wide", "--docx-landscape"])?;
+    let build = work.kami(&[
+        "report",
+        "input.md",
+        "marked",
+        "--docx-landscape",
+        "--docx-marks",
+        "--form-spec",
+        "form-spec.json",
+    ])?;
+    assert_ready(&build);
+
+    for (folder, stem, wanted) in [
+        ("plain", "report", [PORTRAIT, LANDSCAPE, PORTRAIT]),
+        ("wide", "report", [LANDSCAPE; 3]),
+        ("marked", "sample", [LANDSCAPE; 3]),
+    ] {
+        let parts = office_parts(&work.path(&format!("{folder}/{stem}.docx")))?;
+        let papers = section_papers(&parts)?;
+        let papers: Vec<_> = papers
+            .iter()
+            .map(|(orient, width, height)| (orient.as_str(), *width, *height))
+            .collect();
+        assert_eq!(papers, wanted, "{folder}");
+        if folder == "marked" {
+            assert_docx_marked(&parts)?;
+        }
+    }
+    let plain = office_parts(&work.path("plain/report.docx"))?;
+    let wide = office_parts(&work.path("wide/report.docx"))?;
+    assert_eq!(changed_parts(&plain, &wide), ["word/document.xml"]);
+    assert!(
+        fs::read(work.path("plain/report.html"))? == fs::read(work.path("wide/report.html"))?,
+        "HTML은 옵션과 무관하다"
+    );
+    Ok(())
+}
+
+#[test]
+fn report_package_accepts_the_options_together() -> Result<()> {
     let work = Workspace::new("함께")?;
     let build = work.kami(&[
         "report-package",
@@ -701,6 +795,34 @@ fn adopt_package_copies_a_finished_render_under_the_package_name() -> Result<()>
         files(&work.path("round"))? == source,
         "작업 폴더는 바꾸지 않는다"
     );
+    Ok(())
+}
+
+#[test]
+fn adopt_package_accepts_composed_slides() -> Result<()> {
+    let work = Workspace::new("슬라이드")?;
+    let fixture = support::root().join("rust/kami-ko/tests/fixtures/compose/slides");
+    copy_folder(&fixture, &work.path("deck"))?;
+    fs::copy(
+        support::root().join("examples/slides/radar.png"),
+        work.path("deck/photo.png"),
+    )?;
+    assert_ready(&work.kami(&["compose", "deck/spec.json", "round", "--embed-fonts"])?);
+    let source = files(&work.path("round"))?;
+
+    work.kami(&["adopt-package", "round", "발표", "--at", AT])?;
+    let package = work.path("Generation_docs/kami-ko_26100114_발표");
+    let adopted = files(&package)?;
+    assert!(adopted["report.pptx"] == source["report.pptx"]);
+    let build: Value = serde_json::from_slice(&adopted["build.json"])?;
+    let mut expected: Value = serde_json::from_slice(&source["build.json"])?;
+    expected["output"] = json!(package);
+    expected["pptx"]["pptx"] = json!(package.join("report.pptx"));
+    assert_eq!(build, expected);
+
+    fs::remove_file(work.path("round/report.pptx"))?;
+    let message = work.rejection(&["adopt-package", "round", "발표 둘", "--at", AT])?;
+    assert!(message.contains("report.pptx"), "{message}");
     Ok(())
 }
 

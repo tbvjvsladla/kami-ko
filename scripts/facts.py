@@ -12,6 +12,7 @@ from lxml import etree
 import pymupdf
 from weasyprint import HTML
 
+import docx_marks
 from report_facts import normalize, report_blocks, verify_docx
 from render import highlight_code_blocks, render_latex_in_html
 
@@ -173,10 +174,11 @@ def office(path, pages, source, pictures, blocks, fragments, math_source):
         doc = Document(path)
         if doc.element.xpath(".//w:vanish|.//w:webHidden"):
             raise ValueError("DOCX hidden text")
+        docx_marks.check(doc, path.with_suffix(".html"))
         if blocks is not None:
             pictures[0] = verify_docx(doc, blocks, fragments, pictures[0], math_source)
         else:
-            compare_list("DOCX paragraph", pages[0]["text"], [p.text for p in doc.paragraphs if p.text.strip()])
+            compare_list("DOCX paragraph", pages[0]["text"], [p.text for p in docx_marks.body(doc) if p.text.strip()])
         keys = source["report"][0]["tables"]
         equal("DOCX tables", len(keys), len(doc.tables))
         for key, table in zip(keys, office_tables(doc.tables)):

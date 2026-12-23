@@ -304,11 +304,17 @@ elif mode == "docx-format":
                     item.set("cy", str(height))
     if landscape:
         raise ValueError("가로 section 끝 경계 없음")
+    if style_override.get("landscape"):
+        for section in doc.sections:
+            section.orientation = WD_ORIENT.LANDSCAPE
     for section in doc.sections:
         is_landscape = section.orientation == WD_ORIENT.LANDSCAPE
         section.page_width, section.page_height = (Mm(297), Mm(210)) if is_landscape else (Mm(210), Mm(297))
         section.top_margin, section.bottom_margin = Mm(20), Mm(22)
         section.left_margin = section.right_margin = Mm(22)
+    if style_override.get("marks"):
+        import docx_marks
+        docx_marks.write(doc, style_override["marks"])
     for style in doc.styles:
         if hasattr(style, "font"):
             style.font.name = "Pretendard"
@@ -492,6 +498,9 @@ elif mode == "compose-office":
     else:
         from compose_pptx import write
     print(json.dumps(write(json.loads(record.read_text(encoding="utf-8")), record.parent, target), ensure_ascii=False))
+elif mode == "embed-fonts":
+    from embed_fonts import embed
+    embed(Path(sys.argv[3]), skill / "assets/fonts")
 elif mode == "import-fixture":
     from pptx import Presentation
     from pptx.util import Inches

@@ -3,8 +3,10 @@
 `compose`는 호출자가 디자인까지 끝낸 HTML과, 같은 내용을 담은 Office 모델을 받아 HTML·PDF와 DOCX 또는 PPTX를 만든다. 표지·목차·색·배치를 kami-ko가 정하지 않는다. 기본 디자인으로 충분한 문서는 `report`나 `slides`를 쓴다.
 
 ```bash
-kami-ko compose SPEC.json OUTPUT
+kami-ko compose SPEC.json OUTPUT [--embed-fonts]
 ```
+
+`--embed-fonts`는 배포용 Pretendard Regular와 Bold 전체를 DOCX 또는 PPTX에 내장한다. 문서의 글과 배치는 바뀌지 않는다. 생략하면 Office 파일에는 글꼴 이름만 적힌다.
 
 | `kind` | 산출물 | Office 모델 기록 |
 |---|---|---|
@@ -147,6 +149,8 @@ kami-ko compose SPEC.json OUTPUT
 | `deliver` | `checks`, `gaps`, `ready`, `verdict`, 검토 항목 |
 
 `deliver.checks`에는 `placeholders`, `render`, `table_svg_coverage`, `visuals_coverage`, `content coverage`, `source facts`가 있다. `table_svg_coverage`에는 SVG 표가 아니라 `편집 가능한 표 N개`를 적는다. `visuals_coverage`의 기준은 `report`와 같다.
+
+`deliver.ready`가 `true`인 결과 폴더는 `adopt-package DIR SUBJECT`로 정식 이름의 패키지에 복사할 수 있다. 새 `build.json`의 `output`과 Office 파일 경로는 패키지를 가리킨다.
 
 ## 오류와 미통과
 

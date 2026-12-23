@@ -5,7 +5,7 @@ description: 한국어·영어 자료를 Pretendard 기반 장문보고서(HTML�
 
 # kami-ko
 
-kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드에 집중한 스킬이다. 호스트 에이전트가 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
+kami-ko 1.21.0-ko.3은 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드에 집중한 스킬이다. 호스트 에이전트가 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
 
 ## 모드와 산출물
 
@@ -60,6 +60,9 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 # 디자인까지 끝낸 HTML과 Office 모델로 HTML·PDF와 DOCX 또는 PPTX를 생성
 ./target/release/kami-ko compose SPEC.json Generation_docs/새양식문서
 
+# 작업 폴더에서 검수를 끝낸 렌더를 정식 이름의 새 패키지로 복사
+./target/release/kami-ko adopt-package 작업폴더/3회차 "원본 한글 제목"
+
 # 데이터 차트: JSON 스펙에서 SVG를 생성한 뒤 visual 계약으로 참조
 ./target/release/kami-ko chart figures/매출.json figures/매출.svg
 
@@ -72,7 +75,9 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 
 `compose`는 표지·배치·색을 호출자가 이미 정한 문서에만 쓴다. SPEC 형식과 HTML이 지킬 규칙은 [완성된 HTML과 Office 모델의 조판](references/compose.md)에 있다. 기본 디자인으로 충분하면 `report`나 `slides`를 쓴다.
 
-최종 파일은 사용자가 지정한 작업공간의 새 폴더에 둔다. `report-package`, `package-path`, `prepare-package`는 호출한 작업 디렉터리의 `Generation_docs/`와 `config/package-naming.yaml`의 `{skill}_{YYMMDDHH}_{원본 subject}` 규칙을 사용한다. 같은 시각의 기본 이름이 있으면 `_MM_SS`를 붙이며 한글과 공백은 유지한다. `package-path`는 생성하지 않는 dry-run이고 `prepare-package`는 빈 패키지와 `package-run.json`을 만든다. 명시 출력 경로를 쓰는 `report`도 지원한다.
+Office 파일의 선택 옵션은 필요할 때만 쓴다. 생략하면 결과가 달라지지 않는다. 받는 PC에 Pretendard가 없을 수 있으면 `report`·`report-package`·`compose`에 `--embed-fonts`를 준다. form-spec의 바닥글과 표지 추가 정보가 DOCX에도 보여야 하면 `--docx-marks`, DOCX 전체를 A4 가로로 만들려면 `--docx-landscape`를 `report`·`report-package`에 준다. 자세한 동작은 [장문 지침](references/long-doc.md)에 있다.
+
+최종 파일은 사용자가 지정한 작업공간의 새 폴더에 둔다. `report-package`, `package-path`, `prepare-package`, `adopt-package`는 호출한 작업 디렉터리의 `Generation_docs/`와 `config/package-naming.yaml`의 `{skill}_{YYMMDDHH}_{원본 subject}` 규칙을 사용한다. 같은 시각의 기본 이름이 있으면 `_MM_SS`를 붙이며 한글과 공백은 유지한다. `package-path`는 생성하지 않는 dry-run이고 `prepare-package`는 빈 패키지와 `package-run.json`을 만든다. `adopt-package`는 `build.json`의 `deliver.ready`가 `true`이고 HTML·PDF·Office 파일이 모두 있는 폴더만 받아 복사하며 원본은 그대로 둔다. 명시 출력 경로를 쓰는 `report`도 지원한다.
 
 패키지 예제·원고를 덮어쓰지 않는다. 호스트에 이미지 열기 도구가 없으면 검사 이미지 경로와 미검증 범위를 보고하며 화면을 봤다고 주장하지 않는다. HTML의 자산이 외부 네트워크 없이 열리는지 확인하고 세 파일 링크를 제공한다. Word/PowerPoint 실화면을 확인하지 못했다면 그 한계를 함께 밝힌다.
 

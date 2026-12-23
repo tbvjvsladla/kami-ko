@@ -2,9 +2,11 @@
 
 이전 기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.20.0, commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 이전 기준은 Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이었다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
 
-현재 독립 배포는 `1.21.0-ko.2`이다. `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 가중 열 폭·머리행 시각 구분, `table_svg_coverage`·`visuals_coverage` 마감 경고 게이트, HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했다. 두 모드 모두 원자료 대조를 수행한다.
+현재 독립 배포는 `1.21.0-ko.3`이다. `1.21.0-ko.2`에 완성된 HTML과 Office 모델을 조판하는 `compose`, Office 파일 글꼴 내장(`--embed-fonts`), DOCX 표식과 가로 용지(`--docx-marks`, `--docx-landscape`), 끝난 렌더를 정식 이름의 패키지로 복사하는 `adopt-package`를 더했다. 새 옵션을 쓰지 않는 `report`와 `slides`의 결과는 바뀌지 않는다.
 
-이전 독립 배포는 `1.20.0-ko.2`이다. `1.20.0-ko.1`(Kami 1.16~1.20 계승, diagram-design 2.6.181 12종 추가로 52종 확장, Puppeteer 25.19.0 갱신)을 바탕으로 해시 무결성 검증을 전면 제거하고 시스템 Node.js(`>=20`)·Rust(`>=1.85`)·Python(`>=3.12,<3.15`) 범위 호환성, Ubuntu 22.04/24.04+ 설치 트러블슈팅 안내, fontconfig `.uuid` 격리를 반영했다. 해당 판본의 검증 기록은 [1.20.0-ko.2 검증 기록](검증_26121018_1_20_0_ko_2.md)에 두고, 직전 배포 결과는 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)에 보존한다.
+이전 독립 배포 `1.21.0-ko.2`는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 가중 열 폭·머리행 시각 구분, `table_svg_coverage`·`visuals_coverage` 마감 경고 게이트, HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했다. 두 모드 모두 원자료 대조를 수행한다.
+
+그 앞의 독립 배포는 `1.20.0-ko.2`이다. `1.20.0-ko.1`(Kami 1.16~1.20 계승, diagram-design 2.6.181 12종 추가로 52종 확장, Puppeteer 25.19.0 갱신)을 바탕으로 해시 무결성 검증을 전면 제거하고 시스템 Node.js(`>=20`)·Rust(`>=1.85`)·Python(`>=3.12,<3.15`) 범위 호환성, Ubuntu 22.04/24.04+ 설치 트러블슈팅 안내, fontconfig `.uuid` 격리를 반영했다. 해당 판본의 검증 기록은 [1.20.0-ko.2 검증 기록](검증_26121018_1_20_0_ko_2.md)에 두고, 직전 배포 결과는 [1.20.0-ko.1 검증 기록](검증_26112816_1_20_0_ko_1.md)에 보존한다.
 
 이전 배포 `1.15.0-ko.5`는 Windows/Hermes ko.3 및 Ubuntu 컨테이너/Claude Code ko.4 회신에서 확인한 짧은 발표 계약·줄바꿈·권한·Markdown 목록·날짜 눈금 문제를 ko.3 기반에서 교정했다. 현지 ko.4의 전체 소스·패치는 수신되지 않아 그 커밋을 병합한 버전으로 표현하지 않는다. [현지 회신 교정 기록](검증_26100120_현지회신교정.md)에 증거 범위와 재검증 결과를 구분한다. 개발 프로젝트의 연결 스킬·실행기·runtime 소스는 변경하지 않았다.
 
@@ -42,7 +44,7 @@ Kami `LICENSE` 원문을 보존한다. Pretendard TTF는 수정하지 않으며 
 - Windows Python·Node·Pandoc과 네이티브 DLL 경로, UTF-8, 유한한 프로세스 대기·pipe 소비·트리 종료는 기존 독립 배포 구현을 유지했다.
 - Unix에서는 `fontconfig` 검색 경로를 `runtime/cache/fonts`(TTF 심볼릭 링크)로 격리해 `assets/fonts/.uuid` 생성을 방지한다.
 - 54종 SVG는 `visual`과 `kami-visual` 계약으로 장문·슬라이드에 공통 삽입한다. A4 가로 블록과 세로 복귀를 PDF·DOCX에 반영한다.
-- `package-path`/`prepare-package`/`report-package`의 산출물 root는 설치 폴더가 아니라 호출 작업 디렉터리의 `Generation_docs`다.
+- `package-path`/`prepare-package`/`report-package`/`adopt-package`의 산출물 root는 설치 폴더가 아니라 호출 작업 디렉터리의 `Generation_docs`다.
 - 배포판의 Puppeteer(`^25.19.0`)와 패키지 내부 모듈 검사, Chromium sandbox 기본 활성 설정을 유지한다. 최신 원본의 고정 Linux 경로·개발 실행 경로로 되돌리지 않는다.
 - `VERSION`과 실행기 `--help`의 버전을 일치시킨다.
 

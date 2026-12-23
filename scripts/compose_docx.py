@@ -24,6 +24,7 @@ BAND_SIZE_PT = 8.5
 BAND_DISTANCE_MM = 12.7
 TABLE_LINE_HEIGHT = 1.4
 TABLE_GAP_PT = 8
+PAGE_FIELDS = {"{page}": "PAGE", "{pages}": "NUMPAGES"}
 CELL_MARGINS_PT = {"top": 3, "left": 5, "bottom": 3, "right": 5}
 STYLE_SIZES_PT = {"Title": 28, "Heading 1": 21, "Heading 2": 16, "Heading 3": 12}
 ALIGNMENTS = {
@@ -233,7 +234,8 @@ def _add_field(paragraph, instruction):
     _add_band_run(paragraph, _element("w:fldChar", fldCharType="end"))
 
 
-def _fill_band(part, band, body_width):
+def fill_band(part, band, body_width, fields):
+    """머리글이나 바닥글에 왼쪽·가운데·오른쪽 글을 넣는다. `fields`의 글자는 쪽 번호 필드로 바꾼다."""
     # 연결을 끊으면 빈 머리글·바닥글이 생겨 앞 구역의 것을 물려받지 않는다.
     part.is_linked_to_previous = False
     if not band:
@@ -243,7 +245,6 @@ def _fill_band(part, band, body_width):
     stops.add_tab_stop(int(body_width / 2), WD_TAB_ALIGNMENT.CENTER)
     stops.add_tab_stop(body_width, WD_TAB_ALIGNMENT.RIGHT)
     text = "\t".join(band[side] or "" for side in ("left", "center", "right")).rstrip("\t")
-    fields = {"{page}": "PAGE", "{pages}": "NUMPAGES"}
     for token in filter(None, re.split(r"(\{pages?\})", text)):
         if token in fields:
             _add_field(paragraph, fields[token])
@@ -261,8 +262,8 @@ def _set_page(section, model):
     section.header_distance = Mm(min(BAND_DISTANCE_MM, margins["top"] / 2))
     section.footer_distance = Mm(min(BAND_DISTANCE_MM, margins["bottom"] / 2))
     body_width = section.page_width - section.left_margin - section.right_margin
-    _fill_band(section.header, model["header"], body_width)
-    _fill_band(section.footer, model["footer"], body_width)
+    fill_band(section.header, model["header"], body_width, PAGE_FIELDS)
+    fill_band(section.footer, model["footer"], body_width, PAGE_FIELDS)
 
 
 def _start_section(doc):

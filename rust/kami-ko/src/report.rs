@@ -370,13 +370,22 @@ fn svg_end(html: &str, start: usize) -> Result<usize> {
     Ok(cursor)
 }
 
-pub fn build(
-    ctx: &Context,
-    source: &Path,
-    output: &Path,
-    form_spec: Option<&Path>,
-) -> Result<Value> {
-    let loaded_spec = form_spec
+/// `report`와 `report-package`의 선택 옵션. 기본값은 옵션이 없던 때와 같은 결과를 낸다.
+#[derive(Default)]
+pub struct Options {
+    pub form_spec: Option<PathBuf>,
+    /// form-spec의 바닥글과 표지 추가 정보를 DOCX에도 넣는다.
+    pub docx_marks: bool,
+    /// DOCX의 모든 구역을 A4 가로로 만든다.
+    pub docx_landscape: bool,
+    /// 배포용 글꼴을 DOCX에 내장한다.
+    pub embed_fonts: bool,
+}
+
+pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> Result<Value> {
+    let loaded_spec = options
+        .form_spec
+        .as_deref()
         .map(crate::form_spec::LoadedFormSpec::load)
         .transpose()?;
     let stem = loaded_spec.as_ref().map_or("report", |s| s.stem());
@@ -583,12 +592,26 @@ pub fn build(
         ],
         &docx_html,
     )?;
-    let docx_style = loaded_spec.as_ref().and_then(|s| s.docx_style_json());
+    let mut docx_style = loaded_spec
+        .as_ref()
+        .map_or_else(|| json!({}), |spec| spec.docx_style());
+    if options.docx_landscape {
+        docx_style["landscape"] = json!(true);
+    }
+    if options.docx_marks {
+        let spec = loaded_spec
+            .as_ref()
+            .ok_or("--docx-marks에는 --form-spec이 필요합니다")?;
+        docx_style["marks"] = spec.docx_marks();
+    }
     let docx: Value = serde_json::from_str(&ctx.adapter(
         "docx-format",
         &[&docx_path, Path::new(lang)],
-        docx_style.as_deref(),
+        Some(&docx_style.to_string()),
     )?)?;
+    if options.embed_fonts {
+        ctx.embed_fonts(&docx_path)?;
+    }
     call(
         ctx.command(&ctx.python, 45)
             .arg(ctx.skill.join("scripts/math_render.py"))

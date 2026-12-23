@@ -3,7 +3,7 @@
 use crate::{Result, esc};
 use base64::Engine;
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -360,6 +360,29 @@ impl LoadedFormSpec {
         out
     }
 
+    /// 표지에 보이는 추가 정보. 빈 줄은 뺀다.
+    fn cover_lines(&self) -> impl Iterator<Item = &str> {
+        self.spec
+            .cover
+            .meta_extra
+            .iter()
+            .map(String::as_str)
+            .filter(|line| !line.trim().is_empty())
+    }
+
+    /// DOCX에 글자로 넣을 표지 추가 정보와 바닥글.
+    pub fn docx_marks(&self) -> Value {
+        let page = &self.spec.page;
+        json!({
+            "cover_lines": self.cover_lines().collect::<Vec<_>>(),
+            "footer": {
+                "left": page.footer_left,
+                "center": page.footer_center,
+                "right": page.footer_right,
+            },
+        })
+    }
+
     pub fn cover_html(&self, title: &str, author: &str, date: &str) -> String {
         let logo_html = if let Some(ref uri) = self.logo_data_uri {
             let alt = self
@@ -393,14 +416,7 @@ impl LoadedFormSpec {
             }
             _ => String::new(),
         };
-        let extra_lines: Vec<String> = self
-            .spec
-            .cover
-            .meta_extra
-            .iter()
-            .filter(|line| !line.trim().is_empty())
-            .map(|line| esc(line))
-            .collect();
+        let extra_lines: Vec<String> = self.cover_lines().map(esc).collect();
         let extra_html = if extra_lines.is_empty() {
             String::new()
         } else {
@@ -416,21 +432,12 @@ impl LoadedFormSpec {
         )
     }
 
-    pub fn docx_style_json(&self) -> Option<String> {
-        if self.normalized_docx_color.is_none()
-            && self.spec.docx.author.is_none()
-            && self.spec.docx.company.is_none()
-        {
-            return None;
-        }
-        Some(
-            json!({
-                "heading_color": self.normalized_docx_color,
-                "author": self.spec.docx.author,
-                "company": self.spec.docx.company,
-            })
-            .to_string(),
-        )
+    pub fn docx_style(&self) -> Value {
+        json!({
+            "heading_color": self.normalized_docx_color,
+            "author": self.spec.docx.author,
+            "company": self.spec.docx.company,
+        })
     }
 }
 
@@ -494,8 +501,7 @@ mod tests {
         let css = loaded.extra_css();
         assert!(css.contains("--brand:#0A3D62"));
         assert!(css.contains("@top-left"));
-        let docx = loaded.docx_style_json().expect("docx style");
-        assert!(docx.contains("0A3D62"));
+        assert_eq!(loaded.docx_style()["heading_color"], "0A3D62");
         fs::remove_dir_all(dir)?;
         Ok(())
     }

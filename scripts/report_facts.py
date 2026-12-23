@@ -2,6 +2,7 @@
 import json
 import subprocess
 
+import docx_marks
 import report_algorithm as algorithm
 from math_render import _render_svg
 from office_math import dimensions, office_math
@@ -128,7 +129,7 @@ def check_math_size(blip, size, position):
 def docx_blocks(doc, styles):
     from docx.oxml.ns import qn
     index = 0
-    for p in doc.paragraphs:
+    for p in docx_marks.body(doc):
         if p.style.name == "Source Code":
             index += 1
             yield {"code": p.text}

@@ -223,7 +223,7 @@ fn font_style(ctx: &Context) -> Result<String> {
 }
 
 /// `compose SPEC.json OUTPUT`: 입력을 모두 검증한 뒤 산출물과 `build.json`을 만든다.
-pub fn build(ctx: &Context, spec: &Path, output: &Path) -> Result<Value> {
+pub fn build(ctx: &Context, spec: &Path, output: &Path, embed_fonts: bool) -> Result<Value> {
     let plan = Plan::load(ctx, spec)?;
     if RESULT_FILES.iter().any(|name| output.join(name).exists()) {
         return Err("최종 산출물이 이미 있습니다. 새 출력 폴더를 사용하세요.".into());
@@ -264,11 +264,12 @@ pub fn build(ctx: &Context, spec: &Path, output: &Path) -> Result<Value> {
         &record,
         serde_json::to_string_pretty(&plan.model.record(&plan.head)?)?,
     )?;
-    let office: Value = serde_json::from_str(&ctx.adapter(
-        "compose-office",
-        &[&record, &output.join(format!("report.{office_key}"))],
-        None,
-    )?)?;
+    let office_path = output.join(format!("report.{office_key}"));
+    let office: Value =
+        serde_json::from_str(&ctx.adapter("compose-office", &[&record, &office_path], None)?)?;
+    if embed_fonts {
+        ctx.embed_fonts(&office_path)?;
+    }
 
     let counts = plan.model.counts();
     let head = &plan.head;
