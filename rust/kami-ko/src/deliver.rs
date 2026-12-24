@@ -100,13 +100,13 @@ impl Delivery {
         exception_reason: &str,
     ) {
         let html = exceptions.len();
-        let mut detail = if tables == 0 {
+        let mut detail = if html == 0 && tables == 0 {
             "표 없음".to_owned()
         } else if html == 0 {
             format!("표 {tables}개 모두 kami-grid SVG로 렌더됨")
         } else {
             let summary = unique(exceptions.to_vec()).join(", ");
-            format!("표 {tables}개 중 {html}개는 HTML 표로 렌더됨({summary})")
+            format!("HTML 표 {html}개({summary}), 나머지는 kami-grid SVG로 렌더됨")
         };
         let reason = exception_reason.trim();
         if html > 0 && !reason.is_empty() {

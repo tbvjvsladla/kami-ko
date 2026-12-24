@@ -1,11 +1,13 @@
 """Measure ordinary tables once for SVG pagination and editable Office cells."""
+from base64 import b64decode
 from html import escape
+from io import BytesIO
 from itertools import accumulate
 from pathlib import Path
 import re
 
 from lxml import html
-from PIL import ImageFont
+from PIL import Image, ImageFont
 
 
 def total(row):
@@ -211,15 +213,37 @@ def slide_tables(rows, limit, emphasis):
 # Pandoc writes the separator lengths of a Markdown table as rounded percentages in this form.
 # They say nothing about the content, so only a kami-fixed-columns block keeps them.
 PANDOC_COLUMNS = re.compile(r'<colgroup>\s*(?:<col style="width: \d+%" />\s*)+</colgroup>\s*')
+TABLE_START = re.compile(r"(<table\b[^>]*>(?:\s*<caption\b.*?</caption>)?\s*)(?:<colgroup>.*?</colgroup>)?", re.S)
+LENGTHS = {"em": None, "px": 1, "": 1, "pt": 96 / 72}
+
+
+def _picture_width(picture, size):
+    """Drawn width of a formula or an image in CSS pixels, or None when the markup does not tell."""
+    found = re.fullmatch(r"([\d.]+)(em|px|pt|)", picture.get("width", ""))
+    if found:
+        return float(found[1]) * (LENGTHS[found[2]] or size)
+    data = re.match(r"data:image/(?:png|jpeg|gif|webp);base64,(.+)", picture.get("src", ""), re.S)
+    if not data or picture.get("width") or "width" in picture.get("style", ""):
+        return None
+    with Image.open(BytesIO(b64decode(data[1]))) as image:
+        return image.width
 
 
 def _measured_columns(table, rows, width, compact):
-    """Column widths in percent for a table that stays HTML, from the same measurement as the SVG."""
+    """Column widths in percent for a table that stays HTML, from the same measurement as the SVG.
+
+    Return None when a picture has no known width or the pictures do not fit side by side.
+    """
     size, fonts, gap = _report_metrics(compact)
-    # HTML text has 0.3pt of letter spacing, and a code chip is set at 9pt with 4pt of padding on each side.
-    chips = [any(row.xpath("./*")[j].xpath(".//code") for row in table.xpath(".//tr")) for j in range(len(rows[0]))]
-    extra = [(8 * 96 / 72 + size if chip else 0) for chip in chips]
-    minimum = [gap * ((j > 0) + (j < len(chips) - 1)) + size for j in range(len(chips))]
+    count = len(rows[0])
+    minimum, extra = [], []
+    for j, column in enumerate(zip(*(row.xpath("./th|./td") for row in table.xpath("./*/tr|./tr")))):
+        pictures = [_picture_width(p, size) for cell in column for p in cell.xpath(".//svg[not(ancestor::svg)]|.//img")]
+        if None in pictures:
+            return None
+        minimum.append(gap * ((j > 0) + (j < count - 1)) + max([size, *pictures]) + .01)
+        # HTML text has 0.3pt of letter spacing, and a code chip is set at 9pt with 4pt of padding on each side.
+        extra.append(8 * 96 / 72 + size if any(cell.xpath(".//code") for cell in column) else 0)
     if sum(minimum) > width:
         return None
     widths = _fit(_content_weights(rows, width, fonts, gap),
@@ -268,9 +292,8 @@ def report_tables(document):
         right = numeric_columns(rows, len(headers))
         width = (253 if wide else 166) * 96 / 25.4
         compact = n >= 5 or len(rows) > 8
-        if not fixed and PANDOC_COLUMNS.search(raw):
-            raw = PANDOC_COLUMNS.sub("", raw, count=1)
-            table.remove(table.find("colgroup"))
+        # An author's own HTML table keeps the widths written in it.
+        shared = not fixed and "kami-table" in table.get("class", "").split()
         if rich or partial or len(headers) != 1:
             reason = ("expected one header row" if len(headers) != 1 else
                       "partial emphasis" if partial else "rich or merged cells")
@@ -283,11 +306,11 @@ def report_tables(document):
                             cell.set("style", (style + "; " if style else "") + "text-align: right")
                 raw = html.tostring(table, encoding="unicode")
             regular = all(len(row) == n for row in cells) and not table.xpath(".//*[@rowspan or @colspan]")
-            columns = _measured_columns(table, rows, width, compact) if regular and "<colgroup" not in raw else None
+            columns = _measured_columns(table, rows, width, compact) if shared and regular else None
             if columns:
                 cols = "".join(f'<col style="width: {c:.2f}%" />' for c in columns)
-                raw = re.sub(r"<table\b[^>]*>(?:\s*<caption\b.*?</caption>)?",
-                             lambda head: f"{head.group()}<colgroup>{cols}</colgroup>", raw, count=1, flags=re.S)
+                # Only this line changes: writing the table out again would rename SVG attributes.
+                raw = TABLE_START.sub(lambda start: f"{start[1]}<colgroup>{cols}</colgroup>", raw, count=1)
             screen.append(raw)
         else:
             caption = table.find("caption")
@@ -297,6 +320,8 @@ def report_tables(document):
                 screen.append(html.tostring(caption, encoding="unicode").replace("<caption", "<p").replace("</caption>", "</p>"))
             strong = {(i, j) for i, row in enumerate(cells) for j, c in enumerate(row) if c.xpath(".//strong|.//b")}
             weights = [float(w) for w in re.findall(r"width:\s*([\d.]+)%", raw.split("</colgroup>")[0])]
+            if shared and PANDOC_COLUMNS.search(raw):
+                weights = []
             if len(weights) != n or min(weights) <= 0 or max(weights) - min(weights) <= 1.5:
                 weights = None
             for j, c in enumerate(cells[0]):

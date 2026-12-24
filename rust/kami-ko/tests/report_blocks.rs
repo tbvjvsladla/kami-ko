@@ -639,6 +639,9 @@ fn screen_columns(html: &str) -> Result<Vec<Vec<f64>>> {
     }
 }
 
+/// 170×40px인 검은 PNG.
+const PICTURE: &[u8] = b"\x89PNG\x0d\x0a\x1a\x0a\x00\x00\x00\x0dIHDR\x00\x00\x00\xaa\x00\x00\x00(\x01\x00\x00\x00\x00Fu\x5c\xfc\x00\x00\x00\x11IDATx\xdac`\x18\x05\xa3`\x14\x0c6\x00\x00\x03\x98\x00\x01x\xc4Z\xc5\x00\x00\x00\x00IEND\xaeB`\x82";
+
 const LONG_ANSWER: &str =
     "기준 방식과 견주어 동시 접속은 18.4% 늘고 1인 속도는 1.2% 줄어 최소 기준을 충족한다";
 
@@ -679,8 +682,75 @@ fn html_tables_share_columns_by_content_like_svg_tables() -> Result<()> {
     assert!(
         check["detail"]
             .as_str()
-            .is_some_and(|detail| detail.contains("3개 중 2개"))
+            .is_some_and(|detail| detail.starts_with("HTML 표 2개"))
     );
+    Ok(())
+}
+
+#[test]
+fn formulas_and_pictures_get_the_width_they_need() -> Result<()> {
+    let work = Workspace::new("pictures")?;
+    fs::write(work.0.join("picture.png"), PICTURE)?;
+    let formula = r"$L = \sum_{i=1}^{N} (y_i - \hat y_i)^2 + \lambda \lVert w \rVert_2^2$";
+    let rows = |middle: &str| {
+        format!(
+            "| 이름 | 값 | 설명 |\n|---|---|---|\n| 손실 | {middle} | {LONG_ANSWER}. {LONG_ANSWER} |"
+        )
+    };
+    work.build(&format!(
+        "{}\n\n글.\n\n{}",
+        rows(formula),
+        rows("![가](picture.png)")
+    ))?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    let columns = screen_columns(&html)?;
+    let formula_em: f64 = html
+        .split("<svg style=\"display:block")
+        .nth(1)
+        .and_then(|svg| svg.split(" width=\"").nth(1))
+        .and_then(|width| width.split("em").next())
+        .ok_or("no formula")?
+        .parse()?;
+    // 본문 너비 166mm, 글자 9.5pt, 가운데 열의 좌우 여백 16pt.
+    let body = 166.0 * 72.0 / 25.4;
+    assert!(
+        columns[0][1] * body / 100.0 >= formula_em * 9.5 + 15.9,
+        "{columns:?}"
+    );
+    // 그림은 170px(127.5pt)이다.
+    assert!(columns[1][1] * body / 100.0 >= 127.5 + 15.9, "{columns:?}");
+    // 수식의 SVG 속성을 다시 쓰지 않는다.
+    assert!(html.contains("viewBox=") && !html.contains("viewbox="));
+    Ok(())
+}
+
+#[test]
+fn hand_written_html_tables_keep_their_widths() -> Result<()> {
+    let work = Workspace::new("raw-table")?;
+    let raw = |columns: &str, head: &str, cell: &str| {
+        format!(
+            "<table>{columns}<thead><tr><th{head}>가</th><th>나</th></tr></thead><tbody><tr><td>{cell}</td><td>짧다</td></tr></tbody></table>"
+        )
+    };
+    let columns = "<colgroup><col style=\"width: 20%\" /><col style=\"width: 80%\" /></colgroup>";
+    let bold = LONG_ANSWER.replace("18.4%", "<strong>18.4%</strong>");
+    let bare = "<col style=\"width:20%\"><col style=\"width:80%\">";
+    let on_cell = raw("", " style=\"width: 20%\"", &bold);
+    let on_bare = raw(bare, "", &bold);
+    work.build(&format!(
+        "| 가 | 나 |\n|---|---|\n| 1 | 2 |\n\n글.\n\n{}\n\n글.\n\n{}\n\n글.\n\n{on_cell}\n\n글.\n\n{on_bare}",
+        raw(columns, "", &bold),
+        raw(columns, "", LONG_ANSWER)
+    ))?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    // 첫 표는 마크다운 표다. 그것이 있어야 표 처리를 거친다.
+    let columns = screen_columns(&html)?;
+    assert_eq!(columns.len(), 3, "{columns:?}");
+    for kept in &columns[1..] {
+        assert!(close(kept, &[20.0, 80.0], 0.5), "{kept:?}");
+    }
+    assert_eq!(html.matches("<colgroup>").count(), 1);
+    assert!(html.contains("<col style=\"width:20%\">"));
     Ok(())
 }
 
