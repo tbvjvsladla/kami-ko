@@ -862,6 +862,18 @@ fn amounts_and_dates_stay_whole_and_longer_numbers_break_after_a_mark() -> Resul
             "{whole}"
         );
     }
+    let ports: Vec<&str> = html
+        .split("white-space:pre\">")
+        .filter_map(|part| part.split('<').next())
+        .filter(|line| line.starts_with("80"))
+        .collect();
+    assert!(ports.len() > 1, "{ports:?}");
+    assert!(
+        ports[..ports.len() - 1]
+            .iter()
+            .all(|line| line.ends_with(',')),
+        "{ports:?}"
+    );
     Ok(())
 }
 
