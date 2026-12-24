@@ -667,10 +667,11 @@ fn fixed_columns_leave_the_breaks_between_tables_as_they_are() -> Result<()> {
 #[test]
 fn pdf_links_do_not_show_local_folders() -> Result<()> {
     let work = Workspace::new("링크")?;
-    let text = "계획서와 상위 문서, 로컬 문서, 누리집, 전자우편, 본문";
+    let text = "계획서와 상위 문서, 로컬 문서, 윈도 문서, 대문자 문서, 누리집, 전자우편, 본문";
     work.declare(&json!(["점검 안내", "본문", text]))?;
     let build = work.build(
         "# 본문 {#body}\n\n[계획서](docs/plan.md)와 [상위 문서](../notes.md), [로컬 문서](/srv/data.md), \
+         [윈도 문서](C:/Users/a/b.md), [대문자 문서](FILE:///srv/c.md), \
          [누리집](https://example.com/a), [전자우편](mailto:a@example.com), [본문](#body)",
     )?;
     assert_ready(&build);
@@ -678,7 +679,8 @@ fn pdf_links_do_not_show_local_folders() -> Result<()> {
         "import json,sys,pymupdf\n\
          doc=pymupdf.open(sys.argv[1])\n\
          last=doc[len(doc)-1].get_links()\n\
-         print(json.dumps([[l.get('uri') or l.get('file') for l in last if l.get('uri') or l.get('file')],\n\
+         print(json.dumps([[l.get('uri') or l.get('file') for l in last\n\
+         if l['kind'] not in (pymupdf.LINK_GOTO,pymupdf.LINK_NAMED)],\n\
          sum(l['kind'] in (pymupdf.LINK_GOTO,pymupdf.LINK_NAMED) for l in last)]))",
         &work.output("report.pdf"),
     )?;

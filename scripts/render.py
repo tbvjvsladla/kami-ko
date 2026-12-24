@@ -18,6 +18,8 @@ from optional_deps import (
     require_weasyprint_html,
 )
 
+PDF_LINK_SCHEMES = ("http:", "https:", "mailto:", "tel:")
+
 
 @functools.lru_cache(maxsize=1)
 def infer_author() -> str:
@@ -105,9 +107,12 @@ def render_pdf(src: Path, out: Path) -> int:
         candidate = Path(staging_dir) / out.name
         document = HTML(string=html_text, base_url=str(src.parent)).render()
         for page in document.pages:
-            # WeasyPrint turns a link to a file into an absolute file: address. It would show the author's
+            # WeasyPrint turns a link to a file into an absolute address. It would show the author's
             # folders and lead nowhere on another computer, so only the text of the link stays.
-            page.links = [link for link in page.links if not link[1].startswith("file:")]
+            page.links = [
+                link for link in page.links
+                if link[0] == "internal" or link[1].lower().startswith(PDF_LINK_SCHEMES)
+            ]
         document.write_pdf(str(candidate))
         set_pdf_metadata(candidate, author=infer_author())
         page_count = len(PdfReader(str(candidate)).pages)
