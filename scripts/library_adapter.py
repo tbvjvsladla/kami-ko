@@ -413,6 +413,9 @@ elif mode == "docx-format":
     from report_algorithm import format_docx
     format_docx(doc)
     equations = apply_math(doc, target.parent)
+    # Pandoc은 여기에 그림 파일의 전체 경로를 적는다. 그림 설명은 wp:docPr에 있으므로 작성자의 폴더만 지운다.
+    for picture in doc.element.iter(qn("pic:cNvPr")):
+        picture.attrib.pop("descr", None)
     doc.save(target)
     paragraphs, tables = body_content(doc)
     print(json.dumps({"docx":str(target),"math":equations,"tables":len(tables),"paragraphs":len(paragraphs)}))

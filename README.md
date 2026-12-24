@@ -4,7 +4,7 @@
 >
 > 원본 프로젝트인 [Tw93의 Kami](https://github.com/tw93/Kami)에 [diagram-design](https://github.com/cathrynlavery/diagram-design) 를 함께 혼합하여 시각화 디자인(블록다이어그램)기능을 강화했다.
 >
-> 배포 버전 **1.21.0-ko.6** · 호스트 에이전트용 전체 폴더 패키지
+> 배포 버전 **1.21.0-ko.7** · 호스트 에이전트용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -174,6 +174,8 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 `1.20.0-ko.1`에서는 52종 견본 전체를 장문과 슬라이드로 한 번씩 렌더해 접촉시트로 확인했습니다. 장문은 56쪽(A4 가로 52쪽)·DOCX 그림 52개·세로→가로→세로 3구역이고, 슬라이드는 52장 모두 발표자 노트를 갖습니다. 그림 속 글자는 슬라이드에서 18px 이상으로 인쇄되도록 맞췄습니다. 회귀는 `cargo test --offline --test gallery -- --ignored`로 다시 실행하며 수치는 [render-checks.json](examples/results/release-1.20.0-ko.1/render-checks.json)에 있습니다.
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
+
+**1.21.0-ko.7**은 장문 DOCX의 그림 속성에 남던 그림 파일의 전체 경로를 지웁니다. 그림 설명과 화면, 인쇄는 바뀌지 않습니다.
 
 **1.21.0-ko.6**은 `--docx-marks`를 쓸 때 DOCX 표지에도 form-spec의 부제를 넣습니다. 이 옵션을 쓰지 않는 결과는 바뀌지 않습니다.
 

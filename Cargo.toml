@@ -3,7 +3,7 @@ members = ["rust/kami-ko"]
 resolver = "3"
 
 [workspace.package]
-version = "1.21.0-ko.6"
+version = "1.21.0-ko.7"
 edition = "2024"
 rust-version = "1.85"
 publish = false

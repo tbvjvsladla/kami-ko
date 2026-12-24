@@ -2,7 +2,7 @@
 
 이전 기반 upstream은 [Tw93/Kami](https://github.com/tw93/Kami), Kami 1.20.0, commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`이다. `skills/kami`의 두 모드와 공통 렌더링을 선별했다. 이전 기준은 Kami 1.15.0, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`이었다. 독립 배포 버전 `1.15.0-ko.3`은 최신 프로젝트 스킬 `1.15.0-ko.2`의 40종 시각화·가로 페이지·패키지 명명을 반영했다. 실행기는 `rust/kami-ko`, 라이브러리는 `runtime`이다.
 
-현재 독립 배포는 `1.21.0-ko.6`이다. `1.21.0-ko.5`의 `--docx-marks`가 빠뜨리던 표지 부제를 DOCX에 넣는다. `1.21.0-ko.5`는 `1.21.0-ko.4`에 Word에서도 열 너비를 지키는 블록 `kami-fixed-columns`를 더했다. `1.21.0-ko.4`는 `1.21.0-ko.3`의 원자료 대조가 정상 문서를 거절하던 문제를 고치고 `blank_cells`를 더했다. `1.21.0-ko.3`은 `1.21.0-ko.2`에 완성된 HTML과 Office 모델을 조판하는 `compose`, Office 파일 글꼴 내장(`--embed-fonts`), DOCX 표식과 가로 용지(`--docx-marks`, `--docx-landscape`), 끝난 렌더를 정식 이름의 패키지로 복사하는 `adopt-package`를 더했다. 새 옵션을 쓰지 않는 `report`와 `slides`의 결과는 바뀌지 않는다.
+현재 독립 배포는 `1.21.0-ko.7`이다. DOCX의 그림 속성(`pic:cNvPr`의 `descr`)에 남던 그림 파일의 전체 경로를 지운다. `1.21.0-ko.6`은 `1.21.0-ko.5`의 `--docx-marks`가 빠뜨리던 표지 부제를 DOCX에 넣는다. `1.21.0-ko.5`는 `1.21.0-ko.4`에 Word에서도 열 너비를 지키는 블록 `kami-fixed-columns`를 더했다. `1.21.0-ko.4`는 `1.21.0-ko.3`의 원자료 대조가 정상 문서를 거절하던 문제를 고치고 `blank_cells`를 더했다. `1.21.0-ko.3`은 `1.21.0-ko.2`에 완성된 HTML과 Office 모델을 조판하는 `compose`, Office 파일 글꼴 내장(`--embed-fonts`), DOCX 표식과 가로 용지(`--docx-marks`, `--docx-landscape`), 끝난 렌더를 정식 이름의 패키지로 복사하는 `adopt-package`를 더했다. 새 옵션을 쓰지 않는 `report`와 `slides`의 결과는 바뀌지 않는다.
 
 이전 독립 배포 `1.21.0-ko.2`는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 가중 열 폭·머리행 시각 구분, `table_svg_coverage`·`visuals_coverage` 마감 경고 게이트, HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했다. 두 모드 모두 원자료 대조를 수행한다.
 

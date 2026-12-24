@@ -778,6 +778,16 @@ fn docx_landscape_fits_tall_pictures_to_the_page() -> Result<()> {
     )?;
     work.kami(&["report", "tall.md", "plain"])?;
     work.kami(&["report", "tall.md", "wide", "--docx-landscape"])?;
+    let parts = office_parts(&work.path("plain/report.docx"))?;
+    let xml = Document::parse(part_text(&parts, "word/document.xml")?)?;
+    let described = |name| -> Vec<_> {
+        xml.descendants()
+            .filter(|node| node.tag_name().name() == name)
+            .map(|node| node.attribute("descr"))
+            .collect()
+    };
+    assert_eq!(described("docPr"), [Some("긴 그림")]);
+    assert_eq!(described("cNvPr"), [None], "그림 파일의 경로가 남았다");
     let (plain, wide) = (sizes("plain")?, sizes("wide")?);
     let ([(plain_w, plain_h)], [(wide_w, wide_h)]) = (&plain[..], &wide[..]) else {
         return Err(format!("그림 하나가 필요하다: {plain:?} {wide:?}").into());
