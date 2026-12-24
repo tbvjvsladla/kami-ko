@@ -246,9 +246,10 @@ def _measured_columns(table, rows, width, compact):
         if None in pictures[j]:
             return None
         need = max([size, *pictures[j]])
-        if any(pictures) and not pictures[j]:
+        if any(pictures):
+            # Keep room for about eight characters of text; a formula inside the text does not change that.
             longest = max(font.getlength(row[j]) / (4 * .95) for font in fonts for row in rows)
-            need = max(size, min(longest, 8 * size))
+            need = max(need, min(longest, 8 * size))
         minimum.append(gap * ((j > 0) + (j < count - 1)) + need + .01)
         # HTML text has 0.3pt of letter spacing, and a code chip is set at 9pt with 4pt of padding on each side.
         extra.append(8 * 96 / 72 + size if any(cell.xpath(".//code") for cell in column) else 0)

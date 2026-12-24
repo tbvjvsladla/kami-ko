@@ -732,7 +732,7 @@ fn a_table_with_an_uncertain_or_too_wide_picture_keeps_the_browser_widths() -> R
         work.0.join("svg.png"),
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>"#,
     )?;
-    let wide = format!("${}$", "a + b + ".repeat(18) + "c");
+    let wide = format!("${}$", "a + b + ".repeat(13) + "c");
     let tables = [
         "![가](svg.png)",
         "![가](data:image/png;base64,iVBORw0KGgo=)",
@@ -740,7 +740,9 @@ fn a_table_with_an_uncertain_or_too_wide_picture_keeps_the_browser_widths() -> R
         "![가](picture.png){height=1cm}",
         &wide,
     ]
-    .map(|cell| format!("| 그림 | 설명 |\n|---|---|\n| {cell} | {LONG_ANSWER} |"));
+    .map(|cell| {
+        format!("| 그림 | 설명 |\n|---|---|\n| {cell} | 여기서 $x$는 입력이다. {LONG_ANSWER} |")
+    });
     work.build(&tables.join("\n\n글.\n\n"))?;
     let html = fs::read_to_string(work.0.join("out/report.html"))?;
     assert_eq!(html.matches("SVG exception").count(), tables.len());
