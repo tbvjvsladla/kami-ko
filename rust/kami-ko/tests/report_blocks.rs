@@ -598,6 +598,157 @@ fn fixed_columns_keep_the_ratio_in_word_and_leave_other_tables_alone() -> Result
     Ok(())
 }
 
+/// 표마다 화면의 열 너비를 백분율로 돌려준다. SVG 표와 HTML 표를 함께 읽는다.
+fn screen_columns(html: &str) -> Result<Vec<Vec<f64>>> {
+    let mut tables = Vec::new();
+    let mut rest = html;
+    loop {
+        let svg = rest.find("class=\"kami-grid\"");
+        let table = rest.find("<colgroup>");
+        let Some(at) = svg.into_iter().chain(table).min() else {
+            return Ok(tables);
+        };
+        rest = &rest[at..];
+        let widths = if table == Some(at) {
+            let (columns, _) = rest.split_once("</colgroup>").ok_or("no colgroup end")?;
+            columns
+                .split("width: ")
+                .skip(1)
+                .map(|part| Ok(part.split('%').next().ok_or("no width")?.parse()?))
+                .collect::<Result<Vec<f64>>>()?
+        } else {
+            let (row, _) = rest.split_once("<path").ok_or("no header row")?;
+            let edges = row
+                .split("data-right=\"")
+                .skip(1)
+                .map(|part| Ok(part.split('"').next().ok_or("no edge")?.parse()?))
+                .collect::<Result<Vec<f64>>>()?;
+            let total = *edges.last().ok_or("no columns")?;
+            let mut left = 0.0;
+            edges
+                .iter()
+                .map(|edge| {
+                    let width = (edge - left) * 100.0 / total;
+                    left = *edge;
+                    width
+                })
+                .collect()
+        };
+        tables.push(widths);
+        rest = &rest[1..];
+    }
+}
+
+const LONG_ANSWER: &str =
+    "기준 방식과 견주어 동시 접속은 18.4% 늘고 1인 속도는 1.2% 줄어 최소 기준을 충족한다";
+
+fn close(left: &[f64], right: &[f64], tolerance: f64) -> bool {
+    left.len() == right.len()
+        && left
+            .iter()
+            .zip(right)
+            .all(|(a, b)| (a - b).abs() <= tolerance)
+}
+
+#[test]
+fn html_tables_share_columns_by_content_like_svg_tables() -> Result<()> {
+    let work = Workspace::new("html-columns")?;
+    let table = |answer: &str| format!("| # | 답 |\n|---|---|\n| 1 | {answer} |");
+    let body = [
+        table(LONG_ANSWER),
+        table(&LONG_ANSWER.replace("18.4%", "**18.4%**")),
+        table(&LONG_ANSWER.replace("기준 방식", "[기준 방식](https://example.com/a)")),
+    ]
+    .join("\n\n가운데 글.\n\n");
+    let build = work.build(&body)?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    let columns = screen_columns(&html)?;
+    assert_eq!(columns.len(), 3, "{columns:?}");
+    assert!(columns[0][0] < 15.0, "{columns:?}");
+    for other in &columns[1..] {
+        assert!(close(&columns[0], other, 3.0), "{columns:?}");
+    }
+    // 강조나 링크를 빼라는 경고를 내지 않는다.
+    let check = build["deliver"]["checks"]
+        .as_array()
+        .ok_or("no checks")?
+        .iter()
+        .find(|check| check["check"] == "table_svg_coverage")
+        .ok_or("no table check")?;
+    assert_eq!(check["status"], "OK");
+    assert!(
+        check["detail"]
+            .as_str()
+            .is_some_and(|detail| detail.contains("3개 중 2개"))
+    );
+    Ok(())
+}
+
+#[test]
+fn separator_lengths_set_columns_only_inside_the_fixed_block() -> Result<()> {
+    let work = Workspace::new("separators")?;
+    let table = |first: usize, second: usize, answer: &str| {
+        format!(
+            "| # | 답 |\n|{}|{}|\n| 1 | {answer} |",
+            "-".repeat(first),
+            "-".repeat(second)
+        )
+    };
+    let bold = LONG_ANSWER.replace("18.4%", "**18.4%**");
+    let body = [
+        table(3, 3, LONG_ANSWER),
+        table(60, 20, LONG_ANSWER),
+        table(3, 3, &bold),
+        table(60, 20, &bold),
+        fixed(&table(60, 20, LONG_ANSWER)),
+        fixed(&table(60, 20, &bold)),
+    ]
+    .join("\n\n가운데 글.\n\n");
+    work.build(&body)?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    let columns = screen_columns(&html)?;
+    assert_eq!(columns.len(), 6, "{columns:?}");
+    assert!(close(&columns[0], &columns[1], 0.01), "{columns:?}");
+    assert!(close(&columns[2], &columns[3], 0.01), "{columns:?}");
+    for kept in &columns[4..] {
+        assert!(close(kept, &[75.0, 25.0], 1.0), "{columns:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn long_names_break_after_a_mark_and_words_stay_whole() -> Result<()> {
+    let work = Workspace::new("words")?;
+    let name = "--query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics";
+    work.build(&format!(
+        "| 확인할 항목 | 방식 | 명령 |\n|---|---|---|\n| 가속기 이름과 메모리를 함께 확인하는 항목 | pack-compress | `{name}` |"
+    ))?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    let table = &html[html.find("class=\"kami-grid\"").ok_or("no table")?..];
+    let table = &table[..table.find("</svg>").ok_or("no table end")?];
+    let lines: Vec<&str> = table
+        .split("white-space:pre\">")
+        .skip(1)
+        .filter_map(|part| part.split('<').next())
+        .collect();
+    assert!(lines.contains(&"pack-compress"), "{lines:?}");
+    let first = lines
+        .iter()
+        .position(|line| line.starts_with("--query"))
+        .ok_or("no command")?;
+    let pieces: Vec<&str> = lines[first..]
+        .iter()
+        .copied()
+        .take_while(|line| name.contains(line))
+        .collect();
+    assert_eq!(pieces.concat(), name);
+    assert!(pieces.len() > 1, "{pieces:?}");
+    for piece in &pieces[..pieces.len() - 1] {
+        assert!(piece.ends_with([',', '.', '=', '-', '_']), "{pieces:?}");
+    }
+    Ok(())
+}
+
 /// 본문의 표, 쪽을 나누는 문단, 구역, 그 밖의 문단을 차례대로 적는다.
 fn body_shape(xml: &str) -> Result<String> {
     let document = Document::parse(xml)?;

@@ -21,7 +21,12 @@ def numeric_columns(rows, header_count=1):
             for i, column in enumerate(zip(*rows))]
 
 
-def wrap(value, font, available):
+def _pieces(word):
+    """Split a word that does not fit after the marks that join paths, options and names."""
+    return re.findall(r"[^/\\_.,=:;-]*[/\\_.,=:;-]+|[^/\\_.,=:;-]+", word)
+
+
+def wrap(value, font, available, *, soft=False):
     # Keep whitespace at the end of a wrapped word so inspection recovers the cell.
     lines = []
     for part in value.split("\n"):
@@ -33,13 +38,20 @@ def wrap(value, font, available):
             if font.getlength(line + word) <= available:
                 line += word
                 continue
-            for char in word:
-                if line and font.getlength(line + char) > available:
+            for piece in _pieces(word) if soft else [word]:
+                if line and font.getlength(line + piece) > available:
                     lines.append(line)
                     line = ""
-                if font.getlength(char) > available:
-                    raise ValueError("표 열 폭이 한 글자보다 좁습니다")
-                line += char
+                if font.getlength(line + piece) <= available:
+                    line += piece
+                    continue
+                for char in piece:
+                    if line and font.getlength(line + char) > available:
+                        lines.append(line)
+                        line = ""
+                    if font.getlength(char) > available:
+                        raise ValueError("표 열 폭이 한 글자보다 좁습니다")
+                    line += char
         lines.append(line)
     return lines
 
@@ -59,41 +71,80 @@ def _content_weights(rows, width, fonts, gap):
     return weights
 
 
+def _report_metrics(compact):
+    """Font size, the two table fonts at 4x resolution, and side padding, in CSS pixels."""
+    size = (8 if compact else 9.5) * 96 / 72
+    return size, _fonts(size), (6 if compact else 8) * 96 / 72
+
+
+def _fonts(size):
+    folder = Path(__file__).resolve().parents[1] / "assets/fonts"
+    return [ImageFont.truetype(folder / f"Pretendard-{name}.ttf", round(size * 4))
+            for name in ("Regular", "SemiBold")]
+
+
+def _fit(weights, minimum, width):
+    """Share the width by weight, but give every column at least its minimum."""
+    widths = [width * w / sum(weights) for w in weights]
+    if all(w >= m for w, m in zip(widths, minimum)):
+        return widths
+    remaining = width - sum(minimum)
+    spare = [max(0, w - m) for w, m in zip(widths, minimum)]
+    surplus = sum(spare)
+    if surplus <= 0:
+        return [m + remaining / len(minimum) for m in minimum]
+    return [m + remaining * extra / surplus for m, extra in zip(minimum, spare)]
+
+
+def _word_minimum(rows, width, fonts, gap, floor, *, tracking=0, extra=None):
+    """Raise the smallest column widths so that whole words fit; the longest words give way first."""
+    count = len(floor)
+    words = []
+    for j, column in enumerate(zip(*rows)):
+        longest = max((font.getlength(word) / (4 * .95) + tracking * len(word)
+                       for font in fonts for cell in column for word in cell.split()), default=0)
+        words.append(gap * ((j > 0) + (j < count - 1)) + longest + .01 + (extra[j] if extra else 0))
+
+    def capped(cap):
+        return [max(f, min(w, cap)) for f, w in zip(floor, words)]
+
+    low, high = 0, width * .45
+    if sum(capped(high)) <= width:
+        return capped(high)
+    for _ in range(30):
+        middle = (low + high) / 2
+        low, high = (middle, high) if sum(capped(middle)) <= width else (low, middle)
+    return capped(low)
+
+
 def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=None, right=None):
     scale = 1 if slide else 96 / 72
     size = 21 if slide else (8 if compact else 9.5) * scale
     leading = size * (1.3 if slide else 1.4 if compact else 1.45)
     gap = 12 if slide else (6 if compact else 8) * scale
     # Measure at 4x resolution and reserve 5% for renderer rounding.
-    fonts = [ImageFont.truetype(Path(__file__).resolve().parents[1] / "assets/fonts"
-                               / f"Pretendard-{name}.ttf", round(size * 4))
-             for name in ("Regular", "SemiBold")]
+    fonts = _fonts(size)
     count = len(rows[0])
     widths = [width / count] * count
     effective_weights = weights if weights else (None if slide else _content_weights(rows, width, fonts, gap))
     if effective_weights:
-        weight_sum = sum(effective_weights)
-        widths = [width * w / weight_sum for w in effective_weights]
         # Reserve space for the widest single glyph before wrapping long identifiers.
         minimum = []
         for j, column in enumerate(zip(*rows)):
             chars = set("".join(column)) - {"\n"}
             glyph = max((font.getlength(ch) for font in fonts for ch in chars), default=0)
             minimum.append(gap * ((j > 0) + (j < count-1)) + glyph / (4 * .95) + .01)
-        spare = [max(0, w - m) for w, m in zip(widths, minimum)]
-        remaining = width - sum(minimum)
-        if remaining < 0:
+        if sum(minimum) > width:
             raise ValueError("표 열 폭이 한 글자보다 좁습니다")
-        if any(w < m for w, m in zip(widths, minimum)):
-            surplus = sum(spare)
-            widths = ([m + remaining * extra / surplus for m, extra in zip(minimum, spare)]
-                      if surplus > 0 else [m + remaining / count for m in minimum])
+        if not slide and not weights:
+            minimum = _word_minimum(rows, width, fonts, gap, minimum)
+        widths = _fit(effective_weights, minimum, width)
     right = right or numeric_columns(rows)
     measured = []
     for i, row in enumerate(rows):
         pad = 10 if slide else ((3 if not i else 2.5) if compact else (6 if not i else 5)) * scale
         bold = [not i or total(row) or (i, j) in strong for j in range(count)]
-        lines = [wrap(value, fonts[bold[j]], (widths[j] - gap * ((j > 0) + (j < count-1))) * 4 * .95)
+        lines = [wrap(value, fonts[bold[j]], (widths[j] - gap * ((j > 0) + (j < count-1))) * 4 * .95, soft=not slide)
                  for j, value in enumerate(row)]
         height = max(map(len, lines)) * leading + 2 * pad
         measured.append((row, lines, bold, pad, height))
@@ -157,18 +208,40 @@ def slide_tables(rows, limit, emphasis):
         yield from pages(part, 1160, limit, slide=True, strong=strong)
 
 
+# Pandoc writes the separator lengths of a Markdown table as rounded percentages in this form.
+# They say nothing about the content, so only a kami-fixed-columns block keeps them.
+PANDOC_COLUMNS = re.compile(r'<colgroup>\s*(?:<col style="width: \d+%" />\s*)+</colgroup>\s*')
+
+
+def _measured_columns(table, rows, width, compact):
+    """Column widths in percent for a table that stays HTML, from the same measurement as the SVG."""
+    size, fonts, gap = _report_metrics(compact)
+    # HTML text has 0.3pt of letter spacing, and a code chip is set at 9pt with 4pt of padding on each side.
+    chips = [any(row.xpath("./*")[j].xpath(".//code") for row in table.xpath(".//tr")) for j in range(len(rows[0]))]
+    extra = [(8 * 96 / 72 + size if chip else 0) for chip in chips]
+    minimum = [gap * ((j > 0) + (j < len(chips) - 1)) + size for j in range(len(chips))]
+    if sum(minimum) > width:
+        return None
+    widths = _fit(_content_weights(rows, width, fonts, gap),
+                  _word_minimum(rows, width, fonts, gap, minimum, tracking=.3 * 96 / 72, extra=extra), width)
+    return [100 * w / width for w in widths]
+
+
 def report_tables(document):
     # Preserve MathJax SVG, anchors and surrounding markup byte-for-byte.
     office, screen = [], []
     end = 0
-    landscape = False
-    for match in re.finditer(r"<!--kami-landscape-(?:start|end)-->|<table\b[^>]*>.*?</table>", document, re.S):
+    landscape = fixed = False
+    for match in re.finditer(r"<!--kami-(?:landscape|fixed-columns)-(?:start|end)-->|<table\b[^>]*>.*?</table>", document, re.S):
         for output in (office, screen):
             output.append(document[end:match.start()])
         end = match.end()
         raw = match.group()
         if raw.startswith("<!--"):
-            landscape = "start" in raw
+            if "landscape" in raw:
+                landscape = "start" in raw
+            else:
+                fixed = "start" in raw
             office.append(raw)
             screen.append(raw)
             continue
@@ -193,6 +266,11 @@ def report_tables(document):
             screen.append('<div class="kami-landscape">')
         office.append(raw)
         right = numeric_columns(rows, len(headers))
+        width = (253 if wide else 166) * 96 / 25.4
+        compact = n >= 5 or len(rows) > 8
+        if not fixed and PANDOC_COLUMNS.search(raw):
+            raw = PANDOC_COLUMNS.sub("", raw, count=1)
+            table.remove(table.find("colgroup"))
         if rich or partial or len(headers) != 1:
             reason = ("expected one header row" if len(headers) != 1 else
                       "partial emphasis" if partial else "rich or merged cells")
@@ -204,6 +282,12 @@ def report_tables(document):
                             style = cell.get("style", "").rstrip("; ")
                             cell.set("style", (style + "; " if style else "") + "text-align: right")
                 raw = html.tostring(table, encoding="unicode")
+            regular = all(len(row) == n for row in cells) and not table.xpath(".//*[@rowspan or @colspan]")
+            columns = _measured_columns(table, rows, width, compact) if regular and "<colgroup" not in raw else None
+            if columns:
+                cols = "".join(f'<col style="width: {c:.2f}%" />' for c in columns)
+                raw = re.sub(r"<table\b[^>]*>(?:\s*<caption\b.*?</caption>)?",
+                             lambda head: f"{head.group()}<colgroup>{cols}</colgroup>", raw, count=1, flags=re.S)
             screen.append(raw)
         else:
             caption = table.find("caption")
@@ -215,10 +299,9 @@ def report_tables(document):
             weights = [float(w) for w in re.findall(r"width:\s*([\d.]+)%", raw.split("</colgroup>")[0])]
             if len(weights) != n or min(weights) <= 0 or max(weights) - min(weights) <= 1.5:
                 weights = None
-            compact = n >= 5 or len(rows) > 8
             for j, c in enumerate(cells[0]):
                 right[j] |= "text-align: right" in c.get("style", "")
-            for page in pages(rows, (253 if wide else 166)*96/25.4, (150 if wide else 237)*96/25.4,
+            for page in pages(rows, width, (150 if wide else 237)*96/25.4,
                               compact=compact, strong=strong, weights=weights, right=right):
                 screen.append(page["svg"])
             screen.append("</div>")

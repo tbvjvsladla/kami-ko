@@ -92,40 +92,28 @@ impl Delivery {
         self.gaps = gaps(html);
     }
 
-    /// 표의 `kami-grid` SVG 렌더 커버리지와 HTML 폴백 예외 사유를 검사한다.
+    /// 표를 SVG와 HTML 중 무엇으로 그렸는지 적는다. 어느 쪽이든 열 너비를 글 길이로 나누므로 경고하지 않는다.
     pub fn table_svg_coverage(
         &mut self,
         tables: usize,
         exceptions: &[String],
         exception_reason: &str,
     ) {
-        if exceptions.is_empty() {
-            let detail = if tables == 0 {
-                "표 없음".to_owned()
-            } else {
-                format!("표 {tables}개 모두 kami-grid SVG로 렌더됨")
-            };
-            self.line(Status::Ok, "table_svg_coverage", detail);
-            return;
-        }
-        let count = exceptions.len();
-        let summary = unique(exceptions.to_vec()).join(", ");
-        let reason = exception_reason.trim();
-        if reason.is_empty() {
-            self.line(
-                Status::Warn,
-                "table_svg_coverage",
-                format!(
-                    "표 {count}건이 일반 HTML 표로 폴백됨({summary}): 셀 부분 강조(**...**)를 제거하거나 복합 표 사유(svg_exception_reason)를 기록하세요"
-                ),
-            );
+        let html = exceptions.len();
+        let mut detail = if tables == 0 {
+            "표 없음".to_owned()
+        } else if html == 0 {
+            format!("표 {tables}개 모두 kami-grid SVG로 렌더됨")
         } else {
-            self.line(
-                Status::Ok,
-                "table_svg_coverage",
-                format!("SVG 표 예외 {count}건({summary}) 사유 기록됨: {reason}"),
-            );
+            let summary = unique(exceptions.to_vec()).join(", ");
+            format!("표 {tables}개 중 {html}개는 HTML 표로 렌더됨({summary})")
+        };
+        let reason = exception_reason.trim();
+        if html > 0 && !reason.is_empty() {
+            detail.push_str(": ");
+            detail.push_str(reason);
         }
+        self.line(Status::Ok, "table_svg_coverage", detail);
     }
 
     /// 다수 표가 있는 장문에서 의미 기반 시각자료(`visuals`/`charts`) 무음 생략을 검사한다.
@@ -246,7 +234,7 @@ fn unique(found: Vec<String>) -> Vec<String> {
     seen
 }
 
-/// 최종 HTML의 `<!-- SVG exception: ... -->` 폴백 주석에서 사유 목록을 순서대로 추출한다.
+/// 최종 HTML의 `<!-- SVG exception: ... -->` 주석에서 사유 목록을 순서대로 추출한다.
 #[must_use]
 pub fn svg_exceptions(html: &str) -> Vec<String> {
     const MARKER: &str = "<!-- SVG exception:";
@@ -427,7 +415,7 @@ mod tests {
     }
 
     #[test]
-    fn svg_exceptions_and_coverage_gates_track_fallbacks_and_visual_omission() {
+    fn html_tables_are_reported_without_a_warning_and_missing_visuals_warn() {
         let html = "<div><!-- SVG exception: partial emphasis, preserving native HTML table semantics --><table></table><!-- SVG exception: partial emphasis, preserving native HTML table semantics --></div>";
         let exceptions = svg_exceptions(html);
         assert_eq!(exceptions.len(), 2);
@@ -441,7 +429,7 @@ mod tests {
         assert!(
             warn_out["verdict"]
                 .as_str()
-                .is_some_and(|v| v.contains("경고 2건"))
+                .is_some_and(|v| v.contains("경고 1건"))
         );
 
         let mut ok_delivery = Delivery::default();
