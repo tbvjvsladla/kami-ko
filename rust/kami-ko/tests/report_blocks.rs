@@ -818,6 +818,28 @@ fn separator_lengths_set_columns_only_inside_the_fixed_block() -> Result<()> {
 }
 
 #[test]
+fn long_names_do_not_squeeze_the_column_with_the_most_text() -> Result<()> {
+    let work = Workspace::new("long-names")?;
+    let rows = |mark: &str| {
+        format!(
+            "| 단계 | 내용 | 신호 | 조치 |\n|---|---|---|---|\n| 5/6 | 본 모델 example-models/Sample-Name-30B 받기 | downloading example-models/Sample-Name-30B | {mark}{LONG_ANSWER}{mark} {LONG_ANSWER} |"
+        )
+    };
+    // 앞은 SVG 표, 뒤는 셀 일부를 굵게 써서 HTML로 남는 표다.
+    work.build(&format!("{}\n\n글.\n\n{}", rows(""), rows("**")))?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    let tables = screen_columns(&html)?;
+    assert_eq!(tables.len(), 2, "{tables:?}");
+    for columns in tables {
+        assert!(
+            columns[3] > columns[1] && columns[3] > columns[2],
+            "{columns:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn long_names_break_after_a_mark_and_words_stay_whole() -> Result<()> {
     let work = Workspace::new("words")?;
     let name = "--query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics";

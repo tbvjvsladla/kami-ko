@@ -157,7 +157,7 @@ dependencies = [
 
 [[package]]
 name = "kami-ko"
-version = "1.21.0-ko.9"
+version = "1.21.0-ko.10"
 dependencies = [
  "base64",
  "chrono",

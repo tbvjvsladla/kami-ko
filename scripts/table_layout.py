@@ -98,13 +98,21 @@ def _fit(weights, minimum, width):
     return [m + remaining * extra / surplus for m, extra in zip(minimum, spare)]
 
 
-def _word_minimum(rows, width, fonts, gap, floor, *, tracking=0, extra=None):
-    """Raise the smallest column widths so that whole words fit; the longest words give way first."""
+def _word_minimum(rows, width, size, fonts, gap, floor, *, tracking=0, extra=None):
+    """Raise the smallest column widths so that whole words fit; the longest words give way first.
+
+    A name longer than 8 characters only needs room for its longest piece, because it can break after a mark.
+    """
     count = len(floor)
+
+    def needed(word, font):
+        def length(text):
+            return font.getlength(text) / (4 * .95) + tracking * len(text)
+        return min(length(word), max(8 * size, *map(length, _pieces(word))))
+
     words = []
     for j, column in enumerate(zip(*rows)):
-        longest = max((font.getlength(word) / (4 * .95) + tracking * len(word)
-                       for font in fonts for cell in column for word in cell.split()), default=0)
+        longest = max((needed(word, font) for font in fonts for cell in column for word in cell.split()), default=0)
         words.append(gap * ((j > 0) + (j < count - 1)) + longest + .01 + (extra[j] if extra else 0))
 
     def capped(cap):
@@ -139,7 +147,7 @@ def pages(rows, width, limit, *, slide=False, compact=False, strong=(), weights=
         if sum(minimum) > width:
             raise ValueError("표 열 폭이 한 글자보다 좁습니다")
         if not slide and not weights:
-            minimum = _word_minimum(rows, width, fonts, gap, minimum)
+            minimum = _word_minimum(rows, width, size, fonts, gap, minimum)
         widths = _fit(effective_weights, minimum, width)
     right = right or numeric_columns(rows)
     measured = []
@@ -256,7 +264,7 @@ def _measured_columns(table, rows, width, compact):
     if sum(minimum) > width:
         return None
     widths = _fit(_content_weights(rows, width, fonts, gap),
-                  _word_minimum(rows, width, fonts, gap, minimum, tracking=.3 * 96 / 72, extra=extra), width)
+                  _word_minimum(rows, width, size, fonts, gap, minimum, tracking=.3 * 96 / 72, extra=extra), width)
     return [100 * w / width for w in widths]
 
 
