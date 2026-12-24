@@ -106,7 +106,7 @@ impl Delivery {
             format!("표 {tables}개 모두 kami-grid SVG로 렌더됨")
         } else {
             let summary = unique(exceptions.to_vec()).join(", ");
-            format!("HTML 표 {html}개({summary}), 나머지는 kami-grid SVG로 렌더됨")
+            format!("HTML 표로 렌더한 표 {html}개({summary})")
         };
         let reason = exception_reason.trim();
         if html > 0 && !reason.is_empty() {

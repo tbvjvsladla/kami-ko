@@ -214,34 +214,42 @@ def slide_tables(rows, limit, emphasis):
 # They say nothing about the content, so only a kami-fixed-columns block keeps them.
 PANDOC_COLUMNS = re.compile(r'<colgroup>\s*(?:<col style="width: \d+%" />\s*)+</colgroup>\s*')
 TABLE_START = re.compile(r"(<table\b[^>]*>(?:\s*<caption\b.*?</caption>)?\s*)(?:<colgroup>.*?</colgroup>)?", re.S)
-LENGTHS = {"em": None, "px": 1, "": 1, "pt": 96 / 72}
 
 
 def _picture_width(picture, size):
-    """Drawn width of a formula or an image in CSS pixels, or None when the markup does not tell."""
-    found = re.fullmatch(r"([\d.]+)(em|px|pt|)", picture.get("width", ""))
-    if found:
-        return float(found[1]) * (LENGTHS[found[2]] or size)
+    """Drawn width of a formula or an embedded image in CSS pixels, or None when it is not certain."""
+    if picture.tag == "svg":
+        found = re.fullmatch(r"(\d+(?:\.\d+)?)em", picture.get("width", ""))
+        return float(found[1]) * size if found else None
     data = re.match(r"data:image/(?:png|jpeg|gif|webp);base64,(.+)", picture.get("src", ""), re.S)
-    if not data or picture.get("width") or "width" in picture.get("style", ""):
+    if not data or any(picture.get(name) for name in ("width", "height", "style")):
         return None
-    with Image.open(BytesIO(b64decode(data[1]))) as image:
-        return image.width
+    try:
+        with Image.open(BytesIO(b64decode(data[1]))) as image:
+            return image.width
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
 
 
 def _measured_columns(table, rows, width, compact):
     """Column widths in percent for a table that stays HTML, from the same measurement as the SVG.
 
-    Return None when a picture has no known width or the pictures do not fit side by side.
+    Return None when a picture has no certain width or leaves too little room for the text beside it.
     """
     size, fonts, gap = _report_metrics(compact)
     count = len(rows[0])
+    columns = list(zip(*(row.xpath("./th|./td") for row in table.xpath("./*/tr|./tr"))))
+    pictures = [[_picture_width(p, size) for cell in column for p in cell.xpath(".//svg[not(ancestor::svg)]|.//img")]
+                for column in columns]
     minimum, extra = [], []
-    for j, column in enumerate(zip(*(row.xpath("./th|./td") for row in table.xpath("./*/tr|./tr")))):
-        pictures = [_picture_width(p, size) for cell in column for p in cell.xpath(".//svg[not(ancestor::svg)]|.//img")]
-        if None in pictures:
+    for j, column in enumerate(columns):
+        if None in pictures[j]:
             return None
-        minimum.append(gap * ((j > 0) + (j < count - 1)) + max([size, *pictures]) + .01)
+        need = max([size, *pictures[j]])
+        if any(pictures) and not pictures[j]:
+            longest = max(font.getlength(row[j]) / (4 * .95) for font in fonts for row in rows)
+            need = max(size, min(longest, 8 * size))
+        minimum.append(gap * ((j > 0) + (j < count - 1)) + need + .01)
         # HTML text has 0.3pt of letter spacing, and a code chip is set at 9pt with 4pt of padding on each side.
         extra.append(8 * 96 / 72 + size if any(cell.xpath(".//code") for cell in column) else 0)
     if sum(minimum) > width:

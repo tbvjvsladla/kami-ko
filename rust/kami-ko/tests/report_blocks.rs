@@ -682,7 +682,7 @@ fn html_tables_share_columns_by_content_like_svg_tables() -> Result<()> {
     assert!(
         check["detail"]
             .as_str()
-            .is_some_and(|detail| detail.starts_with("HTML 표 2개"))
+            .is_some_and(|detail| detail.starts_with("HTML 표로 렌더한 표 2개"))
     );
     Ok(())
 }
@@ -721,6 +721,35 @@ fn formulas_and_pictures_get_the_width_they_need() -> Result<()> {
     assert!(columns[1][1] * body / 100.0 >= 127.5 + 15.9, "{columns:?}");
     // 수식의 SVG 속성을 다시 쓰지 않는다.
     assert!(html.contains("viewBox=") && !html.contains("viewbox="));
+    Ok(())
+}
+
+#[test]
+fn a_table_with_an_uncertain_or_too_wide_picture_keeps_the_browser_widths() -> Result<()> {
+    let work = Workspace::new("odd-pictures")?;
+    fs::write(work.0.join("picture.png"), PICTURE)?;
+    fs::write(
+        work.0.join("svg.png"),
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"/>"#,
+    )?;
+    let wide = format!("${}$", "a + b + ".repeat(18) + "c");
+    let tables = [
+        "![가](svg.png)",
+        "![가](data:image/png;base64,iVBORw0KGgo=)",
+        "![가](picture.png){width=100px}",
+        "![가](picture.png){height=1cm}",
+        &wide,
+    ]
+    .map(|cell| format!("| 그림 | 설명 |\n|---|---|\n| {cell} | {LONG_ANSWER} |"));
+    work.build(&tables.join("\n\n글.\n\n"))?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    assert_eq!(html.matches("SVG exception").count(), tables.len());
+    // 너비가 없거나 똑같으면 브라우저가 전처럼 정한다.
+    let measured = screen_columns(&html)?
+        .into_iter()
+        .filter(|columns| !close(columns, &[50.0, 50.0], 0.5))
+        .count();
+    assert_eq!(measured, 0);
     Ok(())
 }
 
