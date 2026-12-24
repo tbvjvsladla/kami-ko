@@ -24,13 +24,11 @@ def numeric_columns(rows, header_count=1):
 
 
 # An amount, a date or a range, with a unit of up to three letters.
-NUMBER = re.compile(r"[(±+-]?\d[\d.,:/~–%-]*[^\W\d_]{0,3}[).,]*")
+NUMBER = re.compile(r"[(±+−△-]?[₩$€¥£]?\d[\d.,:/~–%-]*[^\W\d_]{0,3}[).,]*")
 
 
 def _pieces(word):
     """Split a word that does not fit after the marks that join paths, options and names."""
-    if NUMBER.fullmatch(word.strip()):
-        return [word]
     return re.findall(r"[^/\\_.,=:;-]*[/\\_.,=:;-]+|[^/\\_.,=:;-]+", word)
 
 
@@ -108,13 +106,13 @@ def _word_minimum(rows, width, size, fonts, gap, floor, *, tracking=0, extra=Non
     """Raise the smallest column widths so that whole words fit; the longest words give way first.
 
     A name reserves at most 10 characters, so that it cannot squeeze the column with the most text. A number
-    is never split, because the parts would read as other numbers.
+    may reserve 16, because its parts would read as other numbers.
     """
     count = len(floor)
 
     def needed(word, font):
         length = font.getlength(word) / (4 * .95) + tracking * len(word)
-        return length if NUMBER.fullmatch(word) else min(length, 10 * size)
+        return min(length, (16 if NUMBER.fullmatch(word) else 10) * size)
 
     words = []
     for j, column in enumerate(zip(*rows)):

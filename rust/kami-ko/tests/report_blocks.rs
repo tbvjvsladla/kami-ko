@@ -850,10 +850,10 @@ fn long_names_do_not_squeeze_the_column_with_the_most_text() -> Result<()> {
 }
 
 #[test]
-fn amounts_and_dates_are_not_split() -> Result<()> {
+fn amounts_and_dates_stay_whole_and_longer_numbers_break_after_a_mark() -> Result<()> {
     let work = Workspace::new("numbers")?;
     work.build(&format!(
-        "| 항목 | 금액 | 기간 | 설명 |\n|---|---|---|---|\n| 총액 | 1,234,567,890,123원 | 2026-12-24~2026-12-31 | {LONG_ANSWER}. {LONG_ANSWER}. {LONG_ANSWER} |"
+        "| 항목 | 금액 | 기간 | 설명 |\n|---|---|---|---|\n| 총액 | 1,234,567,890,123원 | 2026-12-24~2026-12-31 | {LONG_ANSWER}. {LONG_ANSWER}. {LONG_ANSWER} |\n\n글.\n\n| 서버 | 포트 | 설명 |\n|---|---|---|\n| 가 | 8080,8081,8082,8083,8084,8085,8086,8087,8088,8089 | {LONG_ANSWER}. {LONG_ANSWER}. {LONG_ANSWER} |"
     ))?;
     let html = fs::read_to_string(work.0.join("out/report.html"))?;
     for whole in ["1,234,567,890,123원", "2026-12-24~2026-12-31"] {
