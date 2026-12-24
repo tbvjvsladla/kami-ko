@@ -820,20 +820,46 @@ fn separator_lengths_set_columns_only_inside_the_fixed_block() -> Result<()> {
 #[test]
 fn long_names_do_not_squeeze_the_column_with_the_most_text() -> Result<()> {
     let work = Workspace::new("long-names")?;
-    let rows = |mark: &str| {
+    let rows = |left: &str, right: &str, mark: &str| {
         format!(
-            "| 단계 | 내용 | 신호 | 조치 |\n|---|---|---|---|\n| 5/6 | 본 모델 example-models/Sample-Name-30B 받기 | downloading example-models/Sample-Name-30B | {mark}{LONG_ANSWER}{mark} {LONG_ANSWER} |"
+            "| 단계 | 앞 | 뒤 | 조치 |\n|---|---|---|---|\n| 5/6 | {left} | {right} | {mark}{LONG_ANSWER}{mark} {LONG_ANSWER} |"
         )
     };
-    // 앞은 SVG 표, 뒤는 셀 일부를 굵게 써서 HTML로 남는 표다.
-    work.build(&format!("{}\n\n글.\n\n{}", rows(""), rows("**")))?;
+    let name = "example-models/Sample-Name-30B";
+    let hash = "3ac58e0f1b2c3d4e5f60718293a4b5c6d7e8f901";
+    // 굵은 표시가 없으면 SVG 표, 셀 일부가 굵으면 HTML로 남는 표다.
+    work.build(
+        &[
+            rows(name, name, ""),
+            rows(name, name, "**"),
+            rows(hash, hash, ""),
+            rows(hash, hash, "**"),
+        ]
+        .join("\n\n글.\n\n"),
+    )?;
     let html = fs::read_to_string(work.0.join("out/report.html"))?;
     let tables = screen_columns(&html)?;
-    assert_eq!(tables.len(), 2, "{tables:?}");
+    assert_eq!(tables.len(), 4, "{tables:?}");
     for columns in tables {
         assert!(
             columns[3] > columns[1] && columns[3] > columns[2],
             "{columns:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn amounts_and_dates_are_not_split() -> Result<()> {
+    let work = Workspace::new("numbers")?;
+    work.build(&format!(
+        "| 항목 | 금액 | 기간 | 설명 |\n|---|---|---|---|\n| 총액 | 1,234,567,890,123원 | 2026-12-24~2026-12-31 | {LONG_ANSWER}. {LONG_ANSWER}. {LONG_ANSWER} |"
+    ))?;
+    let html = fs::read_to_string(work.0.join("out/report.html"))?;
+    for whole in ["1,234,567,890,123원", "2026-12-24~2026-12-31"] {
+        assert!(
+            html.contains(&format!("white-space:pre\">{whole}<")),
+            "{whole}"
         );
     }
     Ok(())
