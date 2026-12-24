@@ -663,3 +663,31 @@ fn fixed_columns_leave_the_breaks_between_tables_as_they_are() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn pdf_links_do_not_show_local_folders() -> Result<()> {
+    let work = Workspace::new("링크")?;
+    let text = "계획서와 상위 문서, 로컬 문서, 누리집, 전자우편, 본문";
+    work.declare(&json!(["점검 안내", "본문", text]))?;
+    let build = work.build(
+        "# 본문 {#body}\n\n[계획서](docs/plan.md)와 [상위 문서](../notes.md), [로컬 문서](/srv/data.md), \
+         [누리집](https://example.com/a), [전자우편](mailto:a@example.com), [본문](#body)",
+    )?;
+    assert_ready(&build);
+    let links = python(
+        "import json,sys,pymupdf\n\
+         doc=pymupdf.open(sys.argv[1])\n\
+         last=doc[len(doc)-1].get_links()\n\
+         print(json.dumps([[l.get('uri') or l.get('file') for l in last if l.get('uri') or l.get('file')],\n\
+         sum(l['kind'] in (pymupdf.LINK_GOTO,pymupdf.LINK_NAMED) for l in last)]))",
+        &work.output("report.pdf"),
+    )?;
+    let links: Value = serde_json::from_str(&links)?;
+    assert_eq!(
+        links,
+        json!([["https://example.com/a", "mailto:a@example.com"], 1])
+    );
+    let pages = work.pdf_pages()?;
+    assert!(pages.last().is_some_and(|page| page.contains("계획서")));
+    Ok(())
+}

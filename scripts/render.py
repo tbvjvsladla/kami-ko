@@ -103,7 +103,12 @@ def render_pdf(src: Path, out: Path) -> int:
         prefix=f".{out.name}-",
     ) as staging_dir:
         candidate = Path(staging_dir) / out.name
-        HTML(string=html_text, base_url=str(src.parent)).write_pdf(str(candidate))
+        document = HTML(string=html_text, base_url=str(src.parent)).render()
+        for page in document.pages:
+            # WeasyPrint turns a link to a file into an absolute file: address. It would show the author's
+            # folders and lead nowhere on another computer, so only the text of the link stays.
+            page.links = [link for link in page.links if not link[1].startswith("file:")]
+        document.write_pdf(str(candidate))
         set_pdf_metadata(candidate, author=infer_author())
         page_count = len(PdfReader(str(candidate)).pages)
         os.replace(candidate, out)
