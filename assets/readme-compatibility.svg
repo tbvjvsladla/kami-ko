@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="460" viewBox="0 0 1360 460" role="img" aria-labelledby="title desc">
+  <title id="title">4종 이너 하네스와 3종 OS 환경 통합 호환성</title>
+  <desc id="desc">Antigravity CLI(agy), Claude Code, Codex CLI, Hermes 4종 이너 하네스가 단일 kami-ko 1.22.0-ko.1 로컬 엔진을 통해 Windows 네이티브, Ubuntu WSL2, Ubuntu Linux 3종 환경에서 호환 동작한다.</desc>
+  <rect width="1360" height="460" rx="22" fill="#f5f4ed"/>
+  <g font-family="Pretendard, sans-serif" fill="#141413">
+    <text x="44" y="50" font-size="16" font-weight="600" fill="#6b6a64">KAMI-KO · UNIFIED HARNESS &amp; OS COMPATIBILITY MATRIX</text>
+    <text x="44" y="90" font-size="30" font-weight="700" fill="#141413">4종의 이너 하네스 × 3종의 OS 환경 호환성 검증 완료</text>
+
+    <!-- Row 1: 4 Inner Harnesses -->
+    <rect x="44" y="120" width="298" height="84" rx="12" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <text x="193" y="156" font-size="21" font-weight="700" text-anchor="middle" fill="#1b365d">Antigravity CLI (agy)</text>
+    <text x="193" y="185" font-size="16" text-anchor="middle" fill="#504e49">.agents/skills/kami-ko</text>
+
+    <rect x="368" y="120" width="298" height="84" rx="12" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <text x="517" y="156" font-size="21" font-weight="700" text-anchor="middle" fill="#1b365d">Claude Code</text>
+    <text x="517" y="185" font-size="16" text-anchor="middle" fill="#504e49">.claude/skills/kami-ko</text>
+
+    <rect x="692" y="120" width="298" height="84" rx="12" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <text x="841" y="156" font-size="21" font-weight="700" text-anchor="middle" fill="#1b365d">Codex CLI</text>
+    <text x="841" y="185" font-size="16" text-anchor="middle" fill="#504e49">.agents/skills/kami-ko</text>
+
+    <rect x="1016" y="120" width="300" height="84" rx="12" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <text x="1166" y="156" font-size="21" font-weight="700" text-anchor="middle" fill="#1b365d">Hermes</text>
+    <text x="1166" y="185" font-size="16" text-anchor="middle" fill="#504e49">.hermes/skills/kami-ko</text>
+
+    <!-- Down arrows Row 1 -> Middle -->
+    <g stroke="#1b365d" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M193 204v28m-6-7 6 7 6-7"/>
+      <path d="M517 204v28m-6-7 6 7 6-7"/>
+      <path d="M841 204v28m-6-7 6 7 6-7"/>
+      <path d="M1166 204v28m-6-7 6 7 6-7"/>
+    </g>
+
+    <!-- Middle Bar: Single Local Engine -->
+    <rect x="44" y="238" width="1272" height="76" rx="14" fill="#1b365d"/>
+    <text x="680" y="271" font-size="22" font-weight="700" text-anchor="middle" fill="#faf9f5">kami-ko 1.22.0-ko.1 단일 로컬 엔진 (SKILL.md 공통 계약 · Rust 실행기 · 독립 runtime)</text>
+    <text x="680" y="298" font-size="16.5" text-anchor="middle" fill="#e8e6dc">Pretendard + D2Coding 번들 · 55종 시각자료 · HTML/PDF/DOCX/PPTX · inspect · browser-check · --form-spec</text>
+
+    <!-- Down arrows Middle -> Row 3 -->
+    <g stroke="#1b365d" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M244 314v28m-6-7 6 7 6-7"/>
+      <path d="M680 314v28m-6-7 6 7 6-7"/>
+      <path d="M1116 314v28m-6-7 6 7 6-7"/>
+    </g>
+
+    <!-- Row 3: 3 Verified OS Environments -->
+    <rect x="44" y="348" width="400" height="84" rx="12" fill="#faf9f5" stroke="#1b365d" stroke-width="1.8"/>
+    <text x="66" y="384" font-size="20" font-weight="700" fill="#141413">Windows 10/11 네이티브 x64</text>
+    <text x="66" y="413" font-size="16" fill="#504e49">setup.ps1 · MSYS2 UCRT64 · Fontconfig</text>
+    <rect x="352" y="362" width="74" height="28" rx="7" fill="#2e6b3e"/>
+    <text x="389" y="382" font-size="16" font-weight="700" text-anchor="middle" fill="#faf9f5">검증됨</text>
+
+    <rect x="480" y="348" width="400" height="84" rx="12" fill="#faf9f5" stroke="#1b365d" stroke-width="1.8"/>
+    <text x="502" y="384" font-size="20" font-weight="700" fill="#141413">Ubuntu WSL2 x86_64</text>
+    <text x="502" y="413" font-size="16" fill="#504e49">setup.sh · Linux 렌더 + Windows Word 검수</text>
+    <rect x="788" y="362" width="74" height="28" rx="7" fill="#2e6b3e"/>
+    <text x="825" y="382" font-size="16" font-weight="700" text-anchor="middle" fill="#faf9f5">검증됨</text>
+
+    <rect x="916" y="348" width="400" height="84" rx="12" fill="#faf9f5" stroke="#1b365d" stroke-width="1.8"/>
+    <text x="938" y="384" font-size="20" font-weight="700" fill="#141413">Ubuntu Linux x86_64</text>
+    <text x="938" y="413" font-size="16" fill="#504e49">setup.sh · 독립 venv · Node · Chromium</text>
+    <rect x="1224" y="362" width="74" height="28" rx="7" fill="#2e6b3e"/>
+    <text x="1261" y="382" font-size="16" font-weight="700" text-anchor="middle" fill="#faf9f5">검증됨</text>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="530" viewBox="0 0 1360 530" role="img" aria-labelledby="title desc">
+  <title id="title">kami-ko 4단계 설계 진화와 외부 양식 확장</title>
+  <desc id="desc">Kami의 디자인 일관성 위에 diagram-design 54종 시각화, LaTeX 수식·의사코드, D2Coding·VS Code 55번째 코드블록 시각디자인을 쌓고, report-form-manager로 회사·목적별 양식을 선택 확장한다.</desc>
+  <rect width="1360" height="530" rx="22" fill="#f5f4ed"/>
+  <g font-family="Pretendard, sans-serif" fill="#141413">
+    <text x="44" y="50" font-size="16" font-weight="600" fill="#6b6a64">KAMI-KO · DESIGN PHILOSOPHY &amp; 4-STAGE EVOLUTION</text>
+    <text x="44" y="92" font-size="30" font-weight="700" fill="#141413">디자인 일관성 위에 시각화 · 수식 · 코드 디자인을 쌓고, 양식은 선택 확장합니다</text>
+
+    <!-- Stage 1 -->
+    <rect x="44" y="130" width="292" height="236" rx="14" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <rect x="64" y="150" width="84" height="30" rx="7" fill="#1b365d"/>
+    <text x="106" y="171" font-size="16" font-weight="700" text-anchor="middle" fill="#faf9f5">01 원류</text>
+    <text x="64" y="216" font-size="22" font-weight="700" fill="#1b365d">Tw93의 Kami</text>
+    <text x="64" y="248" font-size="17" font-weight="600" fill="#141413">디자인 품질의 일관성 보증</text>
+    <text x="64" y="284" font-size="16" fill="#504e49">· 종이 톤·잉크 블루 조판</text>
+    <text x="64" y="312" font-size="16" fill="#504e49">· Pretendard 3포맷 공통 생성</text>
+    <text x="64" y="340" font-size="16" fill="#504e49">· facts·inspect 마감 검증</text>
+
+    <!-- Arrow 1->2 -->
+    <path d="M342 248h24m-8-7 8 7-8 7" fill="none" stroke="#1b365d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Stage 2 -->
+    <rect x="372" y="130" width="292" height="236" rx="14" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <rect x="392" y="150" width="84" height="30" rx="7" fill="#1b365d"/>
+    <text x="434" y="171" font-size="16" font-weight="700" text-anchor="middle" fill="#faf9f5">02 확장</text>
+    <text x="392" y="216" font-size="22" font-weight="700" fill="#1b365d">diagram-design</text>
+    <text x="392" y="248" font-size="17" font-weight="600" fill="#141413">시각화 디자인의 풍부함</text>
+    <text x="392" y="284" font-size="16" fill="#504e49">· 54종 의미 기반 SVG 재작성</text>
+    <text x="392" y="312" font-size="16" fill="#504e49">· JSON 스펙 데이터 차트</text>
+    <text x="392" y="340" font-size="16" fill="#504e49">· 장문·슬라이드 공통 계약</text>
+
+    <!-- Arrow 2->3 -->
+    <path d="M670 248h24m-8-7 8 7-8 7" fill="none" stroke="#1b365d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Stage 3 -->
+    <rect x="700" y="130" width="292" height="236" rx="14" fill="#faf9f5" stroke="#d8d6cd" stroke-width="1.5"/>
+    <rect x="720" y="150" width="84" height="30" rx="7" fill="#1b365d"/>
+    <text x="762" y="171" font-size="16" font-weight="700" text-anchor="middle" fill="#faf9f5">03 강화</text>
+    <text x="720" y="216" font-size="22" font-weight="700" fill="#1b365d">LaTeX · 의사코드</text>
+    <text x="720" y="248" font-size="17" font-weight="600" fill="#141413">논문·수식 정밀 조판</text>
+    <text x="720" y="284" font-size="16" fill="#504e49">· 수식 기준선·식 번호 유지</text>
+    <text x="720" y="312" font-size="16" fill="#504e49">· DOCX 편집용 OMML 변환</text>
+    <text x="720" y="340" font-size="16" fill="#504e49">· 논문형 pseudocode 지원</text>
+
+    <!-- Arrow 3->4 -->
+    <path d="M998 248h24m-8-7 8 7-8 7" fill="none" stroke="#1b365d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Stage 4 (Highlighted NEW) -->
+    <rect x="1028" y="130" width="288" height="236" rx="14" fill="#1e1e1e" stroke="#1b365d" stroke-width="2.5"/>
+    <rect x="1048" y="150" width="128" height="30" rx="7" fill="#569cd6"/>
+    <text x="1112" y="171" font-size="16" font-weight="700" text-anchor="middle" fill="#141413">04 · 1.22 NEW</text>
+    <text x="1048" y="216" font-size="22" font-weight="700" fill="#faf9f5">코드 시각디자인</text>
+    <text x="1048" y="248" font-size="17" font-weight="600" fill="#9cdcfe">D2Coding · VS Code 테마</text>
+    <text x="1048" y="284" font-size="16" fill="#d4d4d4">· NAVER D2Coding 비합자 번들</text>
+    <text x="1048" y="312" font-size="16" fill="#d4d4d4">· WCAG AA Light+/Dark+ 5언어</text>
+    <text x="1048" y="340" font-size="16" fill="#d4d4d4">· 55번째 code-block 카드 CLI</text>
+
+    <!-- Bottom Optional Partner Layer -->
+    <line x1="680" y1="370" x2="680" y2="398" stroke="#1b365d" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <path d="M673 392l7 8 7-8" fill="none" stroke="#1b365d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="44" y="406" width="1272" height="90" rx="14" fill="#faf9f5" stroke="#1b365d" stroke-width="2" stroke-dasharray="8 5"/>
+    <rect x="66" y="431" width="186" height="40" rx="9" fill="#1b365d"/>
+    <text x="159" y="457" font-size="17" font-weight="700" text-anchor="middle" fill="#faf9f5">권장 파트너 스킬</text>
+    <text x="274" y="446" font-size="21" font-weight="700" fill="#1b365d">report-form-manager (--form-spec 선택형 오버레이)</text>
+    <text x="274" y="476" font-size="16.5" fill="#504e49">kami-ko 공통 디자인 위에 회사 로고·표지·문서분류(대외비/내부용)·한국어 윤문·용어 사전·발행 게이트를 적용</text>
+  </g>
+</svg>

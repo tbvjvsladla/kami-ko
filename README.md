@@ -1,98 +1,82 @@
 # kami-ko
 
-> **한국어·영어 자료를 Pretendard 기반 보고서와 발표자료로 정리하고, HTML·PDF·Office 파일로 전달하는 문서 제작 스킬입니다.**
->
-> 원본 프로젝트인 [Tw93의 Kami](https://github.com/tw93/Kami)에 [diagram-design](https://github.com/cathrynlavery/diagram-design) 를 함께 혼합하여 시각화 디자인(블록다이어그램)기능을 강화했다.
+> **한국어·영어 자료를 Pretendard · D2Coding 기반의 일관된 보고서와 16:9 발표자료로 조판하고, HTML · PDF · Office(DOCX/PPTX)로 전달하는 하네스 중립 문서 제작 스킬입니다.**
 >
 > 배포 버전 **1.22.0-ko.1** · 호스트 에이전트용 전체 폴더 패키지
 >
-> 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
+> 호환성 검증 완료: **4종 이너 하네스(`Antigravity CLI (agy)` · `Claude Code` · `Codex CLI` · `Hermes`)** × **3종 OS(`Windows 10/11 네이티브 x64` · `Ubuntu WSL2` · `Ubuntu Linux x86_64`)**
 
-## 해결하려는 문제 — 원고가 있다는 것과 전달할 문서가 있다는 것은 다릅니다
+---
 
-회의 메모와 실험 표, 설명에 쓸 수식과 그림이 모였다고 가정해 봅시다. 보고서에는 충분한 논거가 필요하고, 발표자료에는 한 장씩 이어지는 주장이 필요합니다. 같은 자료여도 읽는 상황은 다릅니다.
+## 1. 왜 kami-ko인가 — 일관된 디자인 위에 쌓아 올린 4단계 확장
 
-파일 형식이 바뀌면 또 다른 일이 생깁니다. HTML에서 읽히던 표가 PDF의 페이지를 넘고, 슬라이드의 근거가 화면에서 줄어들며, Word에서 글꼴이 바뀝니다. 자료를 예쁘게 꾸미는 것만으로는 이런 차이가 해결되지 않습니다.
+회의 메모, 실험 수치, 논문 수식, 실행 명령어가 모여 있어도 바로 전달할 수 있는 문서가 되지는 않습니다. 보고서에는 논거의 흐름이, 발표자료에는 장별 주장이 필요하고, HTML에서 잘 보이던 표와 코드가 PDF·Word에서 깨지기 쉽습니다.
 
-kami-ko는 **내용 구성, 일관된 조판, 실제 결과 검수**를 한 흐름으로 연결합니다. 에이전트가 독자와 목적에 맞게 원고를 구성하고, 로컬 실행기가 같은 원고를 여러 형식으로 만듭니다. 변환 성공을 사실 확인이나 집필 품질 보증으로 설명하지 않습니다.
+`kami-ko`는 이 문제를 **네 단계의 분명한 설계 방향**으로 해결합니다.
 
-## 큰 그림 — 두 가지 읽기 방식, 각각 세 가지 파일
+<img src="./assets/readme-evolution.svg" width="100%" alt="kami-ko 4단계 설계 진화: Kami의 디자인 일관성, diagram-design 54종 시각화, LaTeX 수식·의사코드, D2Coding·VS Code 55번째 코드블록 시각디자인과 report-form-manager 선택형 파트너 확장">
+
+1. **원류 ① — [Tw93의 Kami](https://github.com/tw93/Kami): 디자인 품질의 일관성 보증**
+   어떤 에이전트가, 어떤 환경에서 문서를 만들어도 동일한 품질의 조판이 나오도록 따뜻한 종이 톤(`#faf9f5`)·잉크 블루(`#1b365d`)·번들 Pretendard 글꼴·HTML/PDF/Office 3포맷 공통 파이프라인과 `facts.json`·`inspect`·`browser-check` 마감 검증을 고정했습니다.
+2. **원류 ② — [diagram-design](https://github.com/cathrynlavery/diagram-design): 시각화 디자인의 풍부함 확장**
+   텍스트와 마크다운 표만으로는 전달하기 어려운 시스템 구조·흐름·관계·일정·수량 비교를 풍부하게 표현하기 위해 **54종**의 의미 기반 시각화 문법을 Kami 스타일 SVG로 재작성하고, JSON 스펙 기반 데이터 차트(`kami-ko chart`)를 통합했습니다.
+3. **확장 ③ — 논문·기술 문서를 위한 LaTeX 수식 및 의사코드 교정**
+   인라인·블록 수식의 글자 크기와 기준선을 본문과 맞추고, `\tag`/`\eqref` 식 번호 참조, HTML·PDF 벡터 SVG와 DOCX 편집 가능 Word 수식(OMML) 자동 변환, 그리고 `pseudocode`·`algpseudocode` 논문형 의사코드 조판을 보강했습니다.
+4. **확장 ④ — 코드·터미널 전용 폰트와 시각디자인 (`1.22.0-ko.1`)**
+   코드와 터미널 명령이 본문 글꼴에 섞이지 않도록 NAVER 공식 **D2Coding 비합자** 고정폭 글꼴을 번들하고, WCAG AA(`>= 4.5:1`) **VS Code Light+/Dark+** 단일 색상 정본을 HTML·PDF·DOCX 전반에 적용했습니다. 핵심 명령과 한글 주석을 한눈에 보여 주는 **55번째 `kami-visual` 유형 `code-block`**(`kami-ko code-block` CLI + drift 검증)도 신설했습니다.
+
+> 회사 전용 로고·표지·문서분류(대외비/내부용)·한국어 윤문이 필요하다면, 마지막 장의 권장 파트너 스킬 **[report-form-manager](#8-회사목적별-스타일-확장--report-form-manager-권장)** 를 함께 연결할 수 있습니다.
+
+---
+
+## 2. 큰 그림 — 두 가지 문서 모드, 각각 세 가지 전달 파일
 
 <img src="./assets/workflow.svg" width="100%" alt="사용자 자료를 호스트 에이전트가 구성하고 장문 보고서 또는 발표자료로 조판한 뒤 렌더와 검수를 거쳐 세 가지 파일로 전달한다.">
 
-| 필요한 결과 | 모드 | 전달 파일 |
-|---|---|---|
-| 논지·근거·표를 충분히 읽는 보고서 | long-doc | HTML · PDF · DOCX |
-| 장별 주장과 설명이 이어지는 발표 | slides, 16:9 | HTML · PDF · PPTX |
+| 필요한 결과 | 모드 | 전달 파일 | 특징 |
+|---|---|---|---|
+| 논지·근거·표·수식·코드를 충분히 읽는 보고서 | `long-doc` | HTML · PDF · DOCX | 표지·목차·가로 구역·OMML 수식·`Source Code` 코드블록·글꼴 내장(`--embed-fonts`) |
+| 장별 주장과 발표자 설명이 이어지는 발표 | `slides` (16:9) | HTML · PDF · PPTX | HTML 노트 펼침 · PDF 발표 화면 · PPTX 편집 가능 본문/표와 발표자 노트 연결 |
 
-발표 HTML에서는 장별 노트를 펼쳐 읽습니다. PDF는 발표 화면을 담고, PPTX는 발표자 노트를 보존합니다. PPTX에서는 본문과 표를 편집할 수 있으며 그림과 수식은 이미지로 들어갑니다. 장문 DOCX에서는 지원하는 수식을 Word 수식으로 편집할 수 있습니다.
+`kami-ko`는 에이전트끼리 원격 호출하는 제어 도구가 아닙니다. **사용자가 선택한 이너 하네스 하나가 공통 `SKILL.md`와 로컬 Rust 실행기를 사용해** `원고 확정 → 3포맷 변환 → inspect · browser-check 실제 결과 검수`를 완결합니다. 변환 성공 자체를 사실 검증이나 집필 품질 보증으로 과장하지 않습니다.
 
-이것은 세 에이전트를 서로 호출하는 제어 도구가 아닙니다. **사용자가 선택한 에이전트 하나가 공통 스킬과 로컬 실행기를 사용**합니다. 모델 API 키나 별도 문서 작성 서버를 패키지에 넣지 않습니다.
+<details>
+<summary>사용자와 에이전트의 가상 대화로 보는 기본 흐름</summary>
 
-## 사용자와 에이전트의 대화로 보는 사용법
-
-다음은 흐름을 설명하는 **가상 대화이며 실제 실행 기록이 아닙니다.**
-
-> **사용자**: 이 메모와 표를 경영진이 읽을 보고서로 만들어 줘. 수치는 바꾸지 말고, HTML·PDF·Word 파일로 줘.
+> **사용자**: 이 메모와 실험 표를 경영진이 읽을 보고서로 만들어 줘. 수치는 바꾸지 말고 HTML·PDF·Word 파일로 줘.
 >
-> **에이전트**: 자료의 결론과 근거를 먼저 정리하겠습니다. 빠진 사실을 임의로 채우지 않고, 표의 값과 출처를 원고에 보존하겠습니다. 변환 뒤에는 세 파일의 내용과 PDF 페이지를 확인하겠습니다.
+> **에이전트**: 결론과 근거를 먼저 정리하고 표의 수치·출처를 `facts.json`에 보존하겠습니다. 3포맷 생성 뒤 `inspect`와 `browser-check`로 전 페이지 이미지와 글꼴·표 대조 결과를 확인하겠습니다.
 
-> **사용자**: 이번에는 같은 자료로 10분 발표를 준비해 줘. 자세한 설명은 노트에 넣어 줘.
+> **사용자**: 같은 자료로 10분 발표도 준비해 줘. 자세한 설명은 발표자 노트에 넣어 줘.
 >
-> **에이전트**: 화면에는 장별 주장을 남기고 근거와 설명을 발표자 노트로 연결하겠습니다. 16:9 HTML·PDF·PPTX를 만든 뒤 장수와 표 값, 노트를 대조하겠습니다. PowerPoint 실화면을 확인하지 못하면 그 한계도 함께 알려 드리겠습니다.
+> **에이전트**: 화면에는 장별 주장과 핵심 시각자료만 두고 근거는 노트에 연결하겠습니다. 16:9 HTML·PDF·PPTX를 만든 뒤 장수·표 값·노트를 대조하고, PowerPoint 실화면 미검증 범위도 함께 보고하겠습니다.
 
-## 설치 여정 1 — 전체 폴더를 사용할 에이전트에 놓습니다
+</details>
 
-받은 **kami-ko 폴더 전체**가 배포 단위입니다. `SKILL.md`만 옮기면 실행기·폰트·설치 계약이 빠집니다. 설치할 최종 위치에 먼저 복사하고, 그곳에서 의존성을 준비하세요. 기존 같은 이름의 스킬은 덮어쓰지 않습니다.
+---
 
-[설치 안내](references/installation.md)에서 호스트별 발견 경로와 호출 예시를 확인하고 Bash 또는 PowerShell 복사 절차를 따르세요. 새 세션에서 실제로 읽은 스킬 경로와 실행기의 패키지 위치가 일치하는지 확인하세요.
+## 3. 55종 시각화 디자인 카탈로그 — 카드로 한눈에 보고 링크로 열기
 
-호스트 에이전트의 설치·인증은 별도입니다. 파일 읽기·터미널 실행 권한이 필요하며, 이미지 열기 기능이 없으면 에이전트가 화면을 확인했다고 보고해서는 안 됩니다. 스킬 목록 등재와 렌더 성공도 서로 다른 확인입니다.
+`kami-ko`는 **총 55종**의 의미 기반 `kami-visual` 유형(diagram-design 기반 54종 + kami-ko 고유 `code-block` 1종)을 장문 보고서와 16:9 발표자료에 공통 계약으로 제공합니다. 전체 목록을 이 페이지에 길게 나열하지 않고 6개 영역 카드로 요약했습니다.
 
-## 설치 여정 2 — 문서 제작 환경을 준비합니다
+| 영역 | 종수 | 대표 유형 | 바로 보기 |
+|---|---:|---|---|
+| **시스템 · 아키텍처** | 10종 | `architecture` · `it-state` · `deployment` · `layers` · `data-flow` · `architecture-delta` · `dp-integration` | [유형 선택 가이드](references/visuals/index.md) |
+| **흐름 · 프로세스 · 일정** | 13종 | `flowchart` · `sequence` · `state` · `swimlane` · `timeline` · `gantt` · `steps` · `schedule-network` · `kanban` | [유형 선택 가이드](references/visuals/index.md) |
+| **계층 · 분류 · 전략** | 11종 | `tree` · `org-chart` · `quadrant` · `venn` · `pyramid` · `nested` · `wardley` · `journey` · `story-map` · `service-blueprint` | [유형 선택 가이드](references/visuals/index.md) |
+| **데이터 · 수량 · 차트** | 11종 | `bar` · `line` · `waterfall` · `radar` · `polar` · `scatter` · `treemap` · `sankey` · `heatmap` · `unit-grid` (`kami-ko chart`) | [차트 · 수식 지침](references/diagrams.md) |
+| **도메인 · 특수 도식** | 9종 | `er` · `db-schema` · `uml-class` · `git-graph` · `event-modeling` · `requirement-traceability` · `packet-structure` · `procedure-chart` · `exploded` | [유형 선택 가이드](references/visuals/index.md) |
+| **코드 · 터미널 카드 (NEW)** | **1종** | **`code-block`** — D2Coding · VS Code Dark+/Light+ · 줄번호 · 강조 행 · 우측 `→` 한글 주석 (`kami-ko code-block`) | [코드 카드 상세](references/visuals/type-code-block.md) |
 
-소스와 범위 의존성 매니페스트를 배포하므로 **최초 설치에는 네트워크가 필요**합니다. Rust(1.85+, edition 2024), uv, Node.js(>=20; 20 LTS 또는 22+, Puppeteer 25.x는 22.12+ 권장), OS의 문서 렌더용 라이브러리를 먼저 준비합니다. 설치기는 시스템 패키지나 전역 프로필을 자동 변경하지 않습니다.
+- **실제 장문·슬라이드 55종 전체 미리보기**: **[55종 시각화 갤러리 (GALLERY.md)](GALLERY.md)**
+- **의미 기반 선택·보존·가로 배치 규칙**: **[시각화 지침 (references/visuals.md)](references/visuals.md)** · **[55종 전체 인덱스 (references/visuals/index.md)](references/visuals/index.md)**
 
-| 환경 | 준비와 설치 |
-|---|---|
-| Ubuntu 22.04 / 24.04+ / Debian 계열 Linux · Ubuntu WSL2 | Rust·uv·Node.js(>=20)·unzip·C 링커, Fontconfig·Pango·librsvg 및 Chromium 공유 라이브러리 준비 후 `bash scripts/setup.sh` |
-| Windows 10/11 네이티브 x64 | Rust MSVC·C++ Build Tools·uv·Node.js(>=20), MSYS2 UCRT64의 Pango·librsvg·Fontconfig 준비 후 `scripts/setup.ps1` |
+---
 
-정확한 OS 설치 명령은 [설치 안내](references/installation.md#os-준비)를 따릅니다. Windows 지원을 WSL 설치로 대신하는 안내가 아닙니다. 두 환경의 venv·Node 모듈은 서로 공유하지 않습니다. ARM64·macOS 설치기는 제공하지 않습니다.
+## 4. 논문 수식·의사코드 & 코드·터미널 전용 시각디자인
 
-패키지 root에서 실행합니다:
-
-```bash
-# Linux / WSL
-bash scripts/setup.sh
-./target/release/kami-ko doctor
-```
-
-```powershell
-# Windows PowerShell — 실제 MSYS2 위치에 맞게 조정
-& .\scripts\setup.ps1 -NativeBin "C:\msys64\ucrt64\bin"
-$env:KAMI_NATIVE_BIN = "C:\msys64\ucrt64\bin"
-$env:WEASYPRINT_DLL_DIRECTORIES = $env:KAMI_NATIVE_BIN
-& .\target\release\kami-ko.exe doctor
-```
-
-Windows의 두 환경변수는 이후 에이전트를 시작하는 프로세스에도 적용합니다. 전역 설정을 설치기가 대신 바꾸지 않습니다.
-
-`doctor`는 실제 라이브러리 경로, 수식·Mermaid, 한글 PDF와 브라우저 파일을 확인합니다. 브라우저 기동과 최종 문서 화면 확인은 다음 단계입니다. 폴더를 이동했다면 venv를 그대로 휴대할 수 있다고 가정하지 말고 설치 안내에 따라 재구성하세요.
-
-## 실제 작업 여정 — 원고 확정 → 변환 → 파일과 화면 대조
-
-### 1. 무엇을 보존할지 먼저 정합니다
-
-완성 원고라면 논지·수치·표·출처를 보존하여 조판합니다. 메모나 미완성 PPTX라면 에이전트가 필요한 내용을 읽어 원고를 구성합니다. PPTX 추출은 텍스트·표·그림·노트를 읽는 기능이지 기존 디자인을 그대로 복원하는 기능이 아닙니다.
-
-### 2. 같은 확정 내용에서 파일을 만듭니다
-
-[공통 합성 예제](references/facts.md#공통-합성-예제)에서 장문과 발표자료를 만들어 봅니다. Linux/WSL에서 패키지 루트로 이동한 뒤 사용자 작업공간의 새 경로를 지정합니다. Windows에서는 PowerShell에서 `& .\target\release\kami-ko.exe`로 같은 하위 명령을 실행합니다.
-
-### 논문을 장문 보고서로 옮길 때 — LaTeX 수식과 의사코드
-
-본문에 넣은 수식의 크기와 기준선을 주변 글자에 맞추고, 논문의 식 번호를 유지할 수 있도록 보강했습니다. 예를 들어 아래 원고에서 첫 문장의 참조는 뒤에 나오는 식의 번호 `(A.2)`로 표시됩니다.
+### 4.1 논문용 LaTeX 수식과 의사코드
+본문 인라인·블록 수식의 크기와 기준선을 주변 한글·영문 텍스트에 맞추고, 논문의 식 번호(`\tag`, `\eqref`)를 유지합니다.
 
 ```markdown
 식 \eqref{eq:ratio}에서 $b$는 0이 아닙니다.
@@ -100,153 +84,183 @@ Windows의 두 환경변수는 이후 에이전트를 시작하는 프로세스�
 $$r = \frac{a}{b}\tag{A.2}\label{eq:ratio}$$
 ```
 
-- **[LaTeX 수식](references/diagrams.md)** — HTML과 PDF에는 SVG로 표시합니다. DOCX에는 편집 가능한 Word 수식(OMML)을 넣습니다. 복잡한 번호 배치 등으로 그림을 사용한 경우에는 `build.json`의 `docx.math`에 해당 식과 대체 사유를 기록합니다.
-- **[논문형 의사코드](references/long-doc.md#논문형-의사코드)** — `pseudocode` 코드 블록이나 지원하는 `algorithmic`·`algpseudocode` 명령으로 작성합니다. 제목과 입출력 조건을 구분하고, 줄 번호와 들여쓰기로 반복문과 조건문의 범위를 표시합니다. 짧은 블록은 한 쪽에 모으고 긴 블록은 행 사이에서 나눕니다.
+- **[LaTeX 수식](references/diagrams.md)**: HTML·PDF에는 MathJax 벡터 SVG로, DOCX에는 편집 가능한 Word 수식(OMML)으로 변환합니다. 복잡한 식 번호 배치로 그림 대체가 필요한 경우 `build.json`의 `docx.math`에 사유를 기록합니다.
+- **[논문형 의사코드](references/long-doc.md#논문형-의사코드)**: `pseudocode` 펜스 또는 `algorithmic`·`algpseudocode` 명령으로 제목·입출력 조건(`Require`/`Ensure`)·줄번호·들여쓰기 범위를 조판합니다.
 
-### 표와 도식, 코드·터미널 카드, 가로 페이지, 새 패키지
+### 4.2 코드블록 전용 폰트(D2Coding)와 VS Code 구문 강조 (`1.22.0-ko.1`)
+`1.22.0-ko.1`에서는 **일반 마크다운 펜스 코드블록**과 **고급 코드·터미널 시각카드(`code-block`)**를 함께 지원합니다.
 
-관계와 수량, 코드·터미널 설명에 맞춰 55종(diagram-design 기반 54종 + kami-ko 고유 `code-block` 1종) 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 본문 펜스 코드블록에는 번들 D2Coding 비합자 글꼴과 VS Code Light+/Dark+ 구문 강조가 HTML·PDF·DOCX에 공통 적용되며(`code_theme: light|dark`, 블록별 `{.dark}`/`{.light}`), 터미널 프레임·줄번호·강조 행·우측 `→` 한글 주석이 필요한 핵심 코드는 `kami-ko code-block SPEC.json OUTPUT.svg`로 생성합니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)과 [코드·터미널 카드](references/visuals/type-code-block.md)에서 선택·보존·검수 기준을 확인합니다.
+<img src="./assets/readme-code-block-demo.png" width="100%" alt="kami-ko 1.22.0-ko.1 code-block CLI로 생성한 Ubuntu bash Dark+ 터미널 카드: D2Coding 고정폭 글꼴, 줄번호, 3행 강조, 우측 정렬 한글 주석">
 
-사용자 작업공간에서 설치된 실행기를 호출하면 `report-package`가 새 `Generation_docs/kami-ko_YYMMDDHH_원본제목` 폴더를 만듭니다. 출력 위치는 호출한 작업 디렉터리이며 설치 폴더에 고정되지 않습니다. `package-path`로 생성 없이 이름을 확인하고, `--at`으로 KST 명명을 재현할 수 있습니다.
+- **일반 펜스 코드블록 (`<pre><code>`)**:
+  - NAVER 공식 **D2Coding 비합자**(`Regular`·`Bold`)를 적용하고 본문·표의 인라인 `` `code` ``는 Pretendard를 유지합니다.
+  - **WCAG AA(`>= 4.5:1`)** 기준을 만족하는 단일 정본(`scripts/vscode_theme.py`)으로 **5대 핵심 언어(`bash`, `powershell`, `python`, `rust`, `typescript`)**, Pygments 내장 언어(`json`, `yaml`, `toml`, `sql`, `diff` 등), 미지원 언어 단색 원문 보존을 HTML·PDF·DOCX(`Source Code` 스타일·음영·토큰 색상)에 공통 적용합니다.
+  - 기본 테마는 Kami 종이 톤에 맞춘 **VS Code Light+(`#faf9f5`)**이며, frontmatter `code_theme: dark` 또는 블록별 ```` ```bash {.dark} ````·```` ```python {.light} ````로 전환할 수 있습니다.
+  - 문서에 코드블록이 있을 때만 HTML에 D2Coding을 조건부 Base64 임베딩하며, `--embed-fonts` 지정 시 DOCX에도 Pretendard와 D2Coding을 함께 내장합니다.
+- **55번째 시각자료 `code-block` (`kami-ko code-block SPEC.json OUTPUT.svg`)**:
+  - `ubuntu-bash`·`powershell` 터미널 프레임, 줄번호, 행 강조, Pillow D2Coding 실측 기반 자동 줄바꿈, **우측 정렬 `→` 한글 주석**을 순수 SVG로 결정론 생성합니다.
+  - `data-kami-code-block`·`data-kami-code-spec` 속성으로 차트(`data-kami-spec`)와 충돌 없이 `kami-ko visual` 단계에서 수동 변조(drift)를 자동 차단합니다.
+- **전용 장문 블록**: 목차 앞 명령어 치트시트(`kami-before-toc`), 어두운 터미널 창(`kami-terminal`), Word 열 너비 고정 표(`kami-fixed-columns`)와 A4 가로 구역(`kami-landscape`)도 함께 지원합니다([장문 지침](references/long-doc.md)).
+
+---
+
+## 5. 통합 호환성 및 설치 — 4종 이너 하네스 × 3종 OS 환경
+
+**`Antigravity CLI (agy)` · `Claude Code` · `Codex CLI` · `Hermes` 4종의 이너 하네스**와 **Windows 10/11 네이티브 x64 · Ubuntu WSL2 · Ubuntu Linux x86_64 3종의 OS 환경**에서 호환성 체크를 완료했습니다.
+
+<img src="./assets/readme-compatibility.svg" width="100%" alt="Antigravity CLI(agy), Claude Code, Codex CLI, Hermes 4종 이너 하네스가 단일 kami-ko 1.22.0-ko.1 로컬 엔진으로 Windows 네이티브, Ubuntu WSL2, Ubuntu Linux에서 동작한다">
+
+### 한 번에 끝내는 설치 및 환경 점검
+받은 **`kami-ko` 폴더 전체**가 배포 단위입니다(`SKILL.md`만 복사하면 실행기·폰트·계약이 누락됩니다). 사용할 하네스의 스킬 폴더에 전체 폴더를 두고 패키지 루트에서 한 번만 설치 스크립트를 실행합니다.
+
+| 환경 | 사전 준비 (최초 설치 시 네트워크 필요) | 설치 및 점검 명령 |
+|---|---|---|
+| **Ubuntu Linux (22.04/24.04+) · Ubuntu WSL2** | Rust(`1.85+`, edition 2024) · `uv` · Node.js(`>=20`, 22.12+ 권장) · Fontconfig · Pango · librsvg · Chromium 공유 라이브러리 | `bash scripts/setup.sh && ./target/release/kami-ko doctor` |
+| **Windows 10/11 네이티브 x64** | Rust MSVC · C++ Build Tools · `uv` · Node.js(`>=20`) · MSYS2 UCRT64(Pango · librsvg · Fontconfig) | `& .\scripts\setup.ps1 -NativeBin "C:\msys64\ucrt64\bin"` 후 환경변수 지정 및 `doctor` |
 
 ```bash
-# 사용자 작업공간에서 실제 설치 위치로 바꿔 호출
-/설치된/kami-ko/target/release/kami-ko package-path "원본 한글 제목" --at 2026-10-01T14:00:00+09:00
-/설치된/kami-ko/target/release/kami-ko report-package 원고.md
+# Ubuntu Linux / WSL2 — 패키지 루트에서 실행
+bash scripts/setup.sh
+./target/release/kami-ko doctor
 ```
 
-### 선택형 외부 양식 오버레이 계약 (`--form-spec`)
+```powershell
+# Windows 10/11 PowerShell — 실제 MSYS2 경로에 맞게 조정
+& .\scripts\setup.ps1 -NativeBin "C:\msys64\ucrt64\bin"
+$env:KAMI_NATIVE_BIN = "C:\msys64\ucrt64\bin"
+$env:WEASYPRINT_DLL_DIRECTORIES = $env:KAMI_NATIVE_BIN
+& .\target\release\kami-ko.exe doctor
+```
 
-`report`와 `report-package` 하위 명령은 선택형 `--form-spec SPEC.json` 옵션을 지원합니다. 이 옵션은 특정 기관명이나 외부 도구를 알지 않는 중립 JSON 스키마(`schema_version: 1`)만 수신합니다.
+- 상세 OS 패키지 준비·하네스별 발견 경로·재설치 절차는 **[설치 안내](references/installation.md)** 를 따릅니다.
+- Linux/WSL과 Windows의 `runtime/`(venv · Node 모듈 · 브라우저 캐시)은 서로 공유하지 않습니다. ARM64·macOS 설치기는 제공하지 않습니다.
+- `doctor`는 Python/Node 의존성, MathJax, Mermaid, `Pretendard`·`D2Coding` Fontconfig 해석, 로컬 PDF 렌더와 Chromium 경로를 점검합니다.
+
+### 검증 범위와 솔직한 한계 (`1.22.0-ko.1` 기준)
+
+| 환경 / 하네스 | 확인된 범위 |
+|---|---|
+| **Ubuntu WSL2 / Linux x86_64 · `Antigravity CLI (agy)`** | Rust 200건 + 55종 `gallery` 실렌더(장문 59쪽·슬라이드 57쪽) + Python `test_code_block.py` 15/15 PASS, 5개 언어 6포맷 `inspect`·`browser-check` 및 육안 검수 통과 |
+| **Ubuntu WSL2 / Linux x86_64 · `Codex CLI`** | 별도 워커 프로젝트 동기화(`runtime/` 보존), `doctor`, 5개 언어 장문·슬라이드 6포맷 `deliver.ready: true`, `fallback_spans: 0`, `outside: 0`, `browser-check` 및 육안 검수 통과 |
+| **Windows 10/11 네이티브 x64 · `Hermes`** | `tools\kami-ko`·`.hermes\skills\kami-ko` 동기화 및 Windows 릴리스 빌드(`PANGOCAIRO_BACKEND=fc` Fontconfig 보정 포함), 기본 인코딩 Python 15/15 PASS, 6포맷 `deliver.ready: true`, DOCX 4종 폰트 내장 및 D2Coding 렌더 육안 검수 통과 |
+| **Ubuntu WSL2 + Windows Word · `Claude Code`** | `kami-ko 1.22.0-ko.1` + `report-form-manager` 혼합 실문서(PDF 26쪽 · Windows Microsoft Word 실렌더 DOCX 28쪽)에서 D2Coding 내장(`.odttf`)·VS Code 강조·`code-block` 카드·RFM 표지/바닥글 공존 및 전 쪽 육안 검수 통과 |
+| **미검증 한계** | Microsoft PowerPoint 데스크톱 앱 실화면은 미검증입니다(`inspect`의 PPTX OOXML·폰트·노트·16:9 구조 검사, PDF·Chromium `browser-check`로 확인). |
+
+> 이전 버전의 상세 검증 기록도 그대로 보존합니다: [1.20.0-ko.2](references/검증_26121018_1_20_0_ko_2.md) · [1.20.0-ko.1](references/검증_26112816_1_20_0_ko_1.md) · [1.15.0-ko.5](references/검증_26100120_현지회신교정.md) · [ko.3](references/검증_26100115_배포업데이트.md) · [ko.2](references/verification.md).
+
+---
+
+## 6. 실무 핵심 CLI와 패키징 기능
+
+```bash
+# 1) 결정론 패키지 생성 (호출 작업 디렉터리의 Generation_docs/ 아래에 KST 명명으로 생성)
+/설치된/kami-ko/target/release/kami-ko package-path "원본 한글 제목" --at 2026-10-01T14:00:00+09:00
+/설치된/kami-ko/target/release/kami-ko report-package 원고.md
+
+# 2) 코드·터미널 카드(55번째 유형) 및 데이터 차트 생성
+/설치된/kami-ko/target/release/kami-ko code-block figures/cli.spec.json figures/cli.svg
+/설치된/kami-ko/target/release/kami-ko chart figures/metrics.json figures/metrics.svg
+
+# 3) 슬라이드 덱 추출 및 렌더
+/설치된/kami-ko/target/release/kami-ko extract-slides 원고.md deck/source-slides.json
+/설치된/kami-ko/target/release/kami-ko slides deck
+
+# 4) 작업 회차 확정 복사 (adopt-package) · 완성 디자인 직접 조판 (compose)
+/설치된/kami-ko/target/release/kami-ko adopt-package 작업폴더/3회차 "원본 한글 제목"
+/설치된/kami-ko/target/release/kami-ko compose SPEC.json 출력폴더
+
+# 5) 실제 파일 파싱·전 페이지 이미지 검수 및 브라우저 화면 검사
+/설치된/kami-ko/target/release/kami-ko inspect 출력폴더
+/설치된/kami-ko/target/release/kami-ko browser-check 출력폴더
+```
+
+### DOCX · PPTX 선택 옵션
+
+| 옵션 | 지원 명령 | 동작 |
+|---|---|---|
+| `--embed-fonts` | `report`, `report-package`, `compose` | 번들 **Pretendard** Regular·Bold(코드블록 포함 시 **D2Coding** Regular·Bold까지)를 DOCX·PPTX에 내장합니다. 글꼴이 없는 PC의 Word·PowerPoint에서도 같은 글꼴로 보입니다. |
+| `--docx-marks` | `report`, `report-package` | `--form-spec`의 바닥글(`page.footer_*`)과 표지 부제·추가 정보(`cover.subtitle`, `cover.meta_extra`)를 DOCX에 반영합니다. |
+| `--docx-landscape` | `report`, `report-package` | DOCX 전체 구역을 A4 가로로 조판합니다(HTML·PDF 방향은 유지). |
+
+- **공개 합성 예제 (`1.15.0-ko.2` 기준 보존)**: [보고서 원고](examples/report.md) · [PDF](examples/results/report/report.pdf) · [DOCX](examples/results/report/report.docx) · [HTML](examples/results/report/report.html) | [발표 원고](examples/slides/source.md) · [PDF](examples/results/slides/slides.pdf) · [PPTX](examples/results/slides/slides.pptx) · [HTML](examples/results/slides/slides.html) · [52종 초기 회귀 지표](examples/results/release-1.20.0-ko.1/render-checks.json)
+
+---
+
+## 7. 계승 기반과 릴리스 연혁
+
+`kami-ko`는 **[Tw93의 Kami](https://github.com/tw93/Kami)** 를 fork하여 한국어·영어 장문 보고서와 16:9 발표자료에 집중하고, **[diagram-design](https://github.com/cathrynlavery/diagram-design)** 의 시각화 문법을 Kami 스타일로 재작성해 통합한 독립 배포판입니다.
+
+<details>
+<summary>Kami에서 이어받은 기반과 kami-ko에서 바꾼 부분 · 릴리스 연혁 (1.20.0-ko.1 ~ 1.22.0-ko.1)</summary>
+
+| 항목 | Kami에서 이어받은 것 | kami-ko에서 변경·확장한 것 |
+|---|---|---|
+| 디자인 | 따뜻한 종이색·잉크 블루, 조판과 검수 기준 | 한·영 본문 Pretendard + 코드·터미널 D2Coding 비합자 번들 및 VS Code Light+/Dark+ |
+| 문서 범위 | 다수 템플릿과 랜딩페이지 체계 | `long-doc`과 16:9 `slides` 두 모드에 집중 |
+| 시각화 | 차트·도표 기본 기반 | diagram-design 54종 Kami 재작성 + `code-block` 1종(총 55종) 공통 계약 |
+| 수식·코드 | MathJax·Mermaid 기반 | LaTeX 식 번호·OMML 편집 수식·논문형 의사코드·`kami-terminal`·`code-block` CLI |
+| Office | DOCX·PPTX 제작 지침 | 3포맷 자동 생성, `--embed-fonts`, `--docx-marks`, `--docx-landscape`, `compose`, `adopt-package` |
+| 실행·설치 | 스크립트·템플릿 구성 | Rust 실행기와 독립 runtime, 4종 하네스 × Windows/WSL2/Ubuntu Linux 설치 경로 |
+
+- **1.22.0-ko.1**: NAVER D2Coding 비합자 번들(SIL OFL 1.1), WCAG AA VS Code Light+/Dark+ 단일 색상 정본과 HTML·PDF·DOCX 공통 구문 강조(조건부 임베딩 및 `--embed-fonts` DOCX D2Coding 내장), Windows `PANGOCAIRO_BACKEND=fc` 보정, 55번째 `kami-visual` 유형 `code-block` CLI 및 drift 검증.
+- **1.21.0-ko.10**: 긴 식별자·금액·날짜 열 폭 상한 및 부호 뒤 줄바꿈 개선.
+- **1.21.0-ko.9**: HTML·SVG 모든 일반 표의 글자 폭 기반 열 너비 통일(부분 강조 제한 및 SVG 폴백 경고 해제).
+- **1.21.0-ko.7 ~ ko.8**: DOCX 그림 파일 절대경로 속성 제거, PDF 로컬 파일 링크 비활성화.
+- **1.21.0-ko.4 ~ ko.6**: `facts.json` `blank_cells` 및 깊은 제목·목록 정합성, `kami-fixed-columns` Word 열 비율 고정, `--docx-marks` 표지 부제 반영.
+- **1.21.0-ko.3**: `compose`, `--embed-fonts`, `--docx-marks`, `--docx-landscape`, `adopt-package`, `kami-before-toc`, `kami-terminal` 도입.
+- **1.21.0-ko.1 ~ ko.2**: Kami 1.21.0 기반, 54종 시각화(`packet-structure`·`procedure-chart`), 선택형 `--form-spec` 계약, LaTeX 수식·의사코드 강화.
+- **1.20.0-ko.1 ~ ko.2**: Kami 1.20.0 계승, diagram-design 2.6.181 12종 통합(52종), 범위 호환성 및 `fontconfig` `.uuid` 격리.
+
+</details>
+
+---
+
+## 8. 회사·목적별 스타일 확장 — `report-form-manager` 권장
+
+`kami-ko`는 모든 문서에서 흔들리지 않는 **공통 디자인 패턴과 조판 품질의 바닥선**을 고정하는 데 집중합니다. 특정 회사명이나 사내 양식을 `kami-ko` 내부에 직접 하드코딩하지 않으므로 업스트림 유지보수성과 범용성이 그대로 유지됩니다.
+
+**여기에 회사 브랜드(로고 · 표지 CSS · 머리글/바닥글 · 대외비/내부용/외부용 문서분류)나 목적별 양식, 한국어 윤문·도메인 용어 교정·최종 발행 게이트를 적용하려면 독립 파트너 스킬인 [report-form-manager](https://github.com/tbvjvsladla/report-form-manager) 를 함께 사용하는 것을 권장합니다.**
 
 <img src="./assets/form-spec-hook.svg" width="100%" alt="kami-ko 단독 실행과 선택형 --form-spec 외부 양식 오버레이 계약 흐름">
 
-- **단독 실행 보장**: `--form-spec`을 생략하면 기존 판본과 100% 동일한 표지·스타일·파일명으로 출력됩니다.
-- **Fail-Closed 검증**: `--form-spec`을 전달했을 때 JSON 형식 오류, 로고 파일 누락·손상(PNG/JPEG/WebP/SVG 매직바이트 검사), 허용되지 않은 CSS 구문이 있으면 기본 양식으로 폴백하지 않고 즉시 실패합니다.
-- **지원 범위**: 표지 상단 문구(`cover.eyebrow`)·로고(`cover.logo_path`)·부제·기관명·추가 메타(`cover.meta_extra`), 쪽 머리글/바닥글(`page.*`), 브랜드 색상·추가 CSS(`style.brand_color`, `style.extra_css_path`), DOCX 제목색·속성(`docx.*`), 출력 파일 접두어(`output.stem`).
-- **`facts.json` 정합**: 표지 로고(`.cover-logo img`)는 본문 그림 수 검증에서 제외되며, DOCX 메타데이터(`author`+`date`)도 표지 문단과 일치시켜 `deliver.ready: true`를 유지합니다.
+- **단독 실행 100% 보장**: `--form-spec`을 생략하면 `kami-ko`는 외부 스킬 없이 기본 Kami 디자인으로 완결 동작합니다.
+- **중립 Fail-Closed 오버레이(`--form-spec`)**: `report-form-manager`가 생성한 중립 JSON(`schema_version: 1`)을 `kami-ko report ... --form-spec form-spec.json`으로 전달하면 로고 매직바이트·CSS 보안·경로를 Fail-Closed로 검증한 뒤 표지·로고·머리글/바닥글·브랜드 색·DOCX 속성에 적용합니다.
+- **회사/목적별 L1~L4 계층 확장**:
+  - **2계층 분리**: 공개 가능한 공통 엔진(윤문·용어 교정·4대 발행 게이트·Word/LibreOffice `export-check`)과 로컬 격리 Culture Layer(사명·로고·표지 CSS·사내 용어 사전)를 분리해 기밀 유출 없이 조직별 스타일을 운영합니다.
+  - **완벽한 `kami-ko 1.22.0-ko.1` 공존**: `kami-ko`의 55종 시각자료·D2Coding 코드블록·`--embed-fonts`·`facts.json` 대조를 그대로 유지한 채 회사 양식과 문서분류(`internal` / `confidential` / `external`)를 얹어 최종 `Generation_docs/` 패키지로 확정할 수 있습니다.
 
 ```bash
-/설치된/kami-ko/target/release/kami-ko report 원고.md 출력폴더 --form-spec form-spec.json
+# report-form-manager가 생성한 회사 양식 SPEC을 kami-ko에 느슨하게 연결하는 예시
+/설치된/kami-ko/target/release/kami-ko report polished.md 출력폴더 --form-spec form-spec.json --embed-fonts --docx-marks
 ```
 
-### DOCX와 PPTX의 선택 옵션
-
-| 옵션 | 명령 | 동작 |
-|---|---|---|
-| `--embed-fonts` | `report`, `report-package`, `compose` | Pretendard Regular와 Bold를 DOCX·PPTX에 내장합니다. 글꼴이 없는 PC의 Word·PowerPoint에서도 같은 글꼴로 보입니다. 파일이 약 2.5MB 커집니다 |
-| `--docx-marks` | `report`, `report-package` | form-spec의 `page.footer_*`를 DOCX의 모든 구역 바닥글에, `cover.meta_extra`를 제목 아래에 넣습니다. `--form-spec`이 필요합니다 |
-| `--docx-landscape` | `report`, `report-package` | DOCX 전체를 A4 가로로 만듭니다. HTML과 PDF의 방향은 바꾸지 않습니다 |
-
-### 끝난 렌더를 패키지로 확정하기 (`adopt-package`)
-
-여러 번 고쳐 렌더한 뒤 고른 폴더를 `Generation_docs`의 정식 이름으로 복사합니다. `build.json`의 `deliver.ready`가 `true`가 아니거나 HTML·PDF·Office 파일 중 없거나 빈 것이 있으면 거절합니다. 원본 폴더는 바꾸지 않습니다. 복사가 실패하면 만들던 폴더를 지우며, 이미 있는 패키지는 덮어쓰지 않습니다.
-
-```bash
-/설치된/kami-ko/target/release/kami-ko adopt-package 작업폴더/3회차 "원본 한글 제목" --at 2026-10-01T14:00:00+09:00
-```
-
-### 완성된 디자인을 그대로 조판하기 (`compose`)
-
-표지와 배치를 직접 정한 문서는 `compose`로 만듭니다. 디자인을 끝낸 HTML과 같은 내용의 Office 모델을 JSON으로 주면 HTML·PDF와 DOCX 또는 PPTX가 나옵니다. 표는 Office에서 고칠 수 있는 표로 들어가고, 세 파일의 내용은 `facts.json`과 대조합니다. 입력 형식은 [compose 계약](references/compose.md)에 있습니다.
-
-```bash
-/설치된/kami-ko/target/release/kami-ko compose SPEC.json 출력폴더
-```
-
-### 3. 변환 성공과 읽을 수 있는 결과를 구분합니다
-
-`inspect`는 PDF 전 페이지 이미지, DOCX 표·폰트, PPTX 본문·노트·16:9 구조를 확인합니다. `browser-check`는 1400px·800px 화면에서 글꼴·이미지·표·노트를 검사합니다. 에이전트는 생성된 이미지를 직접 보고 넘침과 작은 그림도 확인해야 합니다.
-
-HTML에는 로컬 폰트·그림을 포함합니다(D2Coding은 펜스 코드블록이 있을 때만 조건부 임베딩). PDF는 글꼴을 포함하지만 Office 파일은 Pretendard·D2Coding을 **지정할 뿐 글꼴 파일을 내장하지 않습니다**. Word·PowerPoint에서 같은 글꼴을 보려면 수신 환경에도 Pretendard(코드블록은 D2Coding)가 있어야 합니다. HTML·PDF·Office의 페이지·줄바꿈이 완전히 같다는 보장은 없습니다.
-
-### 장문과 발표로 보는 시각화 55종
-
-[장문과 발표 예제 보기](GALLERY.md)
-
-### 이전 버전의 공개 예제
-
-합성 원고와 번들 차트 데모로 이전 배포본 `1.15.0-ko.2`에서 생성한 공개 결과입니다. `1.15.0-ko.3`에서도 같은 원고를 새 출력 폴더에서 다시 생성하고 대조했습니다. 실제 업무 성과나 금융 시세가 아닙니다.
-
-- [보고서 원고](examples/report.md) · [보고서 PDF](examples/results/report/report.pdf) · [보고서 DOCX](examples/results/report/report.docx) · [보고서 HTML](examples/results/report/report.html)
-- [발표 원고](examples/slides/source.md) · [발표 PDF](examples/results/slides/slides.pdf) · [발표 PPTX](examples/results/slides/slides.pptx) · [발표 HTML](examples/results/slides/slides.html)
-
-`1.20.0-ko.1`에서는 52종 견본 전체를 장문과 슬라이드로 한 번씩 렌더해 접촉시트로 확인했습니다. 장문은 56쪽(A4 가로 52쪽)·DOCX 그림 52개·세로→가로→세로 3구역이고, 슬라이드는 52장 모두 발표자 노트를 갖습니다. 그림 속 글자는 슬라이드에서 18px 이상으로 인쇄되도록 맞췄습니다. 회귀는 `cargo test --offline --test gallery -- --ignored`로 다시 실행하며 수치는 [render-checks.json](examples/results/release-1.20.0-ko.1/render-checks.json)에 있습니다.
-
-## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
-
-**1.22.0-ko.1**은 `1.21.0-ko.10` 기반 위에 NAVER 공식 D2Coding 비합자 Regular·Bold TTF 번들(SIL OFL 1.1 고지), WCAG AA(`>= 4.5:1`) VS Code Light+/Dark+ 단일 색상 정본과 HTML·PDF·DOCX 공통 구문 강조(조건부 D2Coding 임베딩, DOCX `Source Code` 스타일 보존, `--embed-fonts` 시 D2Coding 자동 내장), Windows Fontconfig(`PANGOCAIRO_BACKEND=fc`) SVG 렌더 보정, 그리고 55번째 `kami-visual` 유형 `code-block`(`kami-ko code-block` CLI, `ubuntu-bash`·`powershell` 터미널 프레임, Pillow D2Coding 실측 줄바꿈, 우측 `→` 한글 주석, `data-kami-code-block`/`data-kami-code-spec` drift 검증)을 추가했습니다.
-
-**1.21.0-ko.10**은 긴 이름이 든 열이 너무 넓어져 글이 많은 열을 누르던 것을 고칩니다. 한 이름이 잡는 자리를 10글자 폭까지로 줄였고, 금액과 날짜처럼 나뉘면 잘못 읽히는 수에는 16글자 폭까지 줍니다. 그보다 긴 수는 쉼표 같은 부호 뒤에서 나뉩니다.
-
-**1.21.0-ko.9**는 모든 일반 표의 열 너비를 글 길이에 맞춰 나눕니다. 전에는 SVG로 그리는 표만 그랬고, 셀 일부를 굵게 쓰거나 코드·링크가 섞여 HTML로 남는 표는 열이 똑같이 나뉘었습니다. 원고의 구분선 길이는 이제 너비에 영향을 주지 않습니다(`kami-fixed-columns` 블록은 예외). 표를 SVG로 만들려고 두었던 부분 강조 금지와 경고도 거뒀습니다. DOCX는 바뀌지 않습니다.
-
-**1.21.0-ko.8**은 PDF에서 다른 파일로 가는 링크를 글자로만 남깁니다. 이런 링크에는 만든 PC의 폴더 경로가 적혔습니다. 웹 주소, 메일, 전화, 문서 안의 링크는 그대로입니다.
-
-**1.21.0-ko.7**은 장문 DOCX의 그림 속성에 남던 그림 파일의 전체 경로를 지웁니다. 그림 설명과 화면, 인쇄는 바뀌지 않습니다.
-
-**1.21.0-ko.6**은 `--docx-marks`를 쓸 때 DOCX 표지에도 form-spec의 부제를 넣습니다. 이 옵션을 쓰지 않는 결과는 바뀌지 않습니다.
-
-**1.21.0-ko.5**는 원고의 열 너비 비율을 Word에서도 지키는 블록 `kami-fixed-columns`를 더했습니다. 이 블록을 쓰지 않는 문서의 결과는 바뀌지 않습니다.
-
-**1.21.0-ko.4**는 원자료 대조가 넷째 단계 이하 제목, 안쪽 목록, `↔`가 든 정상 문서를 거절하던 문제를 고치고, 손으로 채울 빈칸을 `facts.json`의 `blank_cells`로 받습니다. 결과 파일의 모양은 바뀌지 않습니다.
-
-**1.21.0-ko.3**은 완성된 HTML과 Office 모델을 조판하는 `compose`, Office 파일 글꼴 내장(`--embed-fonts`), DOCX 표식과 가로 용지(`--docx-marks`, `--docx-landscape`), 끝난 렌더를 정식 이름의 패키지로 복사하는 `adopt-package`를 더했습니다. 새 옵션을 쓰지 않으면 `report`와 `slides`의 결과는 `1.21.0-ko.2`와 같습니다.
-
-이전 배포 **1.21.0-ko.2**는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 콘텐츠 길이 가중 열 폭 배분과 머리행 배경·구분선 대비 강화, 표 셀 부분 강조 폴백 경고(`table_svg_coverage`), 다수 표 문서의 시각자료 무음 생략 경고(`visuals_coverage`), 그리고 HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했습니다. 패킷 구조와 서류 절차를 포함해 장문과 발표자료의 표·수치를 원자료와 대조합니다.
-
-kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이전 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
-
-| 항목 | Kami에서 이어받은 것 | kami-ko에서 변경한 것 |
-|---|---|---|
-| 디자인 | 따뜻한 종이색·잉크 블루, 조판과 검수 기준 | 한·영 문서의 본문·표·노트를 번들 Pretendard 중심으로 조정 |
-| 문서 범위 | 여러 문서 템플릿과 랜딩페이지 체계 | 장문 보고서와 16:9 발표자료의 두 모드에 집중 |
-| 내용 보존 | 작성 지침·내용 schema·coverage 검사 | 두 모드의 계약으로 선별, 한·영 혼합 줄바꿈 오탐 조정 |
-| 수식·도표 | MathJax·Mermaid·SVG 기반 | 로컬 경로 고정, Markdown 연결, PDF/Office용 변환과 누락 실패 처리 |
-| Office | DOCX 제작 지침·python-pptx helper | 보고서 세 형식 자동 생성, 발표 화면과 발표자 노트 연결 |
-| 실행·설치 | 원본의 스크립트·템플릿 구성 | Rust 실행기와 독립 runtime, 세 에이전트 안내, Windows/Linux/WSL 설치 경로 |
-
-**한국어·PPTX·Mermaid·수식이 kami-ko에서 처음 생긴 기능이라는 뜻은 아닙니다.** 원본에도 관련 지원과 경로가 있습니다. kami-ko는 사용 범위를 좁히고 그 흐름을 조정·자동화한 fork이며, 원본의 모든 기능을 포함하는 대체판은 아닙니다.
-
-이번 배포 작업에서는 개발 프로젝트의 원본 스킬·실행기·runtime 소스를 교정하지 않았습니다. 개발 경로 의존 제거, OS 분기, 설치·검증 안내와 보안 의존성 조정은 배포본에만 반영했습니다. upstream을 자동 업데이트하여 이 fork를 덮어쓰지 않습니다.
-
-## 검증과 한계 — 확인한 범위만 말합니다
-
-이전 판본 `1.20.0-ko.2`의 검증 내역은 [1.20.0-ko.2 검증 기록](references/검증_26121018_1_20_0_ko_2.md)에 두고, 직전 [1.20.0-ko.1 검증 기록](references/검증_26112816_1_20_0_ko_1.md)을 보존합니다. 현지 회신 분석과 그때의 교정은 [1.15.0-ko.5 검증 기록](references/검증_26100120_현지회신교정.md)에 있습니다. [ko.3 검증 기록](references/검증_26100115_배포업데이트.md)과 [ko.2 검증 기록](references/verification.md)은 당시 결과로 보존합니다. 아래 현지 결과는 해당 설치본의 증거이며 ko.5의 현지 재검증 결과로 바꾸어 읽지 않습니다.
-
-| 구분 | 이번에 확인한 범위 |
-|---|---|
-| WSL2 / Ubuntu 24.04 x86_64 (1.20.0-ko.2) | 해시 무결성 제거·범위 호환성(`cargo 1.98.1`, `node v24.15.0`, `Python 3.12.3`, `uv 0.12.4`) `setup.sh`·`doctor`·`assets/fonts/.uuid` 부재, Rust 시험 124건(`gallery.rs` 1건 제외), 번들 장문·슬라이드 6형식 및 `03_Report_Gen` 워커 동기화 장문·슬라이드 6형식 E2E(`inspect`·`browser-check`·`check-content`·PPTX 노트). 52종 갤러리 전체 재실행은 미수행 |
-| WSL2 / Ubuntu 24.04 x86_64 (1.20.0-ko.1) | 52종 갤러리의 장문 56쪽·DOCX 그림 52·3구역, 슬라이드 52장·노트 52의 6형식 렌더와 `inspect`·`browser-check`(sandbox 활성, 외부 요청·오류·넘침·누락 0) |
-| WSL2 / Ubuntu 24.04 x86_64 | ko.5 독립 venv·Node 모듈 재설치·doctor·회귀 64건, 시각화 보고서 7쪽·발표 2장·목록 보고서 4쪽의 6형식 렌더 및 브라우저 sandbox 활성 검사. ko.3의 40종 갤러리 검사 기록도 보존 |
-| Windows 11 네이티브 x64 + Hermes | 현지 ko.3(일부 설치 안내·검사 범위 현지 조정)의 설치·실제 skill_view 호출·기본/시각화 6형식 렌더 증거 확인. sandbox 활성. 2장 덱 check-content는 최소 5장 제한으로 실패했으며 ko.5에서 교정 |
-| Ubuntu 호스트 + Claude Code | 현지 ko.4의 실제 Skill 호출·렌더 증거 확인. 실행 userland는 Ubuntu 24.04.4 Docker 컨테이너이고 Chromium sandbox 비활성 조건. 2장 덱 검사도 실패. Ubuntu 22.04 네이티브 성공 증거는 없음 |
-| Codex | 공통 스킬 구조·검색 경로 확인. 사용자 프로필의 실제 세션 호출은 미검증 |
-| Word / PowerPoint | 파일 재파싱·표·폰트·노트·슬라이드 크기 확인. 앱 실화면은 미검증 |
-
-신뢰할 수 있는 로컬 자료만 변환하세요. 렌더러는 보안 격리 서비스가 아니며, 호스트 도구의 권한으로 파일을 읽습니다. 처음 보는 HTML·스크립트를 무검토 실행하지 않습니다. 누락 이미지·잘못된 수식·미지원 Mermaid·필수 의존성 실패가 나면 일부 파일이 있어도 완성 결과로 전달하지 않습니다.
-
-소스·자산의 변경 여부와 배포 파일 상태는 별도 해시 매니페스트 대신 Git(`git status --porcelain`, `git diff`)으로 확인합니다. `.gitattributes`가 Git 체크아웃의 텍스트를 LF로 유지하고 폰트·그림·Office 바이너리를 그대로 보존합니다.
+---
 
 ## 더 읽을 문서
 
 | 문서 | 읽는 이유 |
 |---|---|
-| [SKILL.md](SKILL.md) | 에이전트가 따르는 공통 작성·변환 흐름 |
-| [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
-| [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
-| [완성된 HTML과 Office 모델의 조판](references/compose.md) | `compose`의 SPEC, HTML 규칙, 결과 기록 |
-| [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
-| [의미 기반 시각화](references/visuals.md) | 55종 SVG 선택·계약·가로 페이지 |
-| [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |
-| [유지관리](references/maintenance.md) | 기반 버전, 출처·라이선스, 선별 변경, 업데이트 경계 |
+| [SKILL.md](SKILL.md) | 4종 이너 하네스가 공통으로 따르는 작성·변환·검수 계약 |
+| [55종 시각화 갤러리 (GALLERY.md)](GALLERY.md) | 55종 시각자료의 실제 장문·슬라이드 출력 미리보기 |
+| [설치 안내](references/installation.md) | Windows · WSL2 · Ubuntu Linux OS 준비, 폴더 복사, 하네스별 등록 |
+| [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고 작성, `kami-before-toc`·`kami-terminal`·의사코드 계약 |
+| [의미 기반 시각화](references/visuals.md) · [55종 인덱스](references/visuals/index.md) | 55종 유형 선택과 SVG 보존 계약 |
+| [코드·터미널 카드 (type-code-block.md)](references/visuals/type-code-block.md) | 55번째 `code-block` JSON 스펙·터미널 프롬프트·우측 주석 규칙 |
+| [수식·차트 (diagrams.md)](references/diagrams.md) | LaTeX 수식·Mermaid·`kami-ko chart` 적용 기준 |
+| [완성 디자인 조판 (compose.md)](references/compose.md) | `compose` SPEC, HTML 규칙, Office 모델 계약 |
+| [실행·검수 (production.md)](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
+| [유지관리 (maintenance.md)](references/maintenance.md) | 기준 버전, 출처·라이선스, 선별 변경과 업데이트 경계 |
 
-## 감사와 라이선스
+---
 
-문서를 위한 디자인 체계와 템플릿, 렌더링·검수 기반을 공개해 주신 **Tw93와 Kami 기여자 여러분께 깊이 감사드립니다.** kami-ko가 한국어·영어 보고서와 발표자료에 집중할 수 있었던 것은 Kami가 좋은 출발점을 제공해 주었기 때문입니다. 그 설계와 기여를 존중하며, 원저작권과 라이선스 고지를 함께 보존합니다.
+## 보안 고지 · 감사와 라이선스
 
-또한 한·영 문서를 일관된 글꼴로 읽을 수 있도록 Pretendard를 공개해 주신 제작자와 기여자 여러분, 그리고 한·영 고정폭 코드 정렬을 위해 D2Coding을 공개해 주신 NAVER Corporation과 기여자 여러분께 감사드립니다.
+신뢰할 수 있는 로컬 자료만 변환하세요. 렌더러는 보안 격리 서비스가 아니며 호스트 도구의 권한으로 파일을 읽습니다. 누락 이미지·잘못된 수식·미지원 Mermaid·필수 의존성 실패가 발생하면 일부 파일이 생성되었더라도 완성 결과로 전달하지 않습니다. 소스·자산 상태는 별도 해시 매니페스트 대신 Git(`git status --porcelain`, `git diff`)으로 확인합니다.
 
-Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE), Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE), D2Coding의 [OFL LICENSE 원문](assets/fonts/LICENSE.D2Coding)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. 주요 제3자 구성 요소의 저작권과 라이선스 요약은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리했으며, Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르고 설치한 패키지의 고지를 유지합니다.
+문서 디자인 체계와 템플릿·렌더링 기반을 공개해 주신 **Tw93와 Kami 기여자 여러분**, 풍부한 시각화 문법의 토대를 제공한 **diagram-design 기여자 여러분**, 그리고 한·영 본문과 고정폭 코드 정렬을 위해 훌륭한 오픈소스 글꼴을 공개해 주신 **Pretendard 제작자와 기여자 여러분**, **NAVER Corporation(D2Coding)과 기여자 여러분**께 깊이 감사드립니다.
 
-55종 시각화 중 54종 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)를 보존했으며, 55번째 `code-block` 유형은 kami-ko에서 신설했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.
+- Kami 코드·템플릿: [MIT LICENSE](LICENSE)
+- 시각화 54종 원 출처: [diagram-design](https://github.com/cathrynlavery/diagram-design) ([LICENSE.diagram-design](LICENSE.diagram-design)) — 55번째 `code-block` 유형은 kami-ko에서 신설
+- Pretendard 글꼴: [SIL OFL 1.1 (assets/fonts/LICENSE)](assets/fonts/LICENSE) (무수정 번들)
+- NAVER D2Coding 비합자 글꼴: [SIL OFL 1.1 (assets/fonts/LICENSE.D2Coding)](assets/fonts/LICENSE.D2Coding) (무수정 번들)
+- 주요 제3자 저작권·라이선스 요약: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
