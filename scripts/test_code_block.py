@@ -333,6 +333,8 @@ class ReportPipelineTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "report", str(md_with), str(out_with)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(proc_with.returncode, 0, proc_with.stderr)
@@ -384,6 +386,8 @@ class ReportPipelineTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "report", str(md_without), str(out_without)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(proc_without.returncode, 0, proc_without.stderr)
@@ -426,6 +430,8 @@ class ReportPipelineTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "report", str(md_dark), str(out_dark)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(proc_dark.returncode, 0, proc_dark.stderr)
@@ -715,7 +721,14 @@ class CodeBlockVisualTests(unittest.TestCase):
         if binary is None:
             self.skipTest("kami-ko binary not built yet")
 
-        help_proc = subprocess.run([str(binary), "--help"], capture_output=True, text=True, check=True)
+        help_proc = subprocess.run(
+            [str(binary), "--help"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=True,
+        )
         self.assertIn("code-block SPEC.json OUTPUT.svg", help_proc.stdout)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -743,6 +756,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "code-block", str(spec_path), str(svg_path)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(gen_proc.returncode, 0, gen_proc.stderr)
@@ -773,6 +788,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(contract_path), str(dest_svg)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(vis_proc.returncode, 0, vis_proc.stderr)
@@ -795,6 +812,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(tampered_contract_path), str(tmp_path / "bad1.svg")],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertNotEqual(drift_proc.returncode, 0)
@@ -808,6 +827,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(wrong_kind_path), str(tmp_path / "bad2.svg")],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertNotEqual(wrong_proc.returncode, 0)
@@ -830,6 +851,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(hand_contract_path), str(tmp_path / "bad3.svg")],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertNotEqual(hand_proc.returncode, 0)
@@ -852,6 +875,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "chart", str(chart_spec), str(chart_svg)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(cgen.returncode, 0, cgen.stderr)
@@ -874,6 +899,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(chart_contract), str(tmp_path / "bar_out.svg")],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(cvis.returncode, 0, cvis.stderr)
@@ -893,6 +920,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "code-block", str(lit_spec), str(lit_svg)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(lit_gen.returncode, 0, lit_gen.stderr)
@@ -912,6 +941,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(lit_contract), str(tmp_path / "lit_out.svg")],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(lit_vis.returncode, 0, lit_vis.stderr)
@@ -944,6 +975,8 @@ class CodeBlockVisualTests(unittest.TestCase):
                 [str(binary), "--root", str(SKILL_ROOT), "visual", str(arch_contract), str(tmp_path / "arch_out.svg")],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
             )
             self.assertEqual(arch_vis.returncode, 0, arch_vis.stderr)

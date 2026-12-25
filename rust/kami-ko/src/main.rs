@@ -239,6 +239,9 @@ impl Context {
             .env("FONTCONFIG_FILE", &self.font_config)
             .env("XDG_CACHE_HOME", self.runtime.join("cache"))
             .env("PUPPETEER_CACHE_DIR", self.runtime.join("browser-cache"));
+        // Force Pango/librsvg on Windows to resolve bundled fonts via Fontconfig (FONTCONFIG_FILE).
+        #[cfg(windows)]
+        cmd.env("PANGOCAIRO_BACKEND", "fc");
         let mut paths = vec![self.node.parent().unwrap_or(&self.runtime).to_path_buf()];
         if let Some(native) = std::env::var_os("KAMI_NATIVE_BIN") {
             paths.push(native.into());
