@@ -1,0 +1,10 @@
+{
+  "origin": "compose 시험용 합성 원자료",
+  "tables": {"output": [["품목", "수량"], ["식빵", "180"], ["소금빵", "80"]]},
+  "calculations": {},
+  "visuals": {},
+  "slides": [
+    {"text": ["주간 굽기 요약", "월요일 120개\n화요일 140개"], "tables": ["output"], "visuals": [], "notes": "수량은 합성 값이다."},
+    {"text": ["다음 주 계획"], "tables": [], "visuals": [], "notes": "계획만 말한다."}
+  ]
+}

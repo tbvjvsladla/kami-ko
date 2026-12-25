@@ -1,5 +1,6 @@
 //! 두 문서 모드의 프로젝트 전용 실행 진입점.
 mod chart;
+mod compose;
 mod deliver;
 mod form_spec;
 mod geometry;
@@ -8,6 +9,7 @@ mod inventory;
 mod package;
 mod process;
 mod report;
+mod report_blocks;
 mod slides;
 mod visual;
 use base64::Engine;
@@ -264,6 +266,12 @@ impl Context {
         call(&mut cmd, input)
     }
 
+    /// 배포용 Pretendard Regular·Bold를 완성한 DOCX나 PPTX에 내장한다.
+    pub fn embed_fonts(&self, office: &Path) -> Result<()> {
+        self.adapter("embed-fonts", &[office], None)?;
+        Ok(())
+    }
+
     pub fn pandoc(&self, args: &[&str], input: &str) -> Result<String> {
         let info: Value = serde_json::from_str(&self.adapter("paths", &[], None)?)?;
         let path = info["pandoc"].as_str().ok_or("프로젝트 Pandoc 없음")?;
@@ -351,6 +359,22 @@ pub fn esc(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
+/// 값이 없는 옵션을 인자에서 꺼낸다. 그 옵션을 쓰지 않는 명령에서는 오류다.
+fn take_flag(args: &mut Vec<String>, flag: &str, commands: &[&str]) -> Result<bool> {
+    let Some(position) = args.iter().position(|value| value == flag) else {
+        return Ok(false);
+    };
+    if !commands.contains(&args[0].as_str()) {
+        return Err(format!(
+            "{flag} 옵션은 {} 명령에서만 사용할 수 있습니다.",
+            commands.join(", ")
+        )
+        .into());
+    }
+    args.remove(position);
+    Ok(true)
+}
+
 fn main() -> Result<()> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|s| s == "--root") {
@@ -361,7 +385,7 @@ fn main() -> Result<()> {
     }
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT [--form-spec SPEC.json] | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] [--form-spec SPEC.json] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | code-block SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
+            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT [--form-spec SPEC.json] [--docx-marks] [--docx-landscape] [--embed-fonts] | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] [--form-spec SPEC.json] [--docx-marks] [--docx-landscape] [--embed-fonts] | adopt-package DIR SUBJECT [--at RFC3339] | slides DECK | compose SPEC.json OUTPUT [--embed-fonts] | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | code-block SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
             VERSION.trim()
         );
         return Ok(());
@@ -389,28 +413,48 @@ fn main() -> Result<()> {
         form_spec = Some(PathBuf::from(spec_path));
         args.drain(pos..=pos + 1);
     }
+    const REPORT: &[&str] = &["report", "report-package"];
+    let embed_fonts = take_flag(
+        &mut args,
+        "--embed-fonts",
+        &["report", "report-package", "compose"],
+    )?;
+    let options = report::Options {
+        form_spec,
+        docx_marks: take_flag(&mut args, "--docx-marks", REPORT)?,
+        docx_landscape: take_flag(&mut args, "--docx-landscape", REPORT)?,
+        embed_fonts,
+    };
+    if options.docx_marks && options.form_spec.is_none() {
+        return Err(
+            "--docx-marks로 넣을 값은 form-spec에 있습니다. --form-spec SPEC.json을 함께 주세요."
+                .into(),
+        );
+    }
     let ctx = Context::new()?;
     let result = match args.first().map(String::as_str) {
         Some("doctor") if args.len() == 1 => ctx.doctor()?,
-        Some("report") if args.len() == 3 => report::build(&ctx, Path::new(&args[1]), Path::new(&args[2]), form_spec.as_deref())?,
+        Some("report") if args.len() == 3 => report::build(&ctx, Path::new(&args[1]), Path::new(&args[2]), &options)?,
         Some("package-path") if args.len() == 2 || args.len() == 4 && args[2] == "--at" => package::resolve(&ctx, &args[1], args.get(3).map(String::as_str))?,
         Some("prepare-package") if args.len() == 2 || args.len() == 4 && args[2] == "--at" => { let (path, record) = package::create(&ctx, &args[1], args.get(3).map(String::as_str))?; json!({"package_path":path,"record":record}) },
+        Some("adopt-package") if args.len() == 3 || args.len() == 5 && args[3] == "--at" => { let (path, record) = package::adopt(&ctx, Path::new(&args[1]), &args[2], args.get(4).map(String::as_str))?; json!({"package_path":path,"record":record}) },
         Some("report-package") if args.len() == 2 || args.len() == 3 && args[2] != "--at" || args.len() == 4 && args[2] == "--at" || args.len() == 5 && args[2] != "--at" && args[3] == "--at" => {
             let source = Path::new(&args[1]);
             let subject = match args.get(2).filter(|value| *value != "--at") {
                 Some(value) => value.clone(),
                 None => package::source_subject(source)?,
             };
-            if let Some(spec) = form_spec.as_deref() {
+            if let Some(spec) = options.form_spec.as_deref() {
                 form_spec::LoadedFormSpec::load(spec)?;
             }
             let at_index = args.iter().position(|value| value == "--at");
             let (path, record) = package::create(&ctx, &subject, at_index.and_then(|i| args.get(i + 1)).map(String::as_str))?;
-            let mut result = report::build(&ctx, source, &path, form_spec.as_deref())?;
+            let mut result = report::build(&ctx, source, &path, &options)?;
             result["package"] = record;
             result
         },
         Some("slides") if args.len() == 2 => slides::build(&ctx, Path::new(&args[1]))?,
+        Some("compose") if args.len() == 3 => compose::build(&ctx, Path::new(&args[1]), Path::new(&args[2]), embed_fonts)?,
         Some("extract-slides") if args.len() == 3 => slides::extract(Path::new(&args[1]), Path::new(&args[2]))?,
         Some("import-pptx") if args.len() == 3 => serde_json::from_str(&ctx.adapter("import-pptx", &[Path::new(&args[1]),Path::new(&args[2])], None)?)?,
         Some("fixture-pptx") if args.len() == 3 => serde_json::from_str(&ctx.adapter("import-fixture", &[Path::new(&args[1]),Path::new(&args[2])], None)?)?,
@@ -427,7 +471,7 @@ fn main() -> Result<()> {
         Some("mermaid") if args.len() == 3 => { ctx.mermaid(&fs::read_to_string(&args[1])?, Path::new(&args[2]))?; json!({"svg":args[2]}) },
         Some("code-block") if args.len() == 3 => visual::code_block(&ctx, Path::new(&args[1]), Path::new(&args[2]))?,
         Some("visual") if args.len() == 3 => { let (v,w,h)=visual::prepare(&ctx,Path::new(&args[1]),Path::new(&args[2]))?; json!({"kind":v.kind,"width":w,"height":h,"svg":args[2]}) },
-        _ => return Err("명령이나 인자가 잘못되었습니다. --help로 report, slides, visual, chart, code-block, package-path, prepare-package, report-package 등의 사용법을 확인하세요.".into()),
+        _ => return Err("명령이나 인자가 잘못되었습니다. --help로 report, slides, compose, visual, chart, code-block, package-path, prepare-package, report-package, adopt-package 등의 사용법을 확인하세요.".into()),
     };
     println!("{}", serde_json::to_string_pretty(&result)?);
     Ok(())

@@ -410,6 +410,13 @@ def highlight_code_blocks(
     normalized_default = vscode_theme.normalize_theme(default_theme)
 
     def _replace(match: re.Match[str]) -> str:
+        # Leave kami-terminal raw HTML blocks untouched so their dark window styling stays intact.
+        term_start = html_text.rfind("<!--kami-terminal-start-->", 0, match.start())
+        if term_start != -1:
+            term_end = html_text.rfind("<!--kami-terminal-end-->", 0, match.start())
+            if term_end < term_start:
+                return match.group(0)
+
         pre_attrs = match.group("pre_attrs")
         code_attrs = match.group("code_attrs")
         if HIGHLIGHTED_ATTR_RE.search(pre_attrs) or HIGHLIGHTED_ATTR_RE.search(code_attrs):

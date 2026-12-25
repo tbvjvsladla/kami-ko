@@ -130,6 +130,30 @@ $$r = \frac{a}{b}\tag{A.2}\label{eq:ratio}$$
 /설치된/kami-ko/target/release/kami-ko report 원고.md 출력폴더 --form-spec form-spec.json
 ```
 
+### DOCX와 PPTX의 선택 옵션
+
+| 옵션 | 명령 | 동작 |
+|---|---|---|
+| `--embed-fonts` | `report`, `report-package`, `compose` | Pretendard Regular와 Bold를 DOCX·PPTX에 내장합니다. 글꼴이 없는 PC의 Word·PowerPoint에서도 같은 글꼴로 보입니다. 파일이 약 2.5MB 커집니다 |
+| `--docx-marks` | `report`, `report-package` | form-spec의 `page.footer_*`를 DOCX의 모든 구역 바닥글에, `cover.meta_extra`를 제목 아래에 넣습니다. `--form-spec`이 필요합니다 |
+| `--docx-landscape` | `report`, `report-package` | DOCX 전체를 A4 가로로 만듭니다. HTML과 PDF의 방향은 바꾸지 않습니다 |
+
+### 끝난 렌더를 패키지로 확정하기 (`adopt-package`)
+
+여러 번 고쳐 렌더한 뒤 고른 폴더를 `Generation_docs`의 정식 이름으로 복사합니다. `build.json`의 `deliver.ready`가 `true`가 아니거나 HTML·PDF·Office 파일 중 없거나 빈 것이 있으면 거절합니다. 원본 폴더는 바꾸지 않습니다. 복사가 실패하면 만들던 폴더를 지우며, 이미 있는 패키지는 덮어쓰지 않습니다.
+
+```bash
+/설치된/kami-ko/target/release/kami-ko adopt-package 작업폴더/3회차 "원본 한글 제목" --at 2026-10-01T14:00:00+09:00
+```
+
+### 완성된 디자인을 그대로 조판하기 (`compose`)
+
+표지와 배치를 직접 정한 문서는 `compose`로 만듭니다. 디자인을 끝낸 HTML과 같은 내용의 Office 모델을 JSON으로 주면 HTML·PDF와 DOCX 또는 PPTX가 나옵니다. 표는 Office에서 고칠 수 있는 표로 들어가고, 세 파일의 내용은 `facts.json`과 대조합니다. 입력 형식은 [compose 계약](references/compose.md)에 있습니다.
+
+```bash
+/설치된/kami-ko/target/release/kami-ko compose SPEC.json 출력폴더
+```
+
 ### 3. 변환 성공과 읽을 수 있는 결과를 구분합니다
 
 `inspect`는 PDF 전 페이지 이미지, DOCX 표·폰트, PPTX 본문·노트·16:9 구조를 확인합니다. `browser-check`는 1400px·800px 화면에서 글꼴·이미지·표·노트를 검사합니다. 에이전트는 생성된 이미지를 직접 보고 넘침과 작은 그림도 확인해야 합니다.
@@ -151,7 +175,25 @@ HTML에는 로컬 폰트·그림을 포함합니다(D2Coding은 펜스 코드블
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-**1.22.0-ko.1**은 `1.21.0-ko.2` 기반 위에 NAVER 공식 D2Coding 비합자 Regular·Bold TTF 번들(SIL OFL 1.1 고지), WCAG AA(`>= 4.5:1`) VS Code Light+/Dark+ 단일 색상 정본과 HTML·PDF·DOCX 공통 구문 강조(조건부 D2Coding 임베딩, DOCX `Source Code` 스타일 보존), 그리고 55번째 `kami-visual` 유형 `code-block`(`kami-ko code-block` CLI, `ubuntu-bash`·`powershell` 터미널 프레임, Pillow D2Coding 실측 줄바꿈, 우측 `→` 한글 주석, `data-kami-code-block`/`data-kami-code-spec` drift 검증)을 추가했습니다. 직전 배포 `1.21.0-ko.2`는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 콘텐츠 길이 가중 열 폭 배분과 머리행 배경·구분선 대비 강화, 표 셀 부분 강조 폴백 경고(`table_svg_coverage`), 다수 표 문서의 시각자료 무음 생략 경고(`visuals_coverage`), 그리고 HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했습니다. 패킷 구조와 서류 절차를 포함해 장문과 발표자료의 표·수치를 원자료와 대조합니다.
+**1.22.0-ko.1**은 `1.21.0-ko.10` 기반 위에 NAVER 공식 D2Coding 비합자 Regular·Bold TTF 번들(SIL OFL 1.1 고지), WCAG AA(`>= 4.5:1`) VS Code Light+/Dark+ 단일 색상 정본과 HTML·PDF·DOCX 공통 구문 강조(조건부 D2Coding 임베딩, DOCX `Source Code` 스타일 보존, `--embed-fonts` 시 D2Coding 자동 내장), Windows Fontconfig(`PANGOCAIRO_BACKEND=fc`) SVG 렌더 보정, 그리고 55번째 `kami-visual` 유형 `code-block`(`kami-ko code-block` CLI, `ubuntu-bash`·`powershell` 터미널 프레임, Pillow D2Coding 실측 줄바꿈, 우측 `→` 한글 주석, `data-kami-code-block`/`data-kami-code-spec` drift 검증)을 추가했습니다.
+
+**1.21.0-ko.10**은 긴 이름이 든 열이 너무 넓어져 글이 많은 열을 누르던 것을 고칩니다. 한 이름이 잡는 자리를 10글자 폭까지로 줄였고, 금액과 날짜처럼 나뉘면 잘못 읽히는 수에는 16글자 폭까지 줍니다. 그보다 긴 수는 쉼표 같은 부호 뒤에서 나뉩니다.
+
+**1.21.0-ko.9**는 모든 일반 표의 열 너비를 글 길이에 맞춰 나눕니다. 전에는 SVG로 그리는 표만 그랬고, 셀 일부를 굵게 쓰거나 코드·링크가 섞여 HTML로 남는 표는 열이 똑같이 나뉘었습니다. 원고의 구분선 길이는 이제 너비에 영향을 주지 않습니다(`kami-fixed-columns` 블록은 예외). 표를 SVG로 만들려고 두었던 부분 강조 금지와 경고도 거뒀습니다. DOCX는 바뀌지 않습니다.
+
+**1.21.0-ko.8**은 PDF에서 다른 파일로 가는 링크를 글자로만 남깁니다. 이런 링크에는 만든 PC의 폴더 경로가 적혔습니다. 웹 주소, 메일, 전화, 문서 안의 링크는 그대로입니다.
+
+**1.21.0-ko.7**은 장문 DOCX의 그림 속성에 남던 그림 파일의 전체 경로를 지웁니다. 그림 설명과 화면, 인쇄는 바뀌지 않습니다.
+
+**1.21.0-ko.6**은 `--docx-marks`를 쓸 때 DOCX 표지에도 form-spec의 부제를 넣습니다. 이 옵션을 쓰지 않는 결과는 바뀌지 않습니다.
+
+**1.21.0-ko.5**는 원고의 열 너비 비율을 Word에서도 지키는 블록 `kami-fixed-columns`를 더했습니다. 이 블록을 쓰지 않는 문서의 결과는 바뀌지 않습니다.
+
+**1.21.0-ko.4**는 원자료 대조가 넷째 단계 이하 제목, 안쪽 목록, `↔`가 든 정상 문서를 거절하던 문제를 고치고, 손으로 채울 빈칸을 `facts.json`의 `blank_cells`로 받습니다. 결과 파일의 모양은 바뀌지 않습니다.
+
+**1.21.0-ko.3**은 완성된 HTML과 Office 모델을 조판하는 `compose`, Office 파일 글꼴 내장(`--embed-fonts`), DOCX 표식과 가로 용지(`--docx-marks`, `--docx-landscape`), 끝난 렌더를 정식 이름의 패키지로 복사하는 `adopt-package`를 더했습니다. 새 옵션을 쓰지 않으면 `report`와 `slides`의 결과는 `1.21.0-ko.2`와 같습니다.
+
+이전 배포 **1.21.0-ko.2**는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 콘텐츠 길이 가중 열 폭 배분과 머리행 배경·구분선 대비 강화, 표 셀 부분 강조 폴백 경고(`table_svg_coverage`), 다수 표 문서의 시각자료 무음 생략 경고(`visuals_coverage`), 그리고 HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했습니다. 패킷 구조와 서류 절차를 포함해 장문과 발표자료의 표·수치를 원자료와 대조합니다.
 
 kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이전 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
 
@@ -193,6 +235,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [SKILL.md](SKILL.md) | 에이전트가 따르는 공통 작성·변환 흐름 |
 | [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
 | [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
+| [완성된 HTML과 Office 모델의 조판](references/compose.md) | `compose`의 SPEC, HTML 규칙, 결과 기록 |
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
 | [의미 기반 시각화](references/visuals.md) | 55종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |

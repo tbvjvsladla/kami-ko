@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주간 굽기 요약</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+body { margin: 0; font-family: Pretendard, sans-serif; color: #141413; }
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; break-after: page; }
+.slide:last-of-type { break-after: auto; }
+.slide > * { position: absolute; }
+.txt { line-height: 1.3; }
+table { border-collapse: collapse; font-size: 16px; }
+th, td { border: 1px solid #e8e6dc; text-align: left; }
+.notes { display: none; }
+@media screen { .notes { display: block; } }
+</style>
+</head>
+<body>
+<section class="slide">
+<div class="txt" style="left:60px;top:40px;width:1160px;height:60px;font-size:40px;font-weight:700">주간 굽기 요약</div>
+<div style="left:60px;top:120px;width:360px;height:90px;border-radius:12px;background:#e4ecf6"></div>
+<div style="left:440px;top:145px;width:60px;height:40px;background:#1b365d"></div>
+<div class="txt" style="left:80px;top:135px;width:320px;height:60px;font-size:20px">월요일 120개<br>화요일 140개</div>
+<table style="left:60px;top:250px;width:600px;height:150px">
+<tr style="height:50px"><th style="width:300px">품목</th><th>수량</th></tr>
+<tr style="height:50px"><td>식빵</td><td>180</td></tr>
+<tr style="height:50px"><td>소금빵</td><td>80</td></tr>
+</table>
+<img src="photo.png" alt="굽기 색 비교" style="left:760px;top:250px;width:400px;height:259px">
+</section>
+<details class="notes"><summary>노트</summary><pre>수량은 합성 값이다.</pre></details>
+<section class="slide">
+<div class="txt" style="left:60px;top:40px;width:1160px;height:60px;font-size:40px;font-weight:700">다음 주 계획</div>
+</section>
+<details class="notes"><summary>노트</summary><pre>계획만 말한다.</pre></details>
+</body>
+</html>

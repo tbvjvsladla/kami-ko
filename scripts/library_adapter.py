@@ -46,6 +46,14 @@ def font_xml(properties, prefix="w", family="Pretendard"):
             properties.append(node)
 
 
+def resize_picture(inline, width, height):
+    """본문에 글자처럼 놓인 DOCX 그림의 크기를 EMU로 정한다."""
+    from docx.oxml.ns import qn
+    for size in [inline.find(qn("wp:extent")), *inline.xpath(".//a:xfrm/a:ext")]:
+        size.set("cx", str(width))
+        size.set("cy", str(height))
+
+
 if mode == "report-references":
     from report_math import resolve_blocks
     blocks = json.load(sys.stdin)
@@ -220,6 +228,10 @@ elif mode == "toc-pages":
                     outer = min(containers, key=lambda link: link["from"].get_area())
                     candidates.append({"dest": dest, "row": normalized(page.get_textbox(outer["from"])), "number": normalized(page.get_textbox(rect)), "page": (numeral["page"] if "page" in numeral else names.get(dest, {}).get("page", -2)) + 1})
     print(json.dumps({"titles": [normalized(t) for t in titles], "candidates": candidates}, ensure_ascii=False))
+elif mode == "facts" and sys.argv[4] in ("compose-document", "compose-slides"):
+    from compose_facts import verify
+    request = json.load(sys.stdin)
+    print(verify(request["raw"], request["charts"], Path(sys.argv[3]).resolve(), sys.argv[4] == "compose-slides"))
 elif mode == "facts":
     from facts import verify
     request = json.load(sys.stdin)
@@ -262,6 +274,10 @@ elif mode == "docx-format":
         doc.core_properties.category = str(style_override["company"])
     from copy import deepcopy
     from docx.enum.section import WD_ORIENT
+    from docx_content import body_content
+    import docx_report_blocks
+    fixed_tables = docx_report_blocks.take_fixed_tables(doc)
+    docx_report_blocks.place_page_breaks(doc)
     landscape = False
     base_section = deepcopy(doc.sections[-1]._sectPr)
     # 연속 가로 블록은 한 구역 안의 페이지 나눔으로 연결한다.
@@ -317,19 +333,29 @@ elif mode == "docx-format":
                 cx, cy = int(extent.get("cx")), int(extent.get("cy"))
                 ratio = cy / cx
                 width = min(int(Mm(253)), int(Mm(140) / ratio))
-                height = int(width * ratio)
-                extent.set("cx", str(width))
-                extent.set("cy", str(height))
-                for item in drawing.xpath(".//a:xfrm/a:ext"):
-                    item.set("cx", str(width))
-                    item.set("cy", str(height))
+                resize_picture(drawing, width, int(width * ratio))
     if landscape:
         raise ValueError("가로 section 끝 경계 없음")
+    if style_override.get("landscape"):
+        for section in doc.sections:
+            section.orientation = WD_ORIENT.LANDSCAPE
+        # Pandoc은 그림을 세로 용지의 너비에 맞추므로 긴 그림은 가로 용지의 본문보다 높다.
+        body_height = int(Mm(210 - 20 - 22))
+        for drawing in doc.element.body.iter(qn("wp:inline")):
+            extent = drawing.find(qn("wp:extent"))
+            width, height = int(extent.get("cx")), int(extent.get("cy"))
+            if height > body_height:
+                # 본문 높이에 맞추면 캡션이 다음 쪽으로 밀리므로 가로 블록의 그림과 같은 높이로 줄인다.
+                fitted = int(Mm(140))
+                resize_picture(drawing, width * fitted // height, fitted)
     for section in doc.sections:
         is_landscape = section.orientation == WD_ORIENT.LANDSCAPE
         section.page_width, section.page_height = (Mm(297), Mm(210)) if is_landscape else (Mm(210), Mm(297))
         section.top_margin, section.bottom_margin = Mm(20), Mm(22)
         section.left_margin = section.right_margin = Mm(22)
+    if style_override.get("marks"):
+        import docx_marks
+        docx_marks.write(doc, style_override["marks"])
     for style in doc.styles:
         if hasattr(style, "font"):
             style.font.name = "Pretendard"
@@ -404,6 +430,8 @@ elif mode == "docx-format":
                         if header or total(rows[ri]):
                             run.bold = True
                         font_xml(run._r.get_or_add_rPr())
+    docx_report_blocks.fix_columns(doc, fixed_tables)
+    docx_report_blocks.draw_terminals(doc)
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)
     code_blocks = style_override.get("code_blocks") or []
@@ -481,8 +509,12 @@ elif mode == "docx-format":
     from report_algorithm import format_docx
     format_docx(doc)
     equations = apply_math(doc, target.parent)
+    # Pandoc은 여기에 그림 파일의 전체 경로를 적는다. 그림 설명은 wp:docPr에 있으므로 작성자의 폴더만 지운다.
+    for picture in doc.element.iter(qn("pic:cNvPr")):
+        picture.attrib.pop("descr", None)
     doc.save(target)
-    print(json.dumps({"docx":str(target),"math":equations,"tables":len(doc.tables),"paragraphs":len(doc.paragraphs),"code_blocks":len(source_code_paras)}))
+    paragraphs, tables = body_content(doc)
+    print(json.dumps({"docx":str(target),"math":equations,"tables":len(tables),"paragraphs":len(paragraphs),"code_blocks":len(source_code_paras)}))
 elif mode == "render-slides":
     from pptx import Presentation
     from pptx.dml.color import RGBColor
@@ -574,6 +606,19 @@ elif mode == "render-slides":
     if pages != len(scene["slides"]):
         raise ValueError(f"슬라이드/PDF 페이지 수 불일치: {len(scene['slides'])}/{pages}")
     print(json.dumps({"slides":len(deck.slides),"pdf_pages":pages,"pptx":str(pptx)}, ensure_ascii=False))
+elif mode == "compose-images":
+    from compose_images import measure
+    print(json.dumps([measure(Path(path)) for path in json.load(sys.stdin)], ensure_ascii=False))
+elif mode == "compose-office":
+    record, target = Path(sys.argv[3]), Path(sys.argv[4])
+    if target.suffix == ".docx":
+        from compose_docx import write
+    else:
+        from compose_pptx import write
+    print(json.dumps(write(json.loads(record.read_text(encoding="utf-8")), record.parent, target), ensure_ascii=False))
+elif mode == "embed-fonts":
+    from embed_fonts import embed
+    embed(Path(sys.argv[3]), skill / "assets/fonts")
 elif mode == "import-fixture":
     from pptx import Presentation
     from pptx.util import Inches
@@ -617,6 +662,7 @@ elif mode == "inspect":
     from lxml import html
     from docx import Document
     from pptx import Presentation
+    from docx_content import body_content
     base = Path(sys.argv[3]).resolve()
     review = base / "verification"
     review.mkdir(exist_ok=True)
@@ -645,8 +691,9 @@ elif mode == "inspect":
         result["pdf"].append({"file":file.name,"pages":pages,"fonts":sorted({str(font[3]) for page in pdf for font in page.get_fonts()})})
     for file in sorted(base.glob("*.docx")):
         doc = Document(file)
-        rows = [[[cell.text for cell in row.cells] for row in table.rows] for table in doc.tables]
-        result["docx"].append({"file":file.name,"paragraphs":len(doc.paragraphs),"tables":rows,"images":len(doc.inline_shapes),"fonts":sorted(set(doc.element.xpath(".//w:rFonts/@w:eastAsia")))})
+        paragraphs, tables = body_content(doc)
+        rows = [[[cell.text for cell in row.cells] for row in table.rows] for table in tables]
+        result["docx"].append({"file":file.name,"paragraphs":len(paragraphs),"tables":rows,"images":len(doc.inline_shapes),"fonts":sorted(set(doc.element.xpath(".//w:rFonts/@w:eastAsia")))})
     for file in sorted(base.glob("*.pptx")):
         deck = Presentation(file)
         data = []

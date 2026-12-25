@@ -1,5 +1,5 @@
 //! Pandoc의 Markdown AST를 최신 Kami HTML·수식 렌더러에 연결한다.
-use crate::{Context, Result, call, esc};
+use crate::{Context, Result, call, esc, report_blocks};
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -109,6 +109,14 @@ fn visit(
             }
             *node = json!({"t":"RawBlock","c":["html",format!("<!--kami-landscape-start--><div class=\"kami-landscape\">{content}</div><!--kami-landscape-end-->")]});
             return Ok(());
+        }
+        Some("Div") if report_blocks::is_terminal(node) => {
+            *node = json!({"t":"RawBlock","c":["html",report_blocks::terminal_html(node)?]});
+            return Ok(());
+        }
+        Some("Div") if report_blocks::is_fixed_columns(node) => {
+            visit(ctx, &mut node["c"][1], source_dir, output, assets)?;
+            return report_blocks::mark_fixed_columns(node);
         }
         Some("CodeBlock") => {
             let c = node["c"].as_array().ok_or("Pandoc CodeBlock 구조 오류")?;
@@ -389,7 +397,7 @@ fn office_html(
     for (from, to) in replacements {
         result = result.replace(from, &esc(to));
     }
-    Ok(result
+    Ok(report_blocks::office_markers(&result)
         .replace(
             "<!--kami-landscape-start-->",
             "<p>KAMI_SECTION_LANDSCAPE_BEGIN</p>",
@@ -422,13 +430,22 @@ fn svg_end(html: &str, start: usize) -> Result<usize> {
     Ok(cursor)
 }
 
-pub fn build(
-    ctx: &Context,
-    source: &Path,
-    output: &Path,
-    form_spec: Option<&Path>,
-) -> Result<Value> {
-    let loaded_spec = form_spec
+/// `report`와 `report-package`의 선택 옵션. 기본값은 옵션이 없던 때와 같은 결과를 낸다.
+#[derive(Default)]
+pub struct Options {
+    pub form_spec: Option<PathBuf>,
+    /// form-spec의 바닥글과 표지 추가 정보를 DOCX에도 넣는다.
+    pub docx_marks: bool,
+    /// DOCX의 모든 구역을 A4 가로로 만든다.
+    pub docx_landscape: bool,
+    /// 배포용 글꼴을 DOCX에 내장한다.
+    pub embed_fonts: bool,
+}
+
+pub fn build(ctx: &Context, source: &Path, output: &Path, options: &Options) -> Result<Value> {
+    let loaded_spec = options
+        .form_spec
+        .as_deref()
         .map(crate::form_spec::LoadedFormSpec::load)
         .transpose()?;
     let stem = loaded_spec.as_ref().map_or("report", |s| s.stem());
@@ -481,6 +498,7 @@ pub fn build(
         "dark" => "dark",
         other => return Err(format!("지원 code_theme는 light/dark입니다: {other}").into()),
     };
+    let before_toc = report_blocks::take_before_toc(&mut ast["blocks"])?;
     // 표지에서 이미 표시한 원고 제목만 본문에서 중복하지 않는다.
     // 연속 H1이 제목만 있는 빈 페이지를 만드는 것을 방지한다.
     if let Some(blocks) = ast["blocks"].as_array_mut()
@@ -490,6 +508,12 @@ pub fn build(
     {
         blocks.remove(0);
     }
+    let has_before_toc = before_toc.is_some();
+    if let (Some(block), Some(blocks)) = (before_toc, ast["blocks"].as_array_mut()) {
+        // 원자료 대조와 수식 번호가 보이는 순서를 따르도록 document.json보다 먼저 옮긴다.
+        blocks.insert(0, block);
+    }
+    report_blocks::check_blocks(&ast["blocks"])?;
     let mut assets = Assets {
         diagrams: 0,
         charts: 0,
@@ -508,6 +532,9 @@ pub fn build(
         Some(&serde_json::to_string(&ast["blocks"])?),
     )?)?;
     visit(ctx, &mut ast["blocks"], source_dir, &output, &mut assets)?;
+    if has_before_toc {
+        report_blocks::mark_before_toc(&mut ast["blocks"])?;
+    }
     let ast_json = serde_json::to_string(&ast)?;
     let fragment = ctx.pandoc(
         &[
@@ -549,7 +576,7 @@ pub fn build(
             ),
         );
     }
-    if !assets.code_blocks.is_empty() {
+    if !assets.code_blocks.is_empty() || fragment.contains("<pre") {
         let mut d2_faces = String::new();
         for (name, weight) in [("Regular", 400), ("Bold", 700)] {
             let b64 = ctx.base64(&ctx.skill.join(format!("assets/fonts/D2Coding-{name}.ttf")))?;
@@ -567,6 +594,7 @@ pub fn build(
     css.push_str("@page kami-landscape{size:297mm 210mm;margin:20mm 22mm 22mm}.kami-landscape{page:kami-landscape;break-before:page;break-after:page}.kami-visual{margin:8mm 0;break-inside:avoid}.kami-visual img{display:block;margin:auto;max-width:100%;object-fit:contain}.kami-visual figcaption{font-size:9pt;color:#504e49;margin-top:4mm}@media screen{.kami-landscape{width:253mm;max-width:none;background:#f5f4ed;padding:10mm;margin:10mm 0}} ");
     css.push_str("table{table-layout:fixed}td code,th code{font-size:inherit;word-break:break-all;display:inline-block;max-width:100%;vertical-align:top}figure.mermaid-figure{break-inside:avoid}figure.mermaid-figure img{max-height:200mm;object-fit:contain}.cover-title{word-break:keep-all}");
     css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}code{font-family:Pretendard,sans-serif}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:D2Coding,monospace;break-inside:auto;border:.5pt solid #e5e3d8;-webkit-print-color-adjust:exact;print-color-adjust:exact}pre code{font-family:D2Coding,monospace;background:transparent;padding:0;color:inherit}pre.kami-code-light{background:#faf9f5;border-color:#e5e3d8;color:#1f1f1d}pre.kami-code-dark{background:#1e1e1e;border-color:#333333;color:#d4d4d4}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
+    css.push_str(&report_blocks::css(&fragment));
     if let Some(ref spec) = loaded_spec {
         css.push_str(&spec.extra_css());
     }
@@ -597,8 +625,9 @@ pub fn build(
             esc(&date),
         ),
     };
+    let (front, main) = report_blocks::split_before_toc(&fragment);
     let html = format!(
-        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"{}\"><style>{css}</style></head><body>{cover_section}<nav class=\"toc\"><h2>{}</h2>{toc}</nav><main>{fragment}</main></body></html>",
+        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}</title><meta name=\"author\" content=\"{}\"><style>{css}</style></head><body>{cover_section}{front}<nav class=\"toc\"><h2>{}</h2>{toc}</nav><main>{main}</main></body></html>",
         esc(&title),
         esc(&author),
         if lang == "en" { "Contents" } else { "목차" }
@@ -620,6 +649,7 @@ pub fn build(
     } else {
         fs::read_to_string(&html_path)?
     };
+    report_blocks::check_before_toc(&office_source)?;
     let html = fs::read_to_string(&html_path)?;
     // WeasyPrint는 keep-all을 무시하므로 PDF 전용 사본에만 한글 어절 결합 문자를 넣는다.
     let pdf_source = output.join(format!("assets/{stem}.pdf-source.html"));
@@ -632,6 +662,11 @@ pub fn build(
     let docx_html = if let (Some(a), Some(b)) = (docx_html.find("<nav "), docx_html.find("</nav>"))
     {
         format!("{}{}", &docx_html[..a], &docx_html[b + 6..])
+    } else {
+        docx_html
+    };
+    let docx_html = if has_before_toc {
+        report_blocks::join_before_toc(&docx_html)
     } else {
         docx_html
     };
@@ -659,28 +694,30 @@ pub fn build(
         ],
         &docx_html,
     )?;
-    let mut docx_payload: serde_json::Map<String, Value> =
-        match loaded_spec.as_ref().and_then(|s| s.docx_style_json()) {
-            Some(raw) => serde_json::from_str(&raw)?,
-            None => serde_json::Map::new(),
-        };
-    if !assets.code_blocks.is_empty() {
-        docx_payload.insert("code_theme".into(), json!(code_theme));
-        docx_payload.insert(
-            "code_blocks".into(),
-            Value::Array(assets.code_blocks.clone()),
-        );
+    let mut docx_style = loaded_spec
+        .as_ref()
+        .map_or_else(|| json!({}), |spec| spec.docx_style());
+    if options.docx_landscape {
+        docx_style["landscape"] = json!(true);
     }
-    let docx_stdin = if docx_payload.is_empty() {
-        None
-    } else {
-        Some(Value::Object(docx_payload).to_string())
-    };
+    if options.docx_marks {
+        let spec = loaded_spec
+            .as_ref()
+            .ok_or("--docx-marks에는 --form-spec이 필요합니다")?;
+        docx_style["marks"] = spec.docx_marks();
+    }
+    if !assets.code_blocks.is_empty() {
+        docx_style["code_theme"] = json!(code_theme);
+        docx_style["code_blocks"] = Value::Array(assets.code_blocks.clone());
+    }
     let docx: Value = serde_json::from_str(&ctx.adapter(
         "docx-format",
         &[&docx_path, Path::new(lang)],
-        docx_stdin.as_deref(),
+        Some(&docx_style.to_string()),
     )?)?;
+    if options.embed_fonts {
+        ctx.embed_fonts(&docx_path)?;
+    }
     call(
         ctx.command(&ctx.python, 45)
             .arg(ctx.skill.join("scripts/math_render.py"))

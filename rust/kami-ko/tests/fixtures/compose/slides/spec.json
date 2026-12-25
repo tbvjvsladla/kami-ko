@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "slides",
+  "title": "주간 굽기 요약",
+  "source": "source.md",
+  "html": "page.html",
+  "slides": {
+    "pages": [
+      {
+        "notes": "수량은 합성 값이다.",
+        "elements": [
+          {"type": "text", "x": 60, "y": 40, "w": 1160, "h": 60, "text": "주간 굽기 요약", "size_px": 40, "bold": true},
+          {"type": "shape", "shape": "round_rect", "x": 60, "y": 120, "w": 360, "h": 90, "fill": "#E4ECF6", "radius_px": 12},
+          {"type": "shape", "shape": "right_arrow", "x": 440, "y": 145, "w": 60, "h": 40, "fill": "#1B365D"},
+          {"type": "text", "x": 80, "y": 135, "w": 320, "h": 60, "text": "월요일 120개\n화요일 140개", "size_px": 20},
+          {"type": "table", "x": 60, "y": 250, "w": 600, "h": 150, "columns": [300, 300], "row_heights": [50, 50, 50], "rows": [["품목", "수량"], ["식빵", {"text": "180", "bold": true}], ["소금빵", "80"]]},
+          {"type": "picture", "x": 760, "y": 250, "w": 400, "h": 259, "src": "photo.png", "alt": "굽기 색 비교"}
+        ]
+      },
+      {
+        "notes": "계획만 말한다.",
+        "elements": [
+          {"type": "text", "x": 60, "y": 40, "w": 1160, "h": 60, "text": "다음 주 계획", "size_px": 40, "bold": true}
+        ]
+      }
+    ]
+  }
+}
