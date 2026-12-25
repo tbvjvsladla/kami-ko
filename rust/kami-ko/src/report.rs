@@ -36,7 +36,43 @@ struct Assets {
     math: usize,
     images: usize,
     tables: usize,
+    default_code_theme: String,
+    code_blocks: Vec<Value>,
     docx_replacements: Vec<(String, String)>,
+}
+
+fn code_block_meta(classes: &[Value], default_theme: &str) -> (String, String) {
+    let mut theme = default_theme.to_owned();
+    let mut lang_prefixed: Option<String> = None;
+    let mut bare_lang: Option<String> = None;
+
+    for raw in classes.iter().filter_map(Value::as_str) {
+        let lower = raw.to_ascii_lowercase();
+        match lower.as_str() {
+            "dark" | "kami-code-dark" => {
+                theme = "dark".into();
+                continue;
+            }
+            "light" | "kami-code-light" => {
+                theme = "light".into();
+                continue;
+            }
+            "sourcecode" | "numberlines" => continue,
+            _ => {}
+        }
+        if let Some(rest) = lower.strip_prefix("language-") {
+            if !rest.is_empty() && lang_prefixed.is_none() {
+                lang_prefixed = Some(rest.to_owned());
+            }
+        } else if !lower.is_empty() && bare_lang.is_none() {
+            bare_lang = Some(lower);
+        }
+    }
+
+    let language = lang_prefixed
+        .or(bare_lang)
+        .unwrap_or_else(|| "text".to_owned());
+    (language, theme)
 }
 
 fn visit(
@@ -57,7 +93,15 @@ fn visit(
                 serde_json::from_str(&ctx.pandoc(&["-f", "markdown", "-t", "json"], "")?)?;
             let document = json!({"pandoc-api-version":protocol["pandoc-api-version"],"meta":{},"blocks":node["c"][1]});
             let content = ctx.pandoc(
-                &["-f", "json", "-t", "html5", "--mathjax", "--wrap=none"],
+                &[
+                    "-f",
+                    "json",
+                    "-t",
+                    "html5",
+                    "--mathjax",
+                    "--wrap=none",
+                    "--syntax-highlighting=none",
+                ],
                 &serde_json::to_string(&document)?,
             )?;
             if content.contains("<!--kami-landscape-start-->") {
@@ -133,6 +177,14 @@ fn visit(
                 *node = json!({"t":"RawBlock","c":["html",format!("<figure class=\"mermaid-figure\"><img alt=\"원문 Mermaid 다이어그램 {}\" src=\"{}\"></figure>",assets.diagrams,uri)]});
                 return Ok(());
             }
+            let classes = c[0][1].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let code = c[1].as_str().unwrap_or_default();
+            let (language, theme) = code_block_meta(classes, &assets.default_code_theme);
+            assets.code_blocks.push(json!({
+                "language": language,
+                "theme": theme,
+                "code": code,
+            }));
         }
         Some("Math") => {
             assets.math += 1;
@@ -423,6 +475,12 @@ pub fn build(
         "" | "ko" | "ko-KR" => "ko",
         other => return Err(format!("지원 언어는 ko/en입니다: {other}").into()),
     };
+    let input_code_theme = plain(&meta["code_theme"]).trim().to_ascii_lowercase();
+    let code_theme = match input_code_theme.as_str() {
+        "" | "light" => "light",
+        "dark" => "dark",
+        other => return Err(format!("지원 code_theme는 light/dark입니다: {other}").into()),
+    };
     // 표지에서 이미 표시한 원고 제목만 본문에서 중복하지 않는다.
     // 연속 H1이 제목만 있는 빈 페이지를 만드는 것을 방지한다.
     if let Some(blocks) = ast["blocks"].as_array_mut()
@@ -439,6 +497,8 @@ pub fn build(
         math: 0,
         images: 0,
         tables: 0,
+        default_code_theme: code_theme.to_owned(),
+        code_blocks: Vec::new(),
         docx_replacements: Vec::new(),
     };
     fs::write(output.join("document.json"), serde_json::to_vec(&ast)?)?;
@@ -450,7 +510,15 @@ pub fn build(
     visit(ctx, &mut ast["blocks"], source_dir, &output, &mut assets)?;
     let ast_json = serde_json::to_string(&ast)?;
     let fragment = ctx.pandoc(
-        &["-f", "json", "-t", "html5", "--mathjax", "--wrap=none"],
+        &[
+            "-f",
+            "json",
+            "-t",
+            "html5",
+            "--mathjax",
+            "--wrap=none",
+            "--syntax-highlighting=none",
+        ],
         &ast_json,
     )?;
     let template = fs::read_to_string(
@@ -481,6 +549,16 @@ pub fn build(
             ),
         );
     }
+    if !assets.code_blocks.is_empty() {
+        let mut d2_faces = String::new();
+        for (name, weight) in [("Regular", 400), ("Bold", 700)] {
+            let b64 = ctx.base64(&ctx.skill.join(format!("assets/fonts/D2Coding-{name}.ttf")))?;
+            d2_faces.push_str(&format!(
+                "@font-face{{font-family:D2Coding;src:url(\"data:font/ttf;base64,{b64}\") format(\"truetype\");font-weight:{weight};font-style:normal;}}\n"
+            ));
+        }
+        css = format!("{d2_faces}{css}");
+    }
     css = css
         .replace("{{문서 제목}}", &esc(&title))
         .replace("{{DOC_TITLE}}", &esc(&title))
@@ -488,7 +566,7 @@ pub fn build(
     css.push_str(".toc-entry{font-size:9pt;line-height:1.35}.toc .toc-entry a{padding:3pt 0}");
     css.push_str("@page kami-landscape{size:297mm 210mm;margin:20mm 22mm 22mm}.kami-landscape{page:kami-landscape;break-before:page;break-after:page}.kami-visual{margin:8mm 0;break-inside:avoid}.kami-visual img{display:block;margin:auto;max-width:100%;object-fit:contain}.kami-visual figcaption{font-size:9pt;color:#504e49;margin-top:4mm}@media screen{.kami-landscape{width:253mm;max-width:none;background:#f5f4ed;padding:10mm;margin:10mm 0}} ");
     css.push_str("table{table-layout:fixed}td code,th code{font-size:inherit;word-break:break-all;display:inline-block;max-width:100%;vertical-align:top}figure.mermaid-figure{break-inside:avoid}figure.mermaid-figure img{max-height:200mm;object-fit:contain}.cover-title{word-break:keep-all}");
-    css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Pretendard,sans-serif;break-inside:auto}code{font-family:Pretendard,sans-serif}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
+    css.push_str("\n/* 최신 production의 긴 표 분할·그림 비율·코드 줄바꿈 지침을 적용한다. */\nbody{overflow-wrap:break-word}.long-table{break-inside:auto}tr{break-inside:avoid}thead{display:table-header-group}td,th{overflow-wrap:anywhere}td code,th code{overflow-wrap:anywhere;white-space:normal}code{font-family:Pretendard,sans-serif}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:D2Coding,monospace;break-inside:auto;border:.5pt solid #e5e3d8;-webkit-print-color-adjust:exact;print-color-adjust:exact}pre code{font-family:D2Coding,monospace;background:transparent;padding:0;color:inherit}pre.kami-code-light{background:#faf9f5;border-color:#e5e3d8;color:#1f1f1d}pre.kami-code-dark{background:#1e1e1e;border-color:#333333;color:#d4d4d4}.mermaid-figure img{max-width:100%;height:auto}.MathJax text{font-family:Pretendard,sans-serif}.MathJax svg{max-width:100%;height:auto}hr{border:0;border-top:.5pt solid #e8e6dc;margin:16pt 0}.cover{min-height:220mm}.cover-title{overflow-wrap:anywhere}main>h1{break-before:page}.toc-entry a{display:block;color:#504e49;text-decoration:none;border-bottom:.25pt solid #e8e6dc;padding:5pt 0}.toc-entry a::after{content:target-counter(attr(href),page);float:right}.toc-entry{break-inside:avoid}@media screen{.toc-entry a::after{content:none}}");
     if let Some(ref spec) = loaded_spec {
         css.push_str(&spec.extra_css());
     }
@@ -534,6 +612,9 @@ pub fn build(
             .arg(&html_path),
         None,
     )?;
+    if !assets.code_blocks.is_empty() || fragment.contains("<pre") {
+        ctx.adapter("highlight-html", &[&html_path, Path::new(code_theme)], None)?;
+    }
     let office_source = if assets.tables > 0 {
         ctx.adapter("report-tables", &[&html_path], None)?
     } else {
@@ -578,11 +659,27 @@ pub fn build(
         ],
         &docx_html,
     )?;
-    let docx_style = loaded_spec.as_ref().and_then(|s| s.docx_style_json());
+    let mut docx_payload: serde_json::Map<String, Value> =
+        match loaded_spec.as_ref().and_then(|s| s.docx_style_json()) {
+            Some(raw) => serde_json::from_str(&raw)?,
+            None => serde_json::Map::new(),
+        };
+    if !assets.code_blocks.is_empty() {
+        docx_payload.insert("code_theme".into(), json!(code_theme));
+        docx_payload.insert(
+            "code_blocks".into(),
+            Value::Array(assets.code_blocks.clone()),
+        );
+    }
+    let docx_stdin = if docx_payload.is_empty() {
+        None
+    } else {
+        Some(Value::Object(docx_payload).to_string())
+    };
     let docx: Value = serde_json::from_str(&ctx.adapter(
         "docx-format",
         &[&docx_path, Path::new(lang)],
-        docx_style.as_deref(),
+        docx_stdin.as_deref(),
     )?)?;
     call(
         ctx.command(&ctx.python, 45)
@@ -760,7 +857,8 @@ fn deliver(ctx: &Context, inputs: &DeliverInputs<'_>) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use super::svg_end;
+    use super::{code_block_meta, svg_end};
+    use serde_json::json;
     #[test]
     fn matrix_svg_is_not_truncated_at_nested_close() -> crate::Result<()> {
         let input = "prefix<svg><g><svg><path/></svg></g></svg>suffix";
@@ -768,5 +866,26 @@ mod tests {
         assert_eq!(&input[end..], "suffix");
         assert!(svg_end("<svg><svg></svg>", 0).is_err());
         Ok(())
+    }
+
+    #[test]
+    fn code_block_meta_extracts_language_and_theme_priority() {
+        assert_eq!(
+            code_block_meta(&[json!("python")], "light"),
+            ("python".into(), "light".into())
+        );
+        assert_eq!(
+            code_block_meta(&[json!("bash"), json!("dark")], "light"),
+            ("bash".into(), "dark".into())
+        );
+        assert_eq!(
+            code_block_meta(&[json!("language-rust"), json!("light")], "dark"),
+            ("rust".into(), "light".into())
+        );
+        assert_eq!(
+            code_block_meta(&[json!("dark")], "light"),
+            ("text".into(), "dark".into())
+        );
+        assert_eq!(code_block_meta(&[], "dark"), ("text".into(), "dark".into()));
     }
 }

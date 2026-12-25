@@ -18,7 +18,7 @@ document_lang = "ko-KR"
 sys.path.insert(0, str(skill / "scripts"))
 
 
-def font_xml(properties, prefix="w"):
+def font_xml(properties, prefix="w", family="Pretendard"):
     """OOXML의 동아시아 글꼴까지 지정해 Office 테마 대체를 방지한다."""
     if prefix == "w":
         from docx.oxml import OxmlElement
@@ -28,7 +28,7 @@ def font_xml(properties, prefix="w"):
             fonts = OxmlElement("w:rFonts")
             properties.insert(0, fonts)
         for key in ("ascii", "hAnsi", "eastAsia", "cs"):
-            fonts.set(qn("w:" + key), "Pretendard")
+            fonts.set(qn("w:" + key), family)
         for key in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
             fonts.attrib.pop(qn("w:" + key), None)
         language = properties.find(qn("w:lang"))
@@ -42,7 +42,7 @@ def font_xml(properties, prefix="w"):
         properties.set("lang", document_lang)
         for key in ("ea", "cs"):
             node = OxmlElement("a:" + key)
-            node.set("typeface", "Pretendard")
+            node.set("typeface", family)
             properties.append(node)
 
 
@@ -161,6 +161,14 @@ elif mode == "visual-check":
         if not any(name in ("Pretendard", "D2Coding") for name in families) or not math.isfinite(float(size)) or float(size) < 16:
             raise ValueError("SVG 텍스트는 Pretendard 또는 D2Coding 및 16 이상 좌표 단위로 작성하고 실제 지면에서 재검수하세요")
     print(json.dumps({"width": dims[2], "height": dims[3], "labels": len(labels)}))
+elif mode == "highlight-html":
+    from highlight import highlight_code_blocks
+    target = Path(sys.argv[3])
+    default_theme = sys.argv[4] if len(sys.argv) > 4 else "light"
+    raw_html = target.read_text(encoding="utf-8")
+    highlighted = highlight_code_blocks(raw_html, default_theme=default_theme)
+    target.write_text(highlighted, encoding="utf-8")
+    print(json.dumps({"html": str(target), "theme": default_theme}, ensure_ascii=False))
 elif mode == "render-pdf":
     from render import render_pdf
     print(json.dumps({"pages": render_pdf(Path(sys.argv[3]), Path(sys.argv[4]))}))
@@ -382,12 +390,83 @@ elif mode == "docx-format":
                         font_xml(run._r.get_or_add_rPr())
     for element in doc.element.xpath(".//w:rPr"):
         font_xml(element)
+    code_blocks = style_override.get("code_blocks") or []
+    default_code_theme = style_override.get("code_theme") or "light"
+    source_code_paras = [
+        p for p in doc.paragraphs
+        if p.style is not None and p.style.name == "Source Code"
+    ]
+    if source_code_paras:
+        from highlight import tokenize_code
+        from vscode_theme import get_theme
+        if "Source Code" in doc.styles:
+            sc_style = doc.styles["Source Code"]
+            sc_style.font.name = "D2Coding"
+            font_xml(sc_style.element.get_or_add_rPr(), family="D2Coding")
+        for idx, para in enumerate(source_code_paras):
+            entry = code_blocks[idx] if idx < len(code_blocks) else {}
+            language = entry.get("language") or "text"
+            theme_name = entry.get("theme") or default_code_theme
+            theme = get_theme(theme_name)
+            bg_hex = theme["ui"]["background"].lstrip("#").upper()
+            border_hex = theme["ui"]["border"].lstrip("#").upper()
+            original_text = para.text
+            para.paragraph_format.space_before = Pt(6)
+            para.paragraph_format.space_after = Pt(8)
+            para.paragraph_format.line_spacing = 1.35
+            para.paragraph_format.left_indent = Pt(6)
+            para.paragraph_format.right_indent = Pt(6)
+            p_pr = para._p.get_or_add_pPr()
+            for tag in ("w:pBdr", "w:shd"):
+                prev = p_pr.find(qn(tag))
+                if prev is not None:
+                    p_pr.remove(prev)
+            p_bdr = OxmlElement("w:pBdr")
+            for side in ("top", "left", "bottom", "right"):
+                edge = OxmlElement("w:" + side)
+                edge.set(qn("w:val"), "single")
+                edge.set(qn("w:sz"), "4")
+                edge.set(qn("w:space"), "6")
+                edge.set(qn("w:color"), border_hex)
+                p_bdr.append(edge)
+            p_pr.insert_element_before(
+                p_bdr, "w:shd", "w:tabs", "w:spacing", "w:ind", "w:jc", "w:rPr", "w:sectPr"
+            )
+            shd = OxmlElement("w:shd")
+            shd.set(qn("w:val"), "clear")
+            shd.set(qn("w:color"), "auto")
+            shd.set(qn("w:fill"), bg_hex)
+            p_pr.insert_element_before(
+                shd, "w:tabs", "w:spacing", "w:ind", "w:jc", "w:rPr", "w:sectPr"
+            )
+            p_rpr = p_pr.find(qn("w:rPr"))
+            if p_rpr is not None:
+                font_xml(p_rpr, family="D2Coding")
+            para.clear()
+            for tok_text, tok_color in tokenize_code(original_text, language, theme_name):
+                color_rgb = RGBColor.from_string(tok_color.lstrip("#").upper())
+                for piece_idx, piece in enumerate(tok_text.split("\n")):
+                    if piece_idx > 0:
+                        br_run = para.add_run()
+                        br_run.add_break()
+                        br_run.font.name = "D2Coding"
+                        br_run.font.size = Pt(9)
+                        font_xml(br_run._r.get_or_add_rPr(), family="D2Coding")
+                    if piece:
+                        run = para.add_run(piece)
+                        run.font.name = "D2Coding"
+                        run.font.size = Pt(9)
+                        run.font.italic = False
+                        run.font.color.rgb = color_rgb
+                        font_xml(run._r.get_or_add_rPr(), family="D2Coding")
+            if para.text != original_text:
+                raise ValueError("DOCX Source Code 원문 불일치")
     from office_math import apply_math
     from report_algorithm import format_docx
     format_docx(doc)
     equations = apply_math(doc, target.parent)
     doc.save(target)
-    print(json.dumps({"docx":str(target),"math":equations,"tables":len(doc.tables),"paragraphs":len(doc.paragraphs)}))
+    print(json.dumps({"docx":str(target),"math":equations,"tables":len(doc.tables),"paragraphs":len(doc.paragraphs),"code_blocks":len(source_code_paras)}))
 elif mode == "render-slides":
     from pptx import Presentation
     from pptx.dml.color import RGBColor
