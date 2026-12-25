@@ -678,6 +678,38 @@ class CodeBlockVisualTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             code_block.check_code_block_svg(svg.replace('data-kami-code-block="1"', 'data-kami-code-block="0"', 1))
 
+        # b1 regression: deleting or expanding whitespace between <tspan> tokens in xml:space="preserve" must fail
+        self.assertIn("</tspan> <tspan", body)
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(open_tag + sep + body.replace("</tspan> <tspan", "</tspan><tspan", 1))
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(open_tag + sep + body.replace("</tspan> <tspan", "</tspan>    <tspan", 1))
+
+        # b1 regression: adding extraneous root <svg> attribute must fail
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(svg.replace("<svg ", '<svg opacity="0.1" ', 1))
+
+        # Benign indentation change strictly between container tags still passes
+        reformatted = svg.replace("\n<rect ", "\n    <rect ", 1)
+        self.assertTrue(code_block.check_code_block_svg(reformatted)["ok"])
+
+    def test_annotation_no_float_orphan_wrap(self) -> None:
+        # b2 regression: exact-fit Korean annotations must stay on a single row without float-epsilon orphan wrapping
+        for size in ("normal", "compact"):
+            for ann_text in ("가나다라마바사아자차카타파하", "파이프라인 실행 및 폰트 검증"):
+                res = code_block.render_code_block({
+                    "code": "run_pipeline()",
+                    "language": "python",
+                    "size": size,
+                    "annotations": [{"line": 1, "text": ann_text}],
+                })
+                self.assertEqual(
+                    res["wrapped_lines"],
+                    1,
+                    f"unexpected orphan wrap for {ann_text!r} ({size}): wrapped_lines={res['wrapped_lines']}",
+                )
+                self.assertTrue(code_block.check_code_block_svg(res["svg"])["ok"])
+
     def test_cli_code_block_visual_drift_and_chart_non_collision(self) -> None:
         binary = _find_kami_binary()
         if binary is None:
@@ -845,6 +877,76 @@ class CodeBlockVisualTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(cvis.returncode, 0, cvis.stderr)
+
+            # 7) b3 regression: code body containing data-kami-spec="{}" data-kami-chart="bar" passes `kami-ko visual`
+            lit_spec = tmp_path / "literal_marker.spec.json"
+            lit_svg = tmp_path / "literal_marker.svg"
+            lit_spec.write_text(
+                json.dumps({
+                    "code": 'const sample = \'data-kami-spec="{}" data-kami-chart="bar"\';\nconsole.log(sample);',
+                    "language": "typescript",
+                    "title": "마커 문자열 리터럴",
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            lit_gen = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "code-block", str(lit_spec), str(lit_svg)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(lit_gen.returncode, 0, lit_gen.stderr)
+            lit_contract = tmp_path / "literal_marker.contract.json"
+            lit_contract.write_text(
+                json.dumps({
+                    "kind": "code-block",
+                    "svg": "literal_marker.svg",
+                    "caption": "차트 마커 문자열을 포함한 코드블록",
+                    "reason": "본문 문자열이 XML 요소 속성과 충돌하지 않음을 검증",
+                    "facts": [{"source": "회귀 테스트", "statement": "코드 리터럴 보존", "represented_at": "1행"}],
+                    "labels": ["마커 문자열 리터럴", "TypeScript"],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            lit_vis = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(lit_contract), str(tmp_path / "lit_out.svg")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(lit_vis.returncode, 0, lit_vis.stderr)
+
+            # 8) b3 regression: non-code-block SVG mentioning data-kami-code-spec= in <text> is not falsely flagged
+            arch_svg = tmp_path / "arch_text.svg"
+            arch_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" '
+                'width="640" height="120" viewBox="0 0 640 120">'
+                '<title id="title">속성 설명 도식</title><desc id="desc">data-kami-code-spec 문자열 언급</desc>'
+                '<rect x="1" y="1" width="638" height="118" fill="#f5f4ed" stroke="#b8b7b0"/>'
+                '<text x="24" y="68" font-family="Pretendard, sans-serif" font-size="18" fill="#141413">'
+                '참고: data-kami-code-spec="{}"</text>'
+                '</svg>',
+                encoding="utf-8",
+            )
+            arch_contract = tmp_path / "arch_text.contract.json"
+            arch_contract.write_text(
+                json.dumps({
+                    "kind": "architecture",
+                    "svg": "arch_text.svg",
+                    "caption": "일반 도식의 텍스트 언급",
+                    "reason": "텍스트 노드의 속성명 문자열 오탐 방지 검증",
+                    "facts": [{"source": "회귀 테스트", "statement": "일반 도식 통과", "represented_at": "본문 텍스트"}],
+                    "labels": ['참고: data-kami-code-spec="{}"'],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            arch_vis = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(arch_contract), str(tmp_path / "arch_out.svg")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(arch_vis.returncode, 0, arch_vis.stderr)
 
 
 if __name__ == "__main__":

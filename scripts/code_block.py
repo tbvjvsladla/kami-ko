@@ -24,6 +24,14 @@ import vscode_theme
 
 SVG_NS = "http://www.w3.org/2000/svg"
 SVG_TAG = f"{{{SVG_NS}}}svg"
+XML_SPACE_ATTR = "{http://www.w3.org/XML/1998/namespace}space"
+_TEXT_PRESERVE_TAGS: frozenset[str] = frozenset({
+    f"{{{SVG_NS}}}text",
+    f"{{{SVG_NS}}}tspan",
+    f"{{{SVG_NS}}}title",
+    f"{{{SVG_NS}}}desc",
+})
+_FLOAT_EPS = 1e-6
 
 ALLOWED_SPEC_KEYS: frozenset[str] = frozenset({
     "code",
@@ -591,20 +599,25 @@ def _wrap_annotation_text(
 ) -> list[tuple[bool, str]]:
     """Wrap annotation text into `(is_first_row, content)` rows fitting within `max_width`."""
     arrow_w = _measure_px("→ ", d2_regular)
+    if (
+        _measure_px("→ " + text, d2_regular) <= max_width + _FLOAT_EPS
+        and arrow_w + _measure_px(text, d2_regular) <= max_width + _FLOAT_EPS
+    ):
+        return [(True, text)]
     avail = max(max_width - arrow_w, _measure_px("가", d2_regular))
     rows: list[tuple[bool, str]] = []
     cur = ""
     for unit in _TOKEN_UNIT_RE.findall(text):
-        if cur and _measure_px(cur + unit, d2_regular) > avail:
+        if cur and _measure_px(cur + unit, d2_regular) > avail + _FLOAT_EPS:
             rows.append((len(rows) == 0, cur.rstrip()))
             cur = ""
             if not unit.strip():
                 continue
-        if _measure_px(cur + unit, d2_regular) <= avail:
+        if _measure_px(cur + unit, d2_regular) <= avail + _FLOAT_EPS:
             cur += unit
             continue
         for ch in unit:
-            if cur and _measure_px(cur + ch, d2_regular) > avail:
+            if cur and _measure_px(cur + ch, d2_regular) > avail + _FLOAT_EPS:
                 rows.append((len(rows) == 0, cur))
                 cur = ""
             cur += ch
@@ -670,20 +683,23 @@ def render_code_block(spec: Mapping[str, Any]) -> dict[str, Any]:
 
     if ann_map:
         col_gap = 24.0
-        natural_ann_w = max(_measure_px("→ " + text, d2_regular) for text in ann_map.values())
+        ann_arrow_w = _measure_px("→ ", d2_regular)
+        natural_ann_w = max(
+            max(_measure_px("→ " + text, d2_regular), ann_arrow_w + _measure_px(text, d2_regular))
+            for text in ann_map.values()
+        )
         natural_code_w = max(
             (_span_width(spans, d2_regular, d2_bold) for spans in logical_lines),
             default=0.0,
         )
         min_code_w = usable_w * 0.54
         max_ann_w = usable_w - col_gap - min_code_w
-        if natural_code_w + col_gap + natural_ann_w <= usable_w:
+        if natural_code_w + col_gap + natural_ann_w <= usable_w + _FLOAT_EPS:
             ann_col_w = natural_ann_w
         else:
             ann_col_w = min(natural_ann_w, max_ann_w)
         ann_col_x = width - pad_x - ann_col_w
         code_max_w = ann_col_x - col_gap - code_x
-        ann_arrow_w = _measure_px("→ ", d2_regular)
     else:
         ann_col_w = 0.0
         ann_col_x = 0.0
@@ -885,19 +901,42 @@ def render_code_block(spec: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _canonical_inner(svg: str) -> str:
-    open_end = svg.find(">")
-    close_start = svg.rfind("</svg>")
-    if open_end == -1 or close_start == -1 or close_start < open_end:
-        return svg.strip()
-    body = svg[open_end + 1 : close_start]
-    # Remove whitespace strictly between tags (`> ... <`), preserving text content verbatim.
-    return re.sub(r">\s+<", "><", body).strip()
+def _norm_xml_text(value: str | None, preserve_ws: bool) -> str:
+    text = value or ""
+    if preserve_ws:
+        return text
+    return "" if not text.strip() else text
+
+
+def _trees_equal(
+    got: etree._Element,
+    want: etree._Element,
+    parent_preserve_ws: bool = False,
+) -> bool:
+    if got.tag != want.tag:
+        return False
+    if dict(got.attrib) != dict(want.attrib):
+        return False
+    inner_preserve_ws = (
+        parent_preserve_ws
+        or got.tag in _TEXT_PRESERVE_TAGS
+        or got.get(XML_SPACE_ATTR) == "preserve"
+    )
+    if _norm_xml_text(got.text, inner_preserve_ws) != _norm_xml_text(want.text, inner_preserve_ws):
+        return False
+    if _norm_xml_text(got.tail, parent_preserve_ws) != _norm_xml_text(want.tail, parent_preserve_ws):
+        return False
+    if len(got) != len(want):
+        return False
+    return all(
+        _trees_equal(got_child, want_child, inner_preserve_ws)
+        for got_child, want_child in zip(got, want)
+    )
 
 
 def check_code_block_svg(svg: str) -> dict[str, Any]:
     """Verify that a code-block SVG matches a fresh re-render of its embedded spec."""
-    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    parser = etree.XMLParser(resolve_entities=False, no_network=True, remove_comments=False)
     try:
         root = etree.fromstring(svg.encode("utf-8"), parser=parser)
     except etree.XMLSyntaxError as err:
@@ -921,17 +960,20 @@ def check_code_block_svg(svg: str) -> dict[str, Any]:
     expected = render_code_block(parsed_spec)
     expected_root = etree.fromstring(expected["svg"].encode("utf-8"), parser=parser)
 
-    for attr in ("viewBox", "width", "height", "role", "aria-labelledby", "data-kami-code-block", "data-kami-code-spec"):
-        got_val = root.get(attr)
-        want_val = expected_root.get(attr)
-        if got_val != want_val:
-            raise ValueError(
-                f"코드블록 SVG 루트 속성 {attr}이 내장 스펙과 다릅니다 "
-                f"(기대 {want_val!r}, 실제 {got_val!r}); "
-                "스펙을 고쳐 `kami-ko code-block`으로 다시 만드세요"
-            )
+    got_attrs = dict(root.attrib)
+    want_attrs = dict(expected_root.attrib)
+    if got_attrs != want_attrs:
+        diff_keys = sorted(
+            key
+            for key in (set(got_attrs) | set(want_attrs))
+            if got_attrs.get(key) != want_attrs.get(key)
+        )
+        raise ValueError(
+            f"코드블록 SVG 루트 속성이 내장 스펙과 다릅니다(drift 검출: {', '.join(diff_keys)}); "
+            "스펙을 고쳐 `kami-ko code-block`으로 다시 만드세요"
+        )
 
-    if _canonical_inner(svg) != _canonical_inner(expected["svg"]):
+    if not _trees_equal(root, expected_root):
         raise ValueError(
             "코드블록 SVG 내용이 내장 스펙과 다릅니다(drift 검출); "
             "SVG를 손으로 고치지 말고 스펙을 고쳐 `kami-ko code-block`으로 다시 만드세요"

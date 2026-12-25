@@ -165,11 +165,17 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
 
 /// 생성 차트·코드블록의 drift와 표식 구성도의 기하를 검사한다. 해당 표식이 없는 일반 SVG는 통과한다.
 fn check_generated(ctx: &Context, kind: &str, svg: &str) -> Result<()> {
+    let doc = roxmltree::Document::parse(svg).map_err(|e| format!("SVG XML 해석 실패: {e}"))?;
+    let root = doc.root_element();
+    let has_chart_spec_attr = doc
+        .descendants()
+        .any(|node| node.is_element() && node.has_attribute("data-kami-spec"));
+
     let (count, issues) = chart::check_text(svg);
     if !issues.is_empty() {
         return Err(issues.join("\n").into());
     }
-    if count == 0 && (kind == "candlestick" || svg.contains("data-kami-spec=")) {
+    if count == 0 && (kind == "candlestick" || has_chart_spec_attr) {
         return Err("생성 차트 표식이 필요합니다".into());
     }
     if count > 0 {
@@ -187,7 +193,7 @@ fn check_generated(ctx: &Context, kind: &str, svg: &str) -> Result<()> {
         }
     }
     let has_code_block_mark =
-        svg.contains("data-kami-code-block=") || svg.contains("data-kami-code-spec=");
+        root.has_attribute("data-kami-code-block") || root.has_attribute("data-kami-code-spec");
     if has_code_block_mark {
         if kind != "code-block" {
             return Err(format!(
