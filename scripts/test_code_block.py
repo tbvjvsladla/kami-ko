@@ -15,9 +15,12 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from docx import Document  # noqa: E402
+from lxml import etree  # noqa: E402
+from PIL import ImageFont  # noqa: E402
 import pymupdf  # noqa: E402
 import pypandoc  # noqa: E402
 
+import code_block  # noqa: E402
 import highlight  # noqa: E402
 import vscode_theme  # noqa: E402
 
@@ -77,33 +80,35 @@ class VscodeThemeTests(unittest.TestCase):
     def test_wcag_aa_contrast_all_themes_tokens_prompts_and_ui(self) -> None:
         for theme_name in vscode_theme.VALID_THEMES:
             theme = vscode_theme.get_theme(theme_name)
-            bg = theme["ui"]["background"]
-
-            for role, fg in theme["tokens"].items():
-                ratio = vscode_theme.contrast_ratio(fg, bg)
-                self.assertGreaterEqual(
-                    ratio,
-                    4.5,
-                    f"{theme_name} token {role!r} ({fg} on {bg}) contrast {ratio:.2f} < 4.5",
-                )
-
-            for ui_key in vscode_theme.READABLE_UI_KEYS:
-                fg = theme["ui"][ui_key]
-                ratio = vscode_theme.contrast_ratio(fg, bg)
-                self.assertGreaterEqual(
-                    ratio,
-                    4.5,
-                    f"{theme_name} ui {ui_key!r} ({fg} on {bg}) contrast {ratio:.2f} < 4.5",
-                )
-
-            for shell_name, prompt_map in theme["prompts"].items():
-                for part, fg in prompt_map.items():
+            for bg_label, bg in (
+                ("background", theme["ui"]["background"]),
+                ("highlight_line_bg", theme["ui"]["highlight_line_bg"]),
+            ):
+                for role, fg in theme["tokens"].items():
                     ratio = vscode_theme.contrast_ratio(fg, bg)
                     self.assertGreaterEqual(
                         ratio,
                         4.5,
-                        f"{theme_name} prompt {shell_name}.{part} ({fg} on {bg}) contrast {ratio:.2f} < 4.5",
+                        f"{theme_name} token {role!r} ({fg} on {bg_label} {bg}) contrast {ratio:.2f} < 4.5",
                     )
+
+                for ui_key in vscode_theme.READABLE_UI_KEYS:
+                    fg = theme["ui"][ui_key]
+                    ratio = vscode_theme.contrast_ratio(fg, bg)
+                    self.assertGreaterEqual(
+                        ratio,
+                        4.5,
+                        f"{theme_name} ui {ui_key!r} ({fg} on {bg_label} {bg}) contrast {ratio:.2f} < 4.5",
+                    )
+
+                for shell_name, prompt_map in theme["prompts"].items():
+                    for part, fg in prompt_map.items():
+                        ratio = vscode_theme.contrast_ratio(fg, bg)
+                        self.assertGreaterEqual(
+                            ratio,
+                            4.5,
+                            f"{theme_name} prompt {shell_name}.{part} ({fg} on {bg_label} {bg}) contrast {ratio:.2f} < 4.5",
+                        )
 
     def test_theme_normalization_and_prompt_shells(self) -> None:
         self.assertEqual(vscode_theme.normalize_theme(None), "light")
@@ -432,6 +437,414 @@ class ReportPipelineTests(unittest.TestCase):
             self.assertEqual(len(sc_dark), 2)
             self.assertEqual(sc_dark[0]._p.xpath("./w:pPr/w:shd/@w:fill"), ["1E1E1E"])
             self.assertEqual(sc_dark[1]._p.xpath("./w:pPr/w:shd/@w:fill"), ["FAF9F5"])
+
+
+class CodeBlockVisualTests(unittest.TestCase):
+    SVG_NS = "{http://www.w3.org/2000/svg}"
+
+    def _parse_svg(self, svg_text: str) -> etree._Element:
+        parser = etree.XMLParser(resolve_entities=False, no_network=True)
+        return etree.fromstring(svg_text.encode("utf-8"), parser=parser)
+
+    def _assert_pure_svg_contract(self, svg_text: str, min_font_size: float = 18.0) -> etree._Element:
+        root = self._parse_svg(svg_text)
+        self.assertEqual(root.tag, f"{self.SVG_NS}svg")
+        self.assertEqual(root.get("role"), "img")
+        self.assertEqual(root.get("aria-labelledby"), "title desc")
+        self.assertEqual(root.get("data-kami-code-block"), "1")
+        self.assertTrue(root.get("data-kami-code-spec"))
+        # Non-collision with chart markers
+        self.assertIsNone(root.get("data-kami-chart"))
+        self.assertIsNone(root.get("data-kami-spec"))
+        self.assertNotIn("data-kami-spec=", svg_text)
+        self.assertNotIn("data-kami-chart=", svg_text)
+        # Accessibility title/desc
+        title_el = root.find(f"{self.SVG_NS}title")
+        desc_el = root.find(f"{self.SVG_NS}desc")
+        self.assertIsNotNone(title_el)
+        self.assertIsNotNone(desc_el)
+        self.assertEqual(title_el.get("id"), "title")
+        self.assertEqual(desc_el.get("id"), "desc")
+        self.assertTrue((title_el.text or "").strip())
+        self.assertTrue((desc_el.text or "").strip())
+        # Pure presentation attributes only, no italic
+        for el in root.iter():
+            local = etree.QName(el).localname
+            self.assertNotIn(local, ("style", "script", "foreignObject", "image"))
+            self.assertNotIn("style", el.attrib)
+            self.assertNotEqual(el.get("font-style"), "italic")
+        # All <text> elements inside viewBox and >= min_font_size
+        dims = [float(v) for v in root.get("viewBox", "").split()]
+        self.assertEqual(len(dims), 4)
+        for text_el in root.findall(f".//{self.SVG_NS}text"):
+            x = float(text_el.get("x", "0"))
+            y = float(text_el.get("y", "0"))
+            self.assertTrue(dims[0] <= x <= dims[0] + dims[2], f"x={x} outside viewBox {dims}")
+            self.assertTrue(dims[1] <= y <= dims[1] + dims[3], f"y={y} outside viewBox {dims}")
+            family = next(
+                (p.get("font-family") for p in [text_el, *text_el.iterancestors()] if p.get("font-family")),
+                "",
+            )
+            size = float(
+                next(
+                    (p.get("font-size") for p in [text_el, *text_el.iterancestors()] if p.get("font-size")),
+                    "0",
+                )
+            )
+            families = [part.strip().strip("'\"") for part in family.split(",")]
+            self.assertTrue(
+                any(name in ("Pretendard", "D2Coding") for name in families),
+                f"disallowed font family: {family}",
+            )
+            self.assertGreaterEqual(size, min_font_size)
+        return root
+
+    def test_languages_themes_sizes_and_determinism(self) -> None:
+        # Tier 1 core 5 languages
+        for lang, (code, _) in CORE_SAMPLES.items():
+            for theme_name in vscode_theme.VALID_THEMES:
+                spec = {
+                    "code": code,
+                    "language": lang,
+                    "theme": theme_name,
+                    "title": f"{lang} 예제",
+                    "line_numbers": True,
+                    "highlight_lines": [1],
+                }
+                res1 = code_block.render_code_block(spec)
+                res2 = code_block.render_code_block(spec)
+                self.assertEqual(res1["svg"], res2["svg"])
+                root = self._assert_pure_svg_contract(res1["svg"], min_font_size=18.0)
+                self.assertEqual(res1["width"], 960.0)
+                self.assertIn(vscode_theme.get_theme(theme_name)["ui"]["background"], res1["svg"])
+                # Re-rendering embedded spec matches identically
+                embedded = json.loads(root.get("data-kami-code-spec"))
+                self.assertEqual(code_block.render_code_block(embedded)["svg"], res1["svg"])
+                code_block.check_code_block_svg(res1["svg"])
+
+        # Tier 2 built-in language + Tier 3 monochrome + compact size
+        for lang, code in (("json", BUILTIN_SAMPLES["json"]), ("text", "한글 단색 코드\n  들여쓰기 유지")):
+            res = code_block.render_code_block({"code": code, "language": lang, "size": "compact"})
+            self.assertEqual(res["width"], 720.0)
+            self.assertEqual(res["theme"], "dark")  # default theme for code-block visual
+            self._assert_pure_svg_contract(res["svg"], min_font_size=18.0)
+            code_block.check_code_block_svg(res["svg"])
+
+    def test_terminal_frames_ubuntu_bash_and_powershell(self) -> None:
+        # Ubuntu bash with explicit prompt + Light+
+        ubuntu_res = code_block.render_code_block({
+            "code": '# 서비스 기동\ndocker compose up -d\ndocker compose ps',
+            "language": "bash",
+            "mode": "terminal",
+            "shell": "ubuntu-bash",
+            "prompt": "ash@ash:~$",
+            "theme": "light",
+            "title": "운영 서버 배포",
+        })
+        ubuntu_root = self._assert_pure_svg_contract(ubuntu_res["svg"])
+        circles = ubuntu_root.findall(f".//{self.SVG_NS}circle")
+        self.assertEqual(len(circles), 3)
+        self.assertIn("Ubuntu · bash", ubuntu_res["svg"])
+        self.assertIn("ash@ash", ubuntu_res["svg"])
+        self.assertIn(vscode_theme.get_theme("light")["prompts"]["ubuntu-bash"]["user_host"], ubuntu_res["svg"])
+        code_block.check_code_block_svg(ubuntu_res["svg"])
+
+        # PowerShell with inline prompt + output lines (no duplicate prompt on output)
+        pwsh_res = code_block.render_code_block({
+            "code": (
+                "PS C:\\workspace> Get-ChildItem -Path . -Filter *.md\n"
+                "Mode   LastWriteTime   Name\n"
+                "-a---  2026-12-25      README.md"
+            ),
+            "mode": "terminal",
+            "shell": "powershell",
+            "theme": "dark",
+            "title": "PowerShell 점검",
+        })
+        pwsh_root = self._assert_pure_svg_contract(pwsh_res["svg"])
+        self.assertIn("PowerShell", pwsh_res["svg"])
+        pwsh_code_texts = [
+            "".join(el.itertext())
+            for el in pwsh_root.find(f"{self.SVG_NS}g").findall(f"{self.SVG_NS}text")
+        ]
+        self.assertEqual(sum(1 for t in pwsh_code_texts if t.startswith("PS ")), 1)
+        self.assertIn(vscode_theme.get_theme("dark")["prompts"]["powershell"]["prefix"], pwsh_res["svg"])
+        code_block.check_code_block_svg(pwsh_res["svg"])
+
+        # Default terminal shell & default prompt when omitted
+        default_term = code_block.render_code_block({
+            "code": "uname -a",
+            "mode": "terminal",
+        })
+        self._assert_pure_svg_contract(default_term["svg"])
+        self.assertIn("user@ubuntu", default_term["svg"])
+
+    def test_long_line_wrapping_and_right_aligned_korean_annotations_no_overlap(self) -> None:
+        long_code = (
+            'def build_report(source_path: str, output_dir: str, template_name: str = "long-doc-ko") -> dict[str, int]:\n'
+            '    result = run_pipeline(source_path, output_dir, template=template_name, verify_fonts=True, strict_mode=True)\n'
+            '    return result'
+        )
+        spec = {
+            "code": long_code,
+            "language": "python",
+            "theme": "dark",
+            "size": "compact",
+            "line_numbers": True,
+            "highlight_lines": [2],
+            "annotations": [
+                {"line": 1, "text": "함수 시그니처"},
+                {"line": 2, "text": "파이프라인 실행 및 폰트 검증"},
+                {"line": 3, "text": "결과 반환"},
+            ],
+        }
+        res = code_block.render_code_block(spec)
+        self.assertGreater(res["wrapped_lines"], res["lines"])
+        root = self._assert_pure_svg_contract(res["svg"])
+        code_block.check_code_block_svg(res["svg"])
+
+        d2_reg = ImageFont.truetype(str(SKILL_ROOT / "assets/fonts/D2Coding-Regular.ttf"), round(18 * 4))
+        code_group = root.find(f"{self.SVG_NS}g")
+        self.assertIsNotNone(code_group)
+        text_nodes = code_group.findall(f"{self.SVG_NS}text")
+
+        ann_nodes = [el for el in text_nodes if "".join(el.itertext()).startswith("→ ")]
+        self.assertEqual(len(ann_nodes), 3)
+        # All `→` arrows share the exact same right-aligned column x
+        ann_xs = {float(el.get("x")) for el in ann_nodes}
+        self.assertEqual(len(ann_xs), 1)
+        ann_col_x = next(iter(ann_xs))
+
+        # Verify no code text overlaps annotation column and no text overflows card right edge
+        code_xs: list[float] = []
+        for el in text_nodes:
+            if el.get("text-anchor") == "end":
+                continue  # line number gutter
+            txt = "".join(el.itertext())
+            x = float(el.get("x"))
+            measured_w = float(d2_reg.getlength(txt)) / (4.0 * 0.95)
+            self.assertLessEqual(x + measured_w, res["width"] - 19.5, f"overflow: {txt!r}")
+            if not txt.startswith("→ ") and x < ann_col_x:
+                code_xs.append(x)
+                self.assertLess(x + measured_w, ann_col_x, f"code overlaps annotation: {txt!r}")
+        # Continuation wrapped lines are indented further right than the base code column
+        self.assertGreater(max(code_xs), min(code_xs))
+
+    def test_spec_validation_rejects_invalid_inputs(self) -> None:
+        invalid_specs: list[dict] = [
+            {"code": "   "},
+            {"code": "x = 1", "unknown_key": True},
+            {"code": "x = 1", "theme": "monokai"},
+            {"code": "x = 1", "mode": "editor"},
+            {"code": "x = 1", "mode": "code", "shell": "ubuntu-bash"},
+            {"code": "x = 1", "mode": "code", "prompt": "$"},
+            {"code": "x = 1", "mode": "terminal", "shell": "fish"},
+            {"code": "x = 1", "size": "huge"},
+            {"code": "x = 1", "line_numbers": 1},
+            {"code": "x = 1", "highlight_lines": [2]},
+            {"code": "x = 1", "highlight_lines": [0]},
+            {"code": "x = 1", "annotations": [{"line": 2, "text": "범위 외"}]},
+            {"code": "x = 1", "annotations": [{"line": 1, "text": "   "}]},
+            {"code": "x = 1", "annotations": [{"line": 1, "text": "a"}, {"line": 1, "text": "b"}]},
+            {"code": "x = 1", "annotations": [{"line": 1, "text": "a", "extra": 1}]},
+        ]
+        for bad in invalid_specs:
+            with self.assertRaises(ValueError, msg=f"expected rejection for {bad!r}"):
+                code_block.render_code_block(bad)
+
+    def test_drift_detection_unit(self) -> None:
+        res = code_block.render_code_block({
+            "code": 'export ENV="prod"\necho "$ENV"',
+            "language": "bash",
+            "title": "환경 변수",
+        })
+        svg = res["svg"]
+        self.assertTrue(code_block.check_code_block_svg(svg)["ok"])
+
+        # Tampered text inside SVG body (leaving embedded spec intact) must fail
+        open_tag, sep, body = svg.partition(">")
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(open_tag + sep + body.replace("환경 변수", "조작 제목"))
+
+        # Tampered color inside SVG body must fail
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(open_tag + sep + body.replace("#1e1e1e", "#000000"))
+
+        # Tampered viewBox must fail
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(svg.replace('width="960"', 'width="980"', 1))
+
+        # Missing marker must fail
+        with self.assertRaises(ValueError):
+            code_block.check_code_block_svg(svg.replace('data-kami-code-block="1"', 'data-kami-code-block="0"', 1))
+
+    def test_cli_code_block_visual_drift_and_chart_non_collision(self) -> None:
+        binary = _find_kami_binary()
+        if binary is None:
+            self.skipTest("kami-ko binary not built yet")
+
+        help_proc = subprocess.run([str(binary), "--help"], capture_output=True, text=True, check=True)
+        self.assertIn("code-block SPEC.json OUTPUT.svg", help_proc.stdout)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1) Generate code-block SVG via CLI
+            spec_path = tmp_path / "code.spec.json"
+            svg_path = tmp_path / "code.svg"
+            spec_path.write_text(
+                json.dumps({
+                    "code": 'export ENV="prod"\ncurl -fsSL "https://example.com/$ENV" | jq ".status"',
+                    "language": "bash",
+                    "mode": "terminal",
+                    "shell": "ubuntu-bash",
+                    "prompt": "ash@ash:~$",
+                    "theme": "dark",
+                    "title": "배포 상태 확인",
+                    "line_numbers": True,
+                    "highlight_lines": [2],
+                    "annotations": [{"line": 2, "text": "상태 JSON 추출"}],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            gen_proc = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "code-block", str(spec_path), str(svg_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(gen_proc.returncode, 0, gen_proc.stderr)
+            gen_meta = json.loads(gen_proc.stdout)
+            self.assertEqual(gen_meta["kind"], "code-block")
+            self.assertEqual(gen_meta["width"], 960.0)
+            self.assertTrue(svg_path.is_file())
+
+            # 2) Contract as visual kind="code-block" -> succeeds & creates .print.svg + .png
+            contract_path = tmp_path / "code.contract.json"
+            contract_data = {
+                "kind": "code-block",
+                "svg": "code.svg",
+                "caption": "운영 배포 상태 확인 터미널",
+                "reason": "셸 명령과 우측 한글 주석을 고정폭 D2Coding으로 제시",
+                "facts": [
+                    {
+                        "source": "배포 매뉴얼",
+                        "statement": "운영 환경 변수를 지정해 상태 JSON을 조회한다",
+                        "represented_at": "터미널 1~2행 및 우측 주석",
+                    }
+                ],
+                "labels": ["배포 상태 확인", "Ubuntu · bash", "→ 상태 JSON 추출"],
+            }
+            contract_path.write_text(json.dumps(contract_data, ensure_ascii=False), encoding="utf-8")
+            dest_svg = tmp_path / "prepared.svg"
+            vis_proc = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(contract_path), str(dest_svg)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(vis_proc.returncode, 0, vis_proc.stderr)
+            self.assertTrue(dest_svg.is_file())
+            self.assertTrue(dest_svg.with_suffix(".print.svg").is_file())
+            self.assertTrue(dest_svg.with_suffix(".png").is_file())
+
+            # 3) Tampered SVG body rejected by drift check in `kami-ko visual`
+            raw_svg = svg_path.read_text(encoding="utf-8")
+            open_tag, sep, body = raw_svg.partition(">")
+            tampered_svg = tmp_path / "tampered.svg"
+            tampered_svg.write_text(
+                open_tag + sep + body.replace("상태 JSON 추출", "수동 변조 주석"),
+                encoding="utf-8",
+            )
+            tampered_contract = dict(contract_data, svg="tampered.svg", labels=["배포 상태 확인", "수동 변조 주석"])
+            tampered_contract_path = tmp_path / "tampered.contract.json"
+            tampered_contract_path.write_text(json.dumps(tampered_contract, ensure_ascii=False), encoding="utf-8")
+            drift_proc = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(tampered_contract_path), str(tmp_path / "bad1.svg")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(drift_proc.returncode, 0)
+            self.assertIn("drift", drift_proc.stderr.lower())
+
+            # 4) Wrong visual kind for generated code-block SVG rejected
+            wrong_kind = dict(contract_data, kind="architecture")
+            wrong_kind_path = tmp_path / "wrong_kind.contract.json"
+            wrong_kind_path.write_text(json.dumps(wrong_kind, ensure_ascii=False), encoding="utf-8")
+            wrong_proc = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(wrong_kind_path), str(tmp_path / "bad2.svg")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(wrong_proc.returncode, 0)
+            self.assertIn("code-block", wrong_proc.stderr)
+
+            # 5) Hand-drawn SVG without code-block markers rejected when kind == "code-block"
+            hand_svg = tmp_path / "hand.svg"
+            hand_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" '
+                'width="400" height="100" viewBox="0 0 400 100">'
+                '<title id="title">hand</title><desc id="desc">hand drawn</desc>'
+                '<text x="20" y="50" font-family="D2Coding" font-size="20" fill="#141413">manual</text>'
+                '</svg>',
+                encoding="utf-8",
+            )
+            hand_contract = dict(contract_data, svg="hand.svg", labels=["manual"])
+            hand_contract_path = tmp_path / "hand.contract.json"
+            hand_contract_path.write_text(json.dumps(hand_contract, ensure_ascii=False), encoding="utf-8")
+            hand_proc = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(hand_contract_path), str(tmp_path / "bad3.svg")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(hand_proc.returncode, 0)
+            self.assertIn("data-kami-code-block", hand_proc.stderr)
+
+            # 6) Chart non-collision: `kami-ko chart` + `kami-ko visual` (kind="bar") unaffected
+            chart_spec = tmp_path / "bar.spec.json"
+            chart_svg = tmp_path / "bar.svg"
+            chart_spec.write_text(
+                json.dumps({
+                    "type": "bar",
+                    "title": "분기 실적",
+                    "unit": "건",
+                    "categories": ["1분기", "2분기"],
+                    "series": [{"name": "완료", "values": [12, 18]}],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            cgen = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "chart", str(chart_spec), str(chart_svg)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(cgen.returncode, 0, cgen.stderr)
+            chart_text = chart_svg.read_text(encoding="utf-8")
+            self.assertIn("data-kami-spec=", chart_text)
+            self.assertNotIn("data-kami-code-spec=", chart_text)
+            chart_contract = tmp_path / "bar.contract.json"
+            chart_contract.write_text(
+                json.dumps({
+                    "kind": "bar",
+                    "svg": "bar.svg",
+                    "caption": "분기 완료 건수",
+                    "reason": "차트 비충돌 확인",
+                    "facts": [{"source": "집계", "statement": "1분기 12건, 2분기 18건", "represented_at": "막대"}],
+                    "labels": ["1분기", "2분기"],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            cvis = subprocess.run(
+                [str(binary), "--root", str(SKILL_ROOT), "visual", str(chart_contract), str(tmp_path / "bar_out.svg")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(cvis.returncode, 0, cvis.stderr)
 
 
 if __name__ == "__main__":

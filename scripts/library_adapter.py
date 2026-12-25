@@ -169,6 +169,22 @@ elif mode == "highlight-html":
     highlighted = highlight_code_blocks(raw_html, default_theme=default_theme)
     target.write_text(highlighted, encoding="utf-8")
     print(json.dumps({"html": str(target), "theme": default_theme}, ensure_ascii=False))
+elif mode == "code-block":
+    from code_block import render_code_block
+    spec_path = Path(sys.argv[3])
+    dest_path = Path(sys.argv[4])
+    if dest_path.suffix.lower() != ".svg":
+        raise ValueError("코드블록 출력에는 .svg 경로를 지정하세요")
+    spec_data = json.loads(spec_path.read_text(encoding="utf-8"))
+    generated = render_code_block(spec_data)
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    dest_path.write_text(generated["svg"], encoding="utf-8")
+    meta = {key: value for key, value in generated.items() if key != "svg"}
+    meta["svg"] = str(dest_path)
+    print(json.dumps(meta, ensure_ascii=False))
+elif mode == "code-block-check":
+    from code_block import check_code_block_svg
+    print(json.dumps(check_code_block_svg(sys.stdin.read()), ensure_ascii=False))
 elif mode == "render-pdf":
     from render import render_pdf
     print(json.dumps({"pages": render_pdf(Path(sys.argv[3]), Path(sys.argv[4]))}))

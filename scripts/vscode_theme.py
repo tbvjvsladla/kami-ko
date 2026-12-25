@@ -70,7 +70,7 @@ DARK_PLUS_UI: dict[str, str] = {
     "text": "#d4d4d4",
     "title": "#d4d4d4",
     "line_number": "#8f8f8f",
-    "highlight_line_bg": "#2a2d2e",
+    "highlight_line_bg": "#24272a",
     "highlight_line_bar": "#569cd6",
     "annotation_text": "#c8c8c8",
     "annotation_arrow": "#8f8f8f",

@@ -358,7 +358,7 @@ fn main() -> Result<()> {
     }
     if args.is_empty() || args[0] == "--help" {
         println!(
-            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT [--form-spec SPEC.json] | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] [--form-spec SPEC.json] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
+            "kami-ko {}: [--root PACKAGE] doctor | report INPUT.md OUTPUT [--form-spec SPEC.json] | package-path SUBJECT [--at RFC3339] | prepare-package SUBJECT [--at RFC3339] | report-package INPUT.md [SUBJECT] [--at RFC3339] [--form-spec SPEC.json] | slides DECK | extract-slides INPUT.md OUTPUT.json | import-pptx INPUT.pptx OUTPUT | inspect OUTPUT | browser-check OUTPUT | check-content CONTENT.json OUTPUT.html | check-facts report|slides FACTS.json OUTPUT.html | visual CONTRACT.json OUTPUT.svg | chart SPEC.json OUTPUT.svg | code-block SPEC.json OUTPUT.svg | mermaid INPUT.mmd OUTPUT.svg",
             VERSION.trim()
         );
         return Ok(());
@@ -422,8 +422,9 @@ fn main() -> Result<()> {
         },
         Some("check-content") if args.len() == 3 => serde_json::from_str(&ctx.adapter("check-content", &[Path::new(&args[1]), Path::new(&args[2])], None)?)?,
         Some("mermaid") if args.len() == 3 => { ctx.mermaid(&fs::read_to_string(&args[1])?, Path::new(&args[2]))?; json!({"svg":args[2]}) },
+        Some("code-block") if args.len() == 3 => visual::code_block(&ctx, Path::new(&args[1]), Path::new(&args[2]))?,
         Some("visual") if args.len() == 3 => { let (v,w,h)=visual::prepare(&ctx,Path::new(&args[1]),Path::new(&args[2]))?; json!({"kind":v.kind,"width":w,"height":h,"svg":args[2]}) },
-        _ => return Err("명령이나 인자가 잘못되었습니다. --help로 report, slides, visual, chart, package-path, prepare-package, report-package 등의 사용법을 확인하세요.".into()),
+        _ => return Err("명령이나 인자가 잘못되었습니다. --help로 report, slides, visual, chart, code-block, package-path, prepare-package, report-package 등의 사용법을 확인하세요.".into()),
     };
     println!("{}", serde_json::to_string_pretty(&result)?);
     Ok(())

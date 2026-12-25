@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, fs, path::Path};
 
 mod contract;
 
-/// 계약할 수 있는 54종(diagram-design 유형 문법의 Kami 재작성). candlestick은 생성 차트 전용 예외다.
+/// 계약할 수 있는 55종(diagram-design 유형 문법의 Kami 재작성 + code-block). candlestick은 생성 차트 전용 예외다.
 pub const TYPES: &[&str] = &[
     "architecture",
     "it-state",
@@ -61,6 +61,7 @@ pub const TYPES: &[&str] = &[
     "axonometric-plan",
     "packet-structure",
     "procedure-chart",
+    "code-block",
 ];
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -129,7 +130,7 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
         return Err("시각자료 자산에는 SVG를 지정하세요".into());
     }
     let svg = fs::read_to_string(&source)?;
-    check_generated(&visual.kind, &svg).map_err(|e| format!("{}: {e}", source.display()))?;
+    check_generated(ctx, &visual.kind, &svg).map_err(|e| format!("{}: {e}", source.display()))?;
     let info: serde_json::Value = serde_json::from_str(&ctx.adapter(
         "visual-check",
         &[&source],
@@ -162,8 +163,8 @@ pub fn prepare(ctx: &Context, contract: &Path, dest: &Path) -> Result<(Visual, f
     Ok((visual, width, height))
 }
 
-/// 생성 차트의 drift와 표식 구성도의 기하를 검사한다. 해당 표식이 없는 SVG는 통과한다.
-fn check_generated(kind: &str, svg: &str) -> Result<()> {
+/// 생성 차트·코드블록의 drift와 표식 구성도의 기하를 검사한다. 해당 표식이 없는 일반 SVG는 통과한다.
+fn check_generated(ctx: &Context, kind: &str, svg: &str) -> Result<()> {
     let (count, issues) = chart::check_text(svg);
     if !issues.is_empty() {
         return Err(issues.join("\n").into());
@@ -185,6 +186,22 @@ fn check_generated(kind: &str, svg: &str) -> Result<()> {
             }
         }
     }
+    let has_code_block_mark =
+        svg.contains("data-kami-code-block=") || svg.contains("data-kami-code-spec=");
+    if has_code_block_mark {
+        if kind != "code-block" {
+            return Err(format!(
+                "생성 코드블록은 시각 유형 code-block로 계약해야 합니다. 계약 유형: {kind}"
+            )
+            .into());
+        }
+        ctx.adapter("code-block-check", &[], Some(svg))?;
+    } else if kind == "code-block" {
+        return Err(
+            "code-block 시각 유형은 `kami-ko code-block`으로 생성한 표식(data-kami-code-block, data-kami-code-spec)이 필요합니다"
+                .into(),
+        );
+    }
     if geometry::has_marks(svg) {
         let issues = geometry::scan(svg)?;
         if !issues.is_empty() {
@@ -196,6 +213,18 @@ fn check_generated(kind: &str, svg: &str) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// `code-block SPEC.json OUTPUT.svg`: 스펙에서 코드블록 SVG를 만든다.
+pub fn code_block(ctx: &Context, spec: &Path, dest: &Path) -> Result<serde_json::Value> {
+    if dest.extension().and_then(|s| s.to_str()) != Some("svg") {
+        return Err("코드블록 출력에는 .svg 경로를 지정하세요".into());
+    }
+    if let Some(parent) = dest.parent().filter(|p| !p.as_os_str().is_empty()) {
+        fs::create_dir_all(parent)?;
+    }
+    let output = ctx.adapter("code-block", &[spec, dest], None)?;
+    Ok(serde_json::from_str(&output)?)
 }
 
 /// `chart SPEC.json OUTPUT.svg`: 스펙에서 차트 SVG를 만든다.
