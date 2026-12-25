@@ -1,16 +1,16 @@
-# 장문과 발표로 보는 시각화 54종
+# 장문과 발표로 보는 시각화 55종
 
-[README로 돌아가기](README.md#장문과-발표로-보는-시각화-54종)
+[README로 돌아가기](README.md#장문과-발표로-보는-시각화-55종)
 
 같은 자료를 종이와 화면에서 어떻게 읽는지 비교해 보세요. 먼저 합성 실험의 본문과 표를 보여 주고, 이어서 [시각화 목록](references/visuals/catalog.json) 순서로 그림을 소개합니다. 각 쌍의 첫 그림은 장문, 두 번째는 발표입니다. 그림을 누르면 96dpi 원본이 열립니다.
 
-[장문 PDF 전체 58쪽](examples/results/gallery/report.pdf) · [발표 PDF 전체 56장](examples/results/gallery/slides.pdf) · [합성 실험 원자료](examples/facts/facts.json)
+[장문 PDF 전체 59쪽](examples/results/gallery/report.pdf) · [발표 PDF 전체 57장](examples/results/gallery/slides.pdf) · [합성 실험 원자료](examples/facts/facts.json)
 
-[본문](#본문-body) · [일반 표](#일반-표-table) · [시스템 구성](#시스템-구성-architecture) · [IT 현황](#it-현황-it-state) · [분기 흐름](#분기-흐름-flowchart) · [메시지 순서](#메시지-순서-sequence) · [상태 전이](#상태-전이-state) · [개체 관계](#개체-관계-er) · [시간 흐름](#시간-흐름-timeline) · [담당자별 인계](#담당자별-인계-swimlane) · [두 축 분류](#두-축-분류-quadrant) · [다축 프로필](#다축-프로필-radar) · [방사형 수량](#방사형-수량-polar) · [순환과 피드백](#순환과-피드백-loop) · [포함 관계](#포함-관계-nested) · [계층 트리](#계층-트리-tree) · [조직과 보고선](#조직과-보고선-org-chart) · [계층 스택](#계층-스택-layers) · [집합과 교집합](#집합과-교집합-venn) · [피라미드와 퍼널](#피라미드와-퍼널-pyramid) · [막대 비교](#막대-비교-bar) · [증감 누적](#증감-누적-waterfall) · [면적 비중](#면적-비중-treemap) · [연속 추이](#연속-추이-line) · [일정과 의존성](#일정과-의존성-gantt) · [두 변수 분포](#두-변수-분포-scatter) · [플랫폼 전체 흐름](#플랫폼-전체-흐름-high-level) · [단계와 조직 매트릭스](#단계와-조직-매트릭스-process) · [데이터 정제 단계](#데이터-정제-단계-medallion) · [데이터 이동](#데이터-이동-data-flow) · [플랫폼 통합](#플랫폼-통합-dp-integration) · [역할별 권한](#역할별-권한-dp-security-matrix) · [분기 수량 흐름](#분기-수량-흐름-sankey) · [원인 분석](#원인-분석-fishbone) · [가치와 진화 지도](#가치와-진화-지도-wardley) · [작업 상태 보드](#작업-상태-보드-kanban) · [사용자 여정](#사용자-여정-journey) · [배포 구성](#배포-구성-deployment) · [공유 의존성과 순환](#공유-의존성과-순환-dependency) · [클래스 구조](#클래스-구조-uml-class) · [출시 범위 지도](#출시-범위-지도-story-map) · [물리 데이터베이스](#물리-데이터베이스-db-schema) · [행×열 강도](#gallery-heatmap) · [단위 격자](#단위-격자-unit-grid) · [단계 레일](#단계-레일-steps) · [브랜치 이력](#브랜치-이력-git-graph) · [임계 경로망](#임계-경로망-schedule-network) · [이벤트 모델링](#이벤트-모델링-event-modeling) · [요구사항 추적](#요구사항-추적-requirement-traceability) · [서비스 청사진](#서비스-청사진-service-blueprint) · [구성 변경 비교](#구성-변경-비교-architecture-delta) · [생화학 공정도](#생화학-공정도-sbgn) · [분해 축측도](#분해-축측도-exploded) · [축측 평면도](#축측-평면도-axonometric-plan) · [패킷 구조](#패킷-구조-packet-structure) · [서류 절차](#서류-절차-procedure-chart)
+[본문](#본문-body) · [일반 표](#일반-표-table) · [시스템 구성](#시스템-구성-architecture) · [IT 현황](#it-현황-it-state) · [분기 흐름](#분기-흐름-flowchart) · [메시지 순서](#메시지-순서-sequence) · [상태 전이](#상태-전이-state) · [개체 관계](#개체-관계-er) · [시간 흐름](#시간-흐름-timeline) · [담당자별 인계](#담당자별-인계-swimlane) · [두 축 분류](#두-축-분류-quadrant) · [다축 프로필](#다축-프로필-radar) · [방사형 수량](#방사형-수량-polar) · [순환과 피드백](#순환과-피드백-loop) · [포함 관계](#포함-관계-nested) · [계층 트리](#계층-트리-tree) · [조직과 보고선](#조직과-보고선-org-chart) · [계층 스택](#계층-스택-layers) · [집합과 교집합](#집합과-교집합-venn) · [피라미드와 퍼널](#피라미드와-퍼널-pyramid) · [막대 비교](#막대-비교-bar) · [증감 누적](#증감-누적-waterfall) · [면적 비중](#면적-비중-treemap) · [연속 추이](#연속-추이-line) · [일정과 의존성](#일정과-의존성-gantt) · [두 변수 분포](#두-변수-분포-scatter) · [플랫폼 전체 흐름](#플랫폼-전체-흐름-high-level) · [단계와 조직 매트릭스](#단계와-조직-매트릭스-process) · [데이터 정제 단계](#데이터-정제-단계-medallion) · [데이터 이동](#데이터-이동-data-flow) · [플랫폼 통합](#플랫폼-통합-dp-integration) · [역할별 권한](#역할별-권한-dp-security-matrix) · [분기 수량 흐름](#분기-수량-흐름-sankey) · [원인 분석](#원인-분석-fishbone) · [가치와 진화 지도](#가치와-진화-지도-wardley) · [작업 상태 보드](#작업-상태-보드-kanban) · [사용자 여정](#사용자-여정-journey) · [배포 구성](#배포-구성-deployment) · [공유 의존성과 순환](#공유-의존성과-순환-dependency) · [클래스 구조](#클래스-구조-uml-class) · [출시 범위 지도](#출시-범위-지도-story-map) · [물리 데이터베이스](#물리-데이터베이스-db-schema) · [행×열 강도](#gallery-heatmap) · [단위 격자](#단위-격자-unit-grid) · [단계 레일](#단계-레일-steps) · [브랜치 이력](#브랜치-이력-git-graph) · [임계 경로망](#임계-경로망-schedule-network) · [이벤트 모델링](#이벤트-모델링-event-modeling) · [요구사항 추적](#요구사항-추적-requirement-traceability) · [서비스 청사진](#서비스-청사진-service-blueprint) · [구성 변경 비교](#구성-변경-비교-architecture-delta) · [생화학 공정도](#생화학-공정도-sbgn) · [분해 축측도](#분해-축측도-exploded) · [축측 평면도](#축측-평면도-axonometric-plan) · [패킷 구조](#패킷-구조-packet-structure) · [서류 절차](#서류-절차-procedure-chart) · [코드·터미널 카드](#코드터미널-카드-code-block)
 
 #### 본문 (body)
 
-[장문 58쪽](examples/results/gallery/report.pdf#page=58) · [발표 56장](examples/results/gallery/slides.pdf#page=56)
+[장문 59쪽](examples/results/gallery/report.pdf#page=59) · [발표 57장](examples/results/gallery/slides.pdf#page=57)
 
 <a href="examples/results/gallery/body-report.png"><img src="examples/results/gallery/body-report.png" width="560" alt="본문 · 장문"></a> <a href="examples/results/gallery/body-slides.png"><img src="examples/results/gallery/body-slides.png" width="768" alt="본문 · 발표"></a>
 
@@ -345,3 +345,9 @@
 [장문 57쪽](examples/results/gallery/report.pdf#page=57) · [발표 55장](examples/results/gallery/slides.pdf#page=55)
 
 <a href="examples/results/gallery/procedure-chart-report.png"><img src="examples/results/gallery/procedure-chart-report.png" width="720" alt="서류 절차 · 장문"></a> <a href="examples/results/gallery/procedure-chart-slides.png"><img src="examples/results/gallery/procedure-chart-slides.png" width="768" alt="서류 절차 · 발표"></a>
+
+#### 코드·터미널 카드 (code-block)
+
+[장문 58쪽](examples/results/gallery/report.pdf#page=58) · [발표 56장](examples/results/gallery/slides.pdf#page=56)
+
+<a href="examples/results/gallery/code-block-report.png"><img src="examples/results/gallery/code-block-report.png" width="720" alt="코드·터미널 카드 · 장문"></a> <a href="examples/results/gallery/code-block-slides.png"><img src="examples/results/gallery/code-block-slides.png" width="768" alt="코드·터미널 카드 · 발표"></a>

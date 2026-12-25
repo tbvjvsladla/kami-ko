@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="720" height="267" viewBox="0 0 720 267" data-kami-code-block="1" data-kami-code-spec="{&quot;annotations&quot;:[{&quot;line&quot;:2,&quot;text&quot;:&quot;폭 초과 시 들여쓰기 유지 줄바꿈&quot;}],&quot;code&quot;:&quot;# 경계 조건: 긴 줄 자동 줄바꿈\ndef verify_bundle(target_root: str, font_family: str = \&quot;D2Coding\&quot;, strict_check: bool = True) -&gt; bool:\n    return bool(target_root and font_family and strict_check)&quot;,&quot;highlight_lines&quot;:[2],&quot;language&quot;:&quot;python&quot;,&quot;line_numbers&quot;:true,&quot;mode&quot;:&quot;code&quot;,&quot;size&quot;:&quot;compact&quot;,&quot;theme&quot;:&quot;light&quot;,&quot;title&quot;:&quot;긴 줄 줄바꿈 경계 검증&quot;}">
+<title id="title">긴 줄 줄바꿈 경계 검증</title>
+<desc id="desc">VS Code Light+ 테마의 긴 줄 줄바꿈 경계 검증 (3행)</desc>
+<rect x="0.5" y="0.5" width="719" height="266" rx="10" ry="10" fill="#faf9f5" stroke="#e5e3d8" stroke-width="1"/>
+<path d="M 10 1 H 710 Q 719 1 719 10 V 44 H 1 V 10 Q 1 1 10 1 Z" fill="#efede3"/>
+<line x1="1" y1="44" x2="719" y2="44" stroke="#e5e3d8" stroke-width="1"/>
+<text x="20" y="28.3" font-family="Pretendard, sans-serif" font-size="18" font-weight="600" fill="#1f1f1d">긴 줄 줄바꿈 경계 검증</text>
+<rect x="613.59" y="8" width="86.41" height="28" rx="6" ry="6" fill="#e5e3d8"/>
+<text x="656.8" y="28.3" font-family="Pretendard, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#1f1f1d">Python</text>
+<rect x="1" y="87" width="718" height="108" fill="#eae7d9"/>
+<rect x="1" y="87" width="4" height="108" fill="#1B365D"/>
+<line x1="47.95" y1="44" x2="47.95" y2="266" stroke="#e5e3d8" stroke-width="1"/>
+<g font-family="D2Coding, monospace" font-size="18">
+<text x="38.95" y="79.62" text-anchor="end" fill="#66645e">1</text>
+<text x="58.95" y="79.62" fill="#1f1f1d" xml:space="preserve"><tspan fill="#006b00"># 경계 조건: 긴 줄 자동 줄바꿈</tspan></text>
+<text x="38.95" y="106.62" text-anchor="end" fill="#66645e">2</text>
+<text x="58.95" y="106.62" fill="#1f1f1d" xml:space="preserve"><tspan fill="#0000c8">def</tspan> <tspan fill="#6e4e1c">verify_bundle</tspan>(<tspan fill="#001080">target_root</tspan>: <tspan fill="#1a6354">str</tspan>, </text>
+<text x="77.89" y="133.62" fill="#1f1f1d" xml:space="preserve"><tspan fill="#001080">font_family</tspan>: <tspan fill="#1a6354">str</tspan> = <tspan fill="#9e1515">&quot;D2Coding&quot;</tspan>, </text>
+<text x="77.89" y="160.62" fill="#1f1f1d" xml:space="preserve"><tspan fill="#001080">strict_check</tspan>: <tspan fill="#1a6354">bool</tspan> = <tspan fill="#0000c8">True</tspan>) -&gt; <tspan fill="#1a6354">bool</tspan></text>
+<text x="77.89" y="187.62" fill="#1f1f1d" xml:space="preserve">:</text>
+<text x="429.12" y="106.62" fill="#504e49" xml:space="preserve"><tspan fill="#66645e">→ </tspan>폭 초과 시 들여쓰기 유지</text>
+<text x="448.06" y="133.62" fill="#504e49" xml:space="preserve">줄바꿈</text>
+<text x="38.95" y="214.62" text-anchor="end" fill="#66645e">3</text>
+<text x="58.95" y="214.62" fill="#1f1f1d" xml:space="preserve">    <tspan fill="#9b009b">return</tspan> <tspan fill="#1a6354">bool</tspan>(<tspan fill="#001080">target_root</tspan> <tspan fill="#0000c8">and</tspan> </text>
+<text x="115.79" y="241.62" fill="#1f1f1d" xml:space="preserve"><tspan fill="#001080">font_family</tspan> <tspan fill="#0000c8">and</tspan> <tspan fill="#001080">strict_check</tspan>)</text>
+</g>
+<rect x="0.5" y="0.5" width="719" height="266" rx="10" ry="10" fill="none" stroke="#e5e3d8" stroke-width="1"/>
+</svg>

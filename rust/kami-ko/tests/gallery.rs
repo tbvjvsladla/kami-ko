@@ -1,4 +1,4 @@
-//! 고정 54종 견본 전체를 장문(HTML·PDF·DOCX)과 슬라이드(HTML·PDF·PPTX)로 렌더하고 검사한다.
+//! 고정 55종 견본 전체를 장문(HTML·PDF·DOCX)과 슬라이드(HTML·PDF·PPTX)로 렌더하고 검사한다.
 //!
 //! 실제 패키지 runtime으로 수 분이 걸리므로 `#[ignore]`로 두고 배포 전에
 //! `cargo test --test gallery -- --ignored`로 실행한다. 산출물은
@@ -373,7 +373,7 @@ fn render_slides(root: &Path, fixtures: &Path, kinds: &[String], dir: &Path) -> 
 }
 
 #[test]
-#[ignore = "실제 runtime으로 54종 두 모드를 렌더한다. 배포 전 --ignored로 실행"]
+#[ignore = "실제 runtime으로 55종 두 모드를 렌더한다. 배포 전 --ignored로 실행"]
 fn gallery_renders_every_visual_in_both_modes() -> Result<()> {
     let root = support::root();
     let fixtures = root.join("rust/kami-ko/tests/fixtures/visuals/gallery");
@@ -381,8 +381,8 @@ fn gallery_renders_every_visual_in_both_modes() -> Result<()> {
     let catalog: Value = serde_json::from_str(&fs::read_to_string(
         root.join("references/visuals/catalog.json"),
     )?)?;
-    assert_eq!(kinds.len(), 54);
-    assert_eq!(catalog.as_array().map(Vec::len), Some(54));
+    assert_eq!(kinds.len(), 55);
+    assert_eq!(catalog.as_array().map(Vec::len), Some(55));
     let catalog: BTreeSet<&str> = catalog
         .as_array()
         .ok_or("catalog 배열 필요")?

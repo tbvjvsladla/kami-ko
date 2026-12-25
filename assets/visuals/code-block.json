@@ -1,0 +1,19 @@
+{
+  "kind": "code-block",
+  "svg": "code-block.svg",
+  "caption": "배포 점검 터미널과 단계별 한글 주석",
+  "reason": "터미널 명령과 각 단계의 의미를 D2Coding 고정폭과 우측 한글 주석으로 함께 제시한다.",
+  "labels": [
+    "배포 점검 터미널",
+    "Ubuntu · bash",
+    "ops@kami",
+    "→ 폰트·런타임 점검"
+  ],
+  "facts": [
+    {
+      "source": "합성 예시",
+      "statement": "배포 버전을 지정한 뒤 doctor·report·inspect 순서로 문서 생성과 검수를 실행한다.",
+      "represented_at": "터미널 1~4행 및 우측 주석"
+    }
+  ]
+}

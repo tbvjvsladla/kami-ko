@@ -5,7 +5,7 @@ description: 한국어·영어 자료를 Pretendard 기반 장문보고서(HTML�
 
 # kami-ko
 
-kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드에 집중한 스킬이다. 호스트 에이전트가 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
+kami-ko 1.22.0-ko.1은 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드에 집중한 스킬이다. 호스트 에이전트가 자료 해석·내용 구성·작성·조판·렌더·검수를 이 스킬에서 수행한다. 별도 콘텐츠 관리 스킬이나 사전 승인 패키지를 요구하지 않는다.
 
 ## 모드와 산출물
 
@@ -16,7 +16,7 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 
 슬라이드 HTML은 장별 노트를 펼쳐 읽고, PDF는 발표 화면을 담는다. PPTX에는 발표자 노트를 넣는다. 본문·표는 Office에서 편집할 수 있다. 장문 DOCX는 변환 가능한 수식을 편집용 OMML로 넣고, 그림으로 대체한 식은 build.json의 docx.math에 사유를 남긴다. PPTX 수식과 일반 그림은 시각자료로 포함한다.
 
-원고의 언어를 따라 한국어·영어를 사용한다. 본문·표·차트·도표 설명과 노트에는 번들 Pretendard를 적용한다. 수식은 MathJax의 벡터 글리프를 사용한다. SVG 텍스트로 남는 한국어·영어에는 Pretendard를 지정하며, MathJax가 경로로 만든 라틴 문자에는 수학용 글리프가 남을 수 있다.
+원고의 언어를 따라 한국어·영어를 사용한다. 본문·표·인라인 코드·차트·도표 설명과 노트에는 번들 Pretendard를, 펜스 코드블록과 `code-block` 시각자료에는 번들 D2Coding(비합자 고정폭)과 VS Code Light+/Dark+ 구문 강조를 적용한다. 수식은 MathJax의 벡터 글리프를 사용한다. SVG 텍스트로 남는 한국어·영어에는 Pretendard 또는 D2Coding을 지정하며, MathJax가 경로로 만든 라틴 문자에는 수학용 글리프가 남을 수 있다.
 
 ## 실행 환경 확인
 
@@ -36,7 +36,7 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 2. **자료 확인:** 최신 [작성 지침](references/writing.md)에 따라 주장·근거·출처·실제 자산을 정리한다. 미완성 PPTX는 아래 추출 명령으로 텍스트·표·노트·그림을 읽고 자료로 활용한다. 여러 판본이 있으면 선택한 원자료의 경로·판본과 선택 이유를 작업 기록에 남긴다. 호스트에 따라 문장 표현이 달라도 같은 원자료의 사실·수치·조건은 유지한다. 외부 사실을 추가할 때는 출처를 확인한다. 단순 조판을 위해 원고의 논지나 수치를 임의로 새로 쓰지 않는다.
 3. **구조화:** 편성 전에 [원자료 대조](references/facts.md)에 따라 facts.json을 보존한다. 세 형식의 수치가 미검증이면 발행을 중지한다. 장문은 표지·목차·요약·장별 논지/근거/결론을, 슬라이드는 제목만 읽어도 논지가 이어지는 구성을 만든다. 최신 `references/schemas/long-doc.json` 또는 `slides.json`의 내용 계약을 참고하고 `content.json`에 핵심 구조·보존할 사실을 기록한다. 긴 완성 원고는 그 목차와 본문 구조를 존중한다. 내용 계약을 별도 사용자 제출물로 요구하지 않는다.
 4. **조판:** [디자인 지침](references/design.md)과 선택 모드 지침을 적용한다. 장문은 [long-doc](references/long-doc.md), 슬라이드는 [slides](references/slides.md)를 읽는다. 표 처리·콘텐츠 작성은 최신 Kami를 기준으로 한다. **표 셀 내부의 부분 강조(`**...**`와 평문 혼용)는 금지한다.** 셀 일부만 `**...**`로 감싸면 `<!-- SVG exception: partial emphasis -->`로 일반 HTML 표에 폴백되므로, 강조가 필요하면 셀 전체를 단일 강조하거나 본문·캡션에서 강조한다.
-5. **시각자료:** 장문·슬라이드 모두 [의미 기반 시각화](references/visuals.md)를 적용한다. **표현은 재구성하도록 허용한다.** 원문·표·Mermaid·서술의 의미에 맞춰 54종 중 적절한 유형을 자율 선택하고 Kami 스타일 SVG를 작성한다. **특히 핵심 요약·결론, 타임라인, 상태 매트릭스, 단계·프로세스, 구조 비교 같은 핵심 표는 마크다운 텍스트 표로 나열하지 않고 `kami-visual` 54종 다이어그램 또는 `kami-ko chart`로 우선 전환한다.** 사실·수치·조건·관계는 문서 전체에서 보존한다. flowchart·radar·bar 등 중복 유형도 이 경로로 통합한다. 막대·선·폭포·캔들 같은 데이터 차트는 좌표를 손으로 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart`로 SVG를 생성한 뒤 `visual` 계약에서 그 SVG를 참조한다. 스펙과 LaTeX는 [수식·보완 차트](references/diagrams.md)를 따른다. 장문에 표가 4개 이상인데 `visuals`·`charts`가 0개이면 `deliver`의 `visuals_coverage` 경고가 발생하므로 의미 기반 시각자료로 재구성하거나 의도적 생략 사유(`no_visuals_reason`)를 frontmatter에 명시한다. 오류·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
+5. **시각자료:** 장문·슬라이드 모두 [의미 기반 시각화](references/visuals.md)를 적용한다. **표현은 재구성하도록 허용한다.** 원문·표·Mermaid·서술의 의미에 맞춰 55종 중 적절한 유형을 자율 선택하고 Kami 스타일 SVG를 작성한다. **특히 핵심 요약·결론, 타임라인, 상태 매트릭스, 단계·프로세스, 구조 비교 같은 핵심 표는 마크다운 텍스트 표로 나열하지 않고 `kami-visual` 55종 다이어그램 또는 `kami-ko chart`로 우선 전환한다.** 사실·수치·조건·관계는 문서 전체에서 보존한다. flowchart·radar·bar 등 중복 유형도 이 경로로 통합한다. 막대·선·폭포·캔들 같은 데이터 차트는 좌표를 손으로 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart`로 SVG를 생성한 뒤 `visual` 계약에서 그 SVG를 참조한다. 터미널 프레임·줄번호·행 강조·우측 `→` 한글 주석이 필요한 핵심 코드는 `kami-ko code-block`으로 55번째 유형 `code-block` SVG를 생성해 참조한다. 스펙과 LaTeX는 [수식·보완 차트](references/diagrams.md)와 [코드·터미널 카드](references/visuals/type-code-block.md)를 따른다. 장문에 표가 4개 이상인데 `visuals`·`charts`가 0개이면 `deliver`의 `visuals_coverage` 경고가 발생하므로 의미 기반 시각자료로 재구성하거나 의도적 생략 사유(`no_visuals_reason`)를 frontmatter에 명시한다. 오류·누락 자산을 빈 그림이나 raw 코드로 대체하고 완료하지 않는다.
 6. **렌더·검수:** 모드별 세 형식을 같은 확정 내용에서 만든다. [실행·검수 지침](references/production.md)에 따라 구조 검사와 실제 화면을 함께 확인한다. `report`·`slides` 결과(장문은 `build.json`에도 기록)의 `deliver`를 읽고, `ERROR`가 있으면 발행하지 않으며 `table_svg_coverage`·`visuals_coverage` 등 `WARN` 항목도 원인(HTML 표 폴백, 시각자료 무음 생략 등)을 해소하거나 명시적 예외 사유를 기록한 뒤 재검증한다. `gaps`의 `[DATA NEEDED: ...]`는 최종 보고에 나열한다. `inspect`의 페이지 이미지·접촉시트를 보고 회차마다 가장 눈에 띄는 결함 3개를 고쳐 다시 실행한다. 최대 3회차에서 멈추고 남은 결함을 보고한다. 실패를 수정한 뒤 영향받는 결과를 재검증한다.
 
 ## 자주 쓰는 명령
@@ -57,8 +57,9 @@ kami-ko 1.21.0-ko.2는 Tw93의 Kami 1.21.0에서 변경을 선별해 두 모드�
 # PPTX를 새로운 문서 작성의 입력 자료로 추출
 ./target/release/kami-ko import-pptx 초안.pptx Generation_docs/입력검토
 
-# 데이터 차트: JSON 스펙에서 SVG를 생성한 뒤 visual 계약으로 참조
+# 데이터 차트·코드카드: JSON 스펙에서 SVG를 생성한 뒤 visual 계약으로 참조
 ./target/release/kami-ko chart figures/매출.json figures/매출.svg
+./target/release/kami-ko code-block figures/배포명령.spec.json figures/배포명령.svg
 
 # 실제 파일을 파싱하고 전 페이지 검수 이미지를 생성
 ./target/release/kami-ko inspect Generation_docs/새보고서

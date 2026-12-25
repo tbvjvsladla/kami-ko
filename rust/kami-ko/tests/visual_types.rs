@@ -1,4 +1,4 @@
-//! 고정 54종의 의미별 기하 계약과 실패 변형을 검사한다. 실물 검수를 대체하지 않는다.
+//! 고정 55종의 의미별 기하 계약과 실패 변형을 검사한다. 실물 검수를 대체하지 않는다.
 use roxmltree::Document;
 use serde::Deserialize;
 use serde_json::Value;
@@ -163,7 +163,7 @@ cases! {
     heatmap=>"heatmap",unit_grid=>"unit-grid",steps=>"steps",git_graph=>"git-graph",schedule_network=>"schedule-network",
     event_modeling=>"event-modeling",requirement_traceability=>"requirement-traceability",service_blueprint=>"service-blueprint",
     architecture_delta=>"architecture-delta",sbgn=>"sbgn",exploded=>"exploded",axonometric_plan=>"axonometric-plan",
-    packet_structure=>"packet-structure",procedure_chart=>"procedure-chart"
+    packet_structure=>"packet-structure",procedure_chart=>"procedure-chart",code_block=>"code-block"
 }
 
 /// diagram-design에서 들여온 14종. 유형 계약(`visual` 명령)이 의미 선언과 좌표를 대조한다.
@@ -379,6 +379,84 @@ fn generated_charts_and_marked_geometry_are_checked_by_visual() -> Result<()> {
         assert_eq!(
             output.status.success(),
             case == "valid" || case == "geometry-ok",
+            "{case}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    fs::remove_dir_all(dir)?;
+    Ok(())
+}
+
+#[test]
+fn generated_code_block_is_checked_by_visual_for_drift() -> Result<()> {
+    let id = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!(
+        "kami-code-block-visual-{}-{id}",
+        std::process::id()
+    ));
+    fs::create_dir_all(&dir)?;
+    let spec = serde_json::json!({
+        "code": "export MODE=\"prod\"\n./target/release/kami-ko doctor",
+        "language": "bash",
+        "mode": "terminal",
+        "shell": "ubuntu-bash",
+        "prompt": "ops@kami:~$",
+        "theme": "dark",
+        "title": "운영 점검",
+        "line_numbers": true,
+        "highlight_lines": [2],
+        "annotations": [{"line": 2, "text": "런타임 점검"}]
+    });
+    fs::write(dir.join("spec.json"), spec.to_string())?;
+    let run = |args: &[&std::path::Path]| {
+        std::process::Command::new(support::binary())
+            .current_dir(support::root())
+            .args(args)
+            .output()
+    };
+    let generated_out = run(&[
+        "code-block".as_ref(),
+        &dir.join("spec.json"),
+        &dir.join("code.svg"),
+    ])?;
+    assert!(
+        generated_out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&generated_out.stderr)
+    );
+    let printed: Value = serde_json::from_slice(&generated_out.stdout)?;
+    assert_eq!(printed["kind"].as_str(), Some("code-block"));
+    let generated = fs::read_to_string(dir.join("code.svg"))?;
+    let (open_tag, body) = generated.split_once('>').ok_or("svg open tag 없음")?;
+    let drifted = format!("{open_tag}>{}", body.replace("런타임 점검", "변조 주석"));
+    let unmarked = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" role="img" aria-labelledby="t d" font-family="D2Coding, monospace" font-size="20"><title id="t">수동</title><desc id="d">표식 없음</desc><rect x="0" y="0" width="600" height="200" fill="#1e1e1e"/><text x="20" y="80" fill="#d4d4d4">운영 점검</text></svg>"##;
+    let cases = [
+        ("valid", "code-block", generated.clone(), "운영 점검"),
+        ("drift", "code-block", drifted, "운영 점검"),
+        ("wrong-kind", "architecture", generated, "운영 점검"),
+        ("unmarked", "code-block", unmarked.to_owned(), "운영 점검"),
+    ];
+    for (case, kind, svg, label) in cases {
+        fs::write(dir.join("input.svg"), svg)?;
+        let contract = serde_json::json!({
+            "kind": kind,
+            "svg": "input.svg",
+            "caption": "운영 점검 터미널",
+            "reason": "drift 검증",
+            "facts": [{"source": "원고", "statement": "운영 점검 명령", "represented_at": "그림"}],
+            "labels": [label]
+        });
+        fs::write(dir.join("contract.json"), contract.to_string())?;
+        let output = run(&[
+            "visual".as_ref(),
+            &dir.join("contract.json"),
+            &dir.join(format!("{case}.svg")),
+        ])?;
+        assert_eq!(
+            output.status.success(),
+            case == "valid",
             "{case}: {}",
             String::from_utf8_lossy(&output.stderr)
         );

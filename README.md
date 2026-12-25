@@ -4,7 +4,7 @@
 >
 > 원본 프로젝트인 [Tw93의 Kami](https://github.com/tw93/Kami)에 [diagram-design](https://github.com/cathrynlavery/diagram-design) 를 함께 혼합하여 시각화 디자인(블록다이어그램)기능을 강화했다.
 >
-> 배포 버전 **1.21.0-ko.2** · 호스트 에이전트용 전체 폴더 패키지
+> 배포 버전 **1.22.0-ko.1** · 호스트 에이전트용 전체 폴더 패키지
 >
 > 설치 대상: **Windows 네이티브 · Linux · WSL의 x86_64**. 실제 확인 범위와 미검증 환경은 아래에 구분합니다.
 
@@ -103,9 +103,9 @@ $$r = \frac{a}{b}\tag{A.2}\label{eq:ratio}$$
 - **[LaTeX 수식](references/diagrams.md)** — HTML과 PDF에는 SVG로 표시합니다. DOCX에는 편집 가능한 Word 수식(OMML)을 넣습니다. 복잡한 번호 배치 등으로 그림을 사용한 경우에는 `build.json`의 `docx.math`에 해당 식과 대체 사유를 기록합니다.
 - **[논문형 의사코드](references/long-doc.md#논문형-의사코드)** — `pseudocode` 코드 블록이나 지원하는 `algorithmic`·`algpseudocode` 명령으로 작성합니다. 제목과 입출력 조건을 구분하고, 줄 번호와 들여쓰기로 반복문과 조건문의 범위를 표시합니다. 짧은 블록은 한 쪽에 모으고 긴 블록은 행 사이에서 나눕니다.
 
-### 표와 도식, 가로 페이지, 새 패키지
+### 표와 도식, 코드·터미널 카드, 가로 페이지, 새 패키지
 
-관계와 수량에 맞춰 54종 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)에서 선택·보존·검수 기준을 확인합니다.
+관계와 수량, 코드·터미널 설명에 맞춰 55종(diagram-design 기반 54종 + kami-ko 고유 `code-block` 1종) 중 유형을 선택하고 SVG와 시각자료 계약을 작성합니다. 같은 `kami-visual` 계약이 보고서·발표자료에 연결됩니다. 본문 펜스 코드블록에는 번들 D2Coding 비합자 글꼴과 VS Code Light+/Dark+ 구문 강조가 HTML·PDF·DOCX에 공통 적용되며(`code_theme: light|dark`, 블록별 `{.dark}`/`{.light}`), 터미널 프레임·줄번호·강조 행·우측 `→` 한글 주석이 필요한 핵심 코드는 `kami-ko code-block SPEC.json OUTPUT.svg`로 생성합니다. 넓은 표·그림은 A4 가로 구역에 배치하고 본문은 다시 세로로 이어집니다. [시각화 지침](references/visuals.md)과 [코드·터미널 카드](references/visuals/type-code-block.md)에서 선택·보존·검수 기준을 확인합니다.
 
 사용자 작업공간에서 설치된 실행기를 호출하면 `report-package`가 새 `Generation_docs/kami-ko_YYMMDDHH_원본제목` 폴더를 만듭니다. 출력 위치는 호출한 작업 디렉터리이며 설치 폴더에 고정되지 않습니다. `package-path`로 생성 없이 이름을 확인하고, `--at`으로 KST 명명을 재현할 수 있습니다.
 
@@ -134,9 +134,9 @@ $$r = \frac{a}{b}\tag{A.2}\label{eq:ratio}$$
 
 `inspect`는 PDF 전 페이지 이미지, DOCX 표·폰트, PPTX 본문·노트·16:9 구조를 확인합니다. `browser-check`는 1400px·800px 화면에서 글꼴·이미지·표·노트를 검사합니다. 에이전트는 생성된 이미지를 직접 보고 넘침과 작은 그림도 확인해야 합니다.
 
-HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하지만 Office 파일은 Pretendard를 **지정할 뿐 글꼴 파일을 내장하지 않습니다**. Word·PowerPoint에서 같은 글꼴을 보려면 수신 환경에도 Pretendard가 있어야 합니다. HTML·PDF·Office의 페이지·줄바꿈이 완전히 같다는 보장은 없습니다.
+HTML에는 로컬 폰트·그림을 포함합니다(D2Coding은 펜스 코드블록이 있을 때만 조건부 임베딩). PDF는 글꼴을 포함하지만 Office 파일은 Pretendard·D2Coding을 **지정할 뿐 글꼴 파일을 내장하지 않습니다**. Word·PowerPoint에서 같은 글꼴을 보려면 수신 환경에도 Pretendard(코드블록은 D2Coding)가 있어야 합니다. HTML·PDF·Office의 페이지·줄바꿈이 완전히 같다는 보장은 없습니다.
 
-### 장문과 발표로 보는 시각화 54종
+### 장문과 발표로 보는 시각화 55종
 
 [장문과 발표 예제 보기](GALLERY.md)
 
@@ -151,7 +151,7 @@ HTML에는 로컬 폰트·그림을 포함합니다. PDF는 글꼴을 포함하�
 
 ## Kami에서 kami-ko로 — 물려받은 기반과 바꾼 부분
 
-**1.21.0-ko.2**는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 콘텐츠 길이 가중 열 폭 배분과 머리행 배경·구분선 대비 강화, 표 셀 부분 강조 폴백 경고(`table_svg_coverage`), 다수 표 문서의 시각자료 무음 생략 경고(`visuals_coverage`), 그리고 HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했습니다. 패킷 구조와 서류 절차를 포함해 장문과 발표자료의 표·수치를 원자료와 대조합니다.
+**1.22.0-ko.1**은 `1.21.0-ko.2` 기반 위에 NAVER 공식 D2Coding 비합자 Regular·Bold TTF 번들(SIL OFL 1.1 고지), WCAG AA(`>= 4.5:1`) VS Code Light+/Dark+ 단일 색상 정본과 HTML·PDF·DOCX 공통 구문 강조(조건부 D2Coding 임베딩, DOCX `Source Code` 스타일 보존), 그리고 55번째 `kami-visual` 유형 `code-block`(`kami-ko code-block` CLI, `ubuntu-bash`·`powershell` 터미널 프레임, Pillow D2Coding 실측 줄바꿈, 우측 `→` 한글 주석, `data-kami-code-block`/`data-kami-code-spec` drift 검증)을 추가했습니다. 직전 배포 `1.21.0-ko.2`는 `1.21.0-ko.1`(Kami 1.21.0 `e2e167c17a0646d49504cb030e044bc6cf659cb0`, diagram-design `f2013f5efdaedc65706aaf4fecedce7687c1223e`) 기반 위에 장문 `kami-grid` 콘텐츠 길이 가중 열 폭 배분과 머리행 배경·구분선 대비 강화, 표 셀 부분 강조 폴백 경고(`table_svg_coverage`), 다수 표 문서의 시각자료 무음 생략 경고(`visuals_coverage`), 그리고 HTML 폴백 표가 섞인 문서의 `source facts` 대조기 파서 정합성을 반영했습니다. 패킷 구조와 서류 절차를 포함해 장문과 발표자료의 표·수치를 원자료와 대조합니다.
 
 kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 프로젝트**입니다. 처음 fork한 기반은 Kami **1.15.0**, commit `6dda23fa598a6af4381bb85d95686dd9dd2630c0`입니다. `1.20.0-ko.1`에서 Kami **1.20.0**(commit `ad1de198c4721902d4601a839b7c85b72fa0e15e`)까지의 장문·슬라이드 관련 변경(PDF 한글 어절 보존, JSON 스펙 기반 데이터 차트, 도식 기하 검사, 마감 판정)을 계승하고, [diagram-design](https://github.com/cathrynlavery/diagram-design) **2.6.181**(commit `795eec47fd376e5dda0b9e056a49520060cd2f13`)의 신규 12종(heatmap 포함)을 Kami 스타일로 재작성해 시각화를 52종으로 넓혔습니다. 이전 배포 **1.20.0-ko.2**는 별도 해시 매니페스트 검증을 제거해 Git 기준으로 정리하고, 시스템 Node.js(>=20)·Rust(>=1.85)·Python(>=3.12,<3.15) 범위 호환성과 Ubuntu 22.04/24.04+ 설치 안내·fontconfig `.uuid` 격리를 반영했습니다.
 
@@ -194,7 +194,7 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 | [설치 안내](references/installation.md) | OS 준비, 폴더 복사, 에이전트 등록, 재설치 |
 | [장문](references/long-doc.md) · [슬라이드](references/slides.md) | 모드별 원고와 입력 계약 |
 | [실행·검수](references/production.md) | 구조 검사와 실제 화면 확인의 차이 |
-| [의미 기반 시각화](references/visuals.md) | 54종 SVG 선택·계약·가로 페이지 |
+| [의미 기반 시각화](references/visuals.md) | 55종 SVG 선택·계약·가로 페이지 |
 | [수식·다이어그램](references/diagrams.md) | Mermaid·MathJax·차트의 적용 기준 |
 | [유지관리](references/maintenance.md) | 기반 버전, 출처·라이선스, 선별 변경, 업데이트 경계 |
 
@@ -206,4 +206,4 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE), Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE), D2Coding의 [OFL LICENSE 원문](assets/fonts/LICENSE.D2Coding)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. 주요 제3자 구성 요소의 저작권과 라이선스 요약은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리했으며, Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르고 설치한 패키지의 고지를 유지합니다.
 
-54종 시각화 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.
+55종 시각화 중 54종 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)를 보존했으며, 55번째 `code-block` 유형은 kami-ko에서 신설했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.

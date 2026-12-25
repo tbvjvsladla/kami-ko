@@ -1,0 +1,20 @@
+{
+  "kind": "code-block",
+  "svg": "code-block-boundary.svg",
+  "caption": "Light+ 컴팩트 코드카드의 긴 줄 줄바꿈 경계",
+  "reason": "긴 시그니처와 우측 한글 주석이 viewBox 안에서 겹치지 않고 자동 줄바꿈되는 경계를 검증한다.",
+  "labels": [
+    "긴 줄 줄바꿈 경계 검증",
+    "Python",
+    "verify_bundle",
+    "→ 폭 초과 시"
+  ],
+  "facts": [
+    {
+      "source": "합성 경계 예시",
+      "statement": "긴 Python 함수 시그니처가 compact 폭에서 자동 줄바꿈되며 우측 주석과 겹치지 않는다.",
+      "represented_at": "그림 1~3행 및 우측 주석"
+    }
+  ],
+  "landscape": true
+}

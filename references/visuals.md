@@ -4,7 +4,7 @@
 
 ## 선택과 보존
 
-먼저 독자가 알아야 하는 관계를 적는다. 시간, 소유·책임, 분기·조건, 포함·계층, 데이터 이동, 수량 비교 중 무엇이 주된 설명인지 판단하고 [유형 목록](visuals/index.md)에서 적합한 지침을 읽는다. 원문의 Mermaid 문법이나 표 모양이 출력 유형을 결정하지 않는다. **특히 요약·핵심 결론, 타임라인, 상태 매트릭스, 단계·프로세스, 아키텍처·구조 비교 같은 핵심 구조 표는 마크다운 텍스트 표로 나열하지 않고 `kami-visual` 54종 다이어그램(카드·타임라인·매트릭스·단계도·비교도 등) 또는 `kami-ko chart`로 우선 재구성한다.** 단위 수치 조회처럼 단순 보조 표나 문단이 더 명확한 경우에만 마크다운 표를 유지하며, 장문에 표가 4개 이상인데 시각자료·차트가 0개이면 마감 검사(`visuals_coverage`)가 경고한다.
+먼저 독자가 알아야 하는 관계를 적는다. 시간, 소유·책임, 분기·조건, 포함·계층, 데이터 이동, 수량 비교, 코드·터미널 설명 중 무엇이 주된 설명인지 판단하고 [유형 목록](visuals/index.md)에서 적합한 지침을 읽는다. 원문의 Mermaid 문법이나 표 모양이 출력 유형을 결정하지 않는다. **특히 요약·핵심 결론, 타임라인, 상태 매트릭스, 단계·프로세스, 아키텍처·구조 비교 같은 핵심 구조 표는 마크다운 텍스트 표로 나열하지 않고 `kami-visual` 55종 다이어그램(카드·타임라인·매트릭스·단계도·비교도 등) 또는 `kami-ko chart`로 우선 재구성한다.** 단위 수치 조회처럼 단순 보조 표나 문단이 더 명확한 경우에만 마크다운 표를 유지하며, 장문에 표가 4개 이상인데 시각자료·차트가 0개이면 마감 검사(`visuals_coverage`)가 경고한다.
 
 Mermaid는 의미를 읽는 입력이다. 노드·메시지·관계뿐 아니라 방향·조건·중첩 fragment·반복·활성화·cardinality·상속·소유를 확인한다. 원문의 좌표·색·폰트는 재사용할 필요가 없다. 추출 도구의 결과만으로 원문 전체를 읽었다고 간주하지 않는다. flowchart, state, sequence, class, ER의 의미를 보존하고, 미지원·모호한 문법은 오류나 미결정으로 드러낸다. 잘못된 원문을 빈 그림으로 성공 처리하지 않는다.
 
@@ -48,11 +48,13 @@ figures/review.json
 
 슬라이드는 `{"layout":"visual","visual":"figures/review.json",...}`으로 같은 계약을 사용한다. 그림 중심 장은 `lead`를 비워 그림 높이를 늘릴 수 있다. 남은 설명은 캡션·결론·노트로 배치한다. 원고 `source-slides.json`의 노트와 근거를 보존한다.
 
-`kami-ko visual 계약.json 출력.svg`는 구조·라벨 검사와 SVG/PNG 변환을 수행한다. 루트에 `data-kami-chart`가 있는 생성 차트는 내장 스펙에서 다시 생성해 drift를 검사하고, 기하 표식이 하나라도 있는 SVG는 아래 기하 규칙을 검사한다. `report`와 `slides`에서도 동일 경로를 사용한다. 구형 `mermaid` CLI는 입력 문법 진단·회귀 비교용으로 유지한다. 새 문서에서 flowchart·radar·bar 등 중복 유형을 구형 렌더나 예제 복사만으로 처리하지 않는다.
+`kami-ko visual 계약.json 출력.svg`는 구조·라벨 검사와 SVG/PNG 변환을 수행한다. 루트에 `data-kami-chart`가 있는 생성 차트와 `data-kami-code-block`이 있는 생성 코드카드는 각각 내장 스펙에서 다시 생성해 drift를 검사하고, 기하 표식이 하나라도 있는 SVG는 아래 기하 규칙을 검사한다. `report`와 `slides`에서도 동일 경로를 사용한다. 구형 `mermaid` CLI는 입력 문법 진단·회귀 비교용으로 유지한다. 새 문서에서 flowchart·radar·bar 등 중복 유형을 구형 렌더나 예제 복사만으로 처리하지 않는다.
 
-## 데이터 차트
+## 데이터 차트와 코드·터미널 카드
 
-bar·line·waterfall과 54종 밖의 추가 유형인 candlestick은 손으로 좌표를 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart 스펙.json 출력.svg`로 SVG를 생성한 뒤 위 계약의 `svg`로 참조한다. 계약 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같아야 한다. 스펙 필드·한도·크기는 [데이터 차트](diagrams.md)에 있다.
+bar·line·waterfall과 55종 밖의 추가 유형인 candlestick은 손으로 좌표를 놓지 않는다. 수치를 JSON 스펙으로 쓰고 `kami-ko chart 스펙.json 출력.svg`로 SVG를 생성한 뒤 위 계약의 `svg`로 참조한다. 계약 `kind`는 `bar`(`bar`·`hbar` 스펙), `line`, `waterfall`, `candlestick` 중 생성한 차트와 같아야 한다. 스펙 필드·한도·크기는 [데이터 차트](diagrams.md)에 있다.
+
+코드·터미널 카드(`code-block`)도 손으로 SVG 좌표를 놓지 않는다. JSON 스펙을 `kami-ko code-block 스펙.json 출력.svg`로 생성하고 계약 `kind: "code-block"`으로 참조한다. D2Coding 실측 줄바꿈·VS Code Light+/Dark+·터미널 프롬프트·우측 `→` 주석 규칙은 [코드·터미널 카드](visuals/type-code-block.md)에 있다.
 
 - 반 폭 슬라이드나 두 차트를 나란히 놓는 자리는 SVG를 축소하지 않고 스펙에 `"size": "compact"`를 쓴다.
 - 생성한 SVG를 손으로 고치지 않는다. `visual`과 `report`는 내장 스펙으로 다시 그려 라벨·막대·표식의 차이를 실패로 처리한다. 수치는 스펙에서 고치고 다시 생성한다.
