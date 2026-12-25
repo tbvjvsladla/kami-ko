@@ -208,7 +208,7 @@ impl Context {
         #[cfg(windows)]
         let directories = r#"<dir prefix="relative">../../assets/fonts</dir><cachedir prefix="xdg">fontconfig</cachedir>"#;
         let font_conf_xml = format!(
-            r#"<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">{}</include>{directories}<alias><family>sans-serif</family><prefer><family>Pretendard</family></prefer></alias></fontconfig>"#,
+            r#"<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">{}</include>{directories}<alias><family>sans-serif</family><prefer><family>Pretendard</family></prefer></alias><alias><family>monospace</family><prefer><family>D2Coding</family></prefer></alias></fontconfig>"#,
             font_path(&system_config)
         );
         if fs::read_to_string(&font_config).ok().as_deref() != Some(font_conf_xml.as_str()) {
@@ -317,6 +317,7 @@ impl Context {
         for (name, command, arg) in [
             ("librsvg", "rsvg-convert", "--version"),
             ("fontconfig", "fc-match", "Pretendard"),
+            ("fontconfig_mono", "fc-match", "D2Coding"),
         ] {
             native.insert(
                 name.into(),
@@ -374,7 +375,10 @@ fn main() -> Result<()> {
             args.first().map(String::as_str),
             Some("report" | "report-package")
         ) {
-            return Err("--form-spec 옵션은 report 또는 report-package 명령에서만 사용할 수 있습니다.".into());
+            return Err(
+                "--form-spec 옵션은 report 또는 report-package 명령에서만 사용할 수 있습니다."
+                    .into(),
+            );
         }
         let spec_path = args
             .get(pos + 1)

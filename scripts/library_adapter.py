@@ -157,8 +157,9 @@ elif mode == "visual-check":
     for el in text_nodes:
         family = next((p.get("font-family") for p in [el, *el.iterancestors()] if p.get("font-family")), "")
         size = next((p.get("font-size") for p in [el, *el.iterancestors()] if p.get("font-size")), "0")
-        if "Pretendard" not in family or not math.isfinite(float(size)) or float(size) < 16:
-            raise ValueError("SVG 텍스트는 Pretendard 및 16 이상 좌표 단위로 작성하고 실제 지면에서 재검수하세요")
+        families = [part.strip().strip("'\"") for part in family.split(",")]
+        if not any(name in ("Pretendard", "D2Coding") for name in families) or not math.isfinite(float(size)) or float(size) < 16:
+            raise ValueError("SVG 텍스트는 Pretendard 또는 D2Coding 및 16 이상 좌표 단위로 작성하고 실제 지면에서 재검수하세요")
     print(json.dumps({"width": dims[2], "height": dims[3], "labels": len(labels)}))
 elif mode == "render-pdf":
     from render import render_pdf
@@ -543,7 +544,7 @@ elif mode == "inspect":
             x, y = (slot % 4)*400, (slot // 4)*520
             sheet.paste(im, (x,y+20))
             ImageDraw.Draw(sheet).text((x+5,y+3), str(index+1), fill="black")
-            pages.append({"page":index+1,"size":list(page.rect),"outside":outside,"min_text_pt":min((s["size"] for s in spans),default=None),"text":page.get_text(),"image":dest.name,"fallback_spans":[{"text":s["text"],"font":s["font"]} for s in spans if "Pretendard" not in s["font"]]})
+            pages.append({"page":index+1,"size":list(page.rect),"outside":outside,"min_text_pt":min((s["size"] for s in spans),default=None),"text":page.get_text(),"image":dest.name,"fallback_spans":[{"text":s["text"],"font":s["font"]} for s in spans if not any(allowed in s["font"] for allowed in ("Pretendard", "D2Coding"))]})
         for group, sheet in sheets.items():
             sheet.save(review / f"{file.stem}-contact-{group+1:02}.png")
         result["pdf"].append({"file":file.name,"pages":pages,"fonts":sorted({str(font[3]) for page in pdf for font in page.get_fonts()})})

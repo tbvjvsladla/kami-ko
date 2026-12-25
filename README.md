@@ -202,8 +202,8 @@ kami-ko는 **[Tw93의 Kami](https://github.com/tw93/Kami)를 fork하여 만든 �
 
 문서를 위한 디자인 체계와 템플릿, 렌더링·검수 기반을 공개해 주신 **Tw93와 Kami 기여자 여러분께 깊이 감사드립니다.** kami-ko가 한국어·영어 보고서와 발표자료에 집중할 수 있었던 것은 Kami가 좋은 출발점을 제공해 주었기 때문입니다. 그 설계와 기여를 존중하며, 원저작권과 라이선스 고지를 함께 보존합니다.
 
-또한 한·영 문서를 일관된 글꼴로 읽을 수 있도록 Pretendard를 공개해 주신 제작자와 기여자 여러분께 감사드립니다.
+또한 한·영 문서를 일관된 글꼴로 읽을 수 있도록 Pretendard를 공개해 주신 제작자와 기여자 여러분, 그리고 한·영 고정폭 코드 정렬을 위해 D2Coding을 공개해 주신 NAVER Corporation과 기여자 여러분께 감사드립니다.
 
-Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE)과 Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르며 설치한 패키지의 고지를 유지합니다.
+Kami 코드·템플릿의 [MIT LICENSE 원문](LICENSE), Pretendard의 [OFL LICENSE 원문](assets/fonts/LICENSE), D2Coding의 [OFL LICENSE 원문](assets/fonts/LICENSE.D2Coding)을 보존했습니다. 번들 TTF는 수정하지 않았습니다. 주요 제3자 구성 요소의 저작권과 라이선스 요약은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리했으며, Rust·Python·Node의 외부 의존성은 각각의 라이선스를 따르고 설치한 패키지의 고지를 유지합니다.
 
 54종 시각화 지침의 원 출처([diagram-design](https://github.com/cathrynlavery/diagram-design))와 [diagram-design LICENSE](LICENSE.diagram-design)도 보존했습니다. 해당 통합은 의미·구성 지침을 Kami 스타일로 재작성한 것이며 외부 시각화 서비스를 실행하지 않습니다.

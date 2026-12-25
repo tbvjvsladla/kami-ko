@@ -544,11 +544,8 @@ pub fn build(
     let pdf_source = output.join(format!("assets/{stem}.pdf-source.html"));
     fs::write(&pdf_source, crate::hangul::join_hangul_words(&html))?;
     let pdf_path = output.join(&pdf_name);
-    let pdf: Value = serde_json::from_str(&ctx.adapter(
-        "render-pdf",
-        &[&pdf_source, &pdf_path],
-        None,
-    )?)?;
+    let pdf: Value =
+        serde_json::from_str(&ctx.adapter("render-pdf", &[&pdf_source, &pdf_path], None)?)?;
     let docx_html = office_html(ctx, &office_source, &output, &assets.docx_replacements)?;
     // HTML의 목차 UI는 Word 본문에서 중복시키지 않는다. 실제 제목·본문은 같은 HTML이다.
     let docx_html = if let (Some(a), Some(b)) = (docx_html.find("<nav "), docx_html.find("</nav>"))
@@ -577,9 +574,7 @@ pub fn build(
             "-t",
             "docx",
             "-o",
-            docx_path
-                .to_str()
-                .ok_or("DOCX 경로 인코딩 오류")?,
+            docx_path.to_str().ok_or("DOCX 경로 인코딩 오류")?,
         ],
         &docx_html,
     )?;

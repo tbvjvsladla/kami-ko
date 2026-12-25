@@ -52,6 +52,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             &fonts.join(format!("Pretendard-{face}.ttf")),
         )?));
     }
+    for face in ["Regular", "Bold"] {
+        font_paths.push(quoted(&windows(
+            &fonts.join(format!("D2Coding-{face}.ttf")),
+        )?));
+    }
     // 세션 글꼴은 검증 중에만 등록한다. 사용자 Font 폴더·레지스트리에 설치하지 않는다.
     let interop = r#"Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class KamiFont { [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern int AddFontResourceEx(string p,uint f,IntPtr r); [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern bool RemoveFontResourceEx(string p,uint f,IntPtr r); }';"#;
     let script = format!(
